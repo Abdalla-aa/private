@@ -22,3 +22,4 @@ backups/
 e2e/output/
 test-results/
 playwright-report/
+.dev/
