@@ -1,0 +1,18 @@
+18:37:52 1. analyst.c asks a question
+18:37:55    job 96c0a280-235f-4711-9356-e12453c4e9b2 is stored: rows = 1
+18:37:55 2. backup: pg_dump -Fc
+18:37:56    3.4M dump
+18:37:56 3. analyst.c deletes their questions and answers
+   deletion request 201 {'jobs': 2, 'results': 2, 'raw_outputs': 0}
+18:37:57    rows after the deletion = 0
+18:37:57 4. restore the backup taken before the deletion (deploy/host/restore.sh)
+re-applied 8a3b159a-737c-4e64-a00d-db984cf1b2a2: (2, 2, 0)
+re-applied df60c466-d54c-4c38-b9fa-6984cd019edb: (0, 0, 0)
+re-applied e4b0f414-319c-4f70-867c-995de684114d: (0, 0, 0)
+re-applied 1d6470c9-a908-4e9e-9496-3b27171c1aa1: (0, 0, 0)
+re-applied d9539e80-c596-442a-8fae-90640f1c97c3: (0, 0, 0)
+5 deletion request(s) re-applied
+restore complete; run make smoke
+18:38:12    rows after restore + restore-deletions = 0 (expected 0)
+18:38:12 5. smoke test after the restore
+smoke test passed

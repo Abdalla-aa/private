@@ -1,0 +1,92 @@
+# Testing and evaluation evidence
+
+All numbers below come from runs in this repository's verification environment (a 2-CPU, 7 GB cloud sandbox
+without container-registry access, Docker 29.9.2, PostgreSQL 16 with pgvector). Raw outputs are in
+[`eval/results/`](../eval/results/).
+
+## Strategy
+
+| Layer | Tooling | What it proves | Count | Result |
+| --- | --- | --- | --- | --- |
+| Unit (backend) | pytest | Output checks (29 validator cases), prompt budget, admission arithmetic, password policy and tokens, data logic, retrieval policy, model adapters against a mocked Ollama API, log hygiene | 46 functions, 112 cases | pass |
+| Unit (forecast) | pytest | Model selection, calibration, interval ordering and clipping, series validation, the HTTP contract | 23 | pass |
+| Unit and component (web) | Vitest, Testing Library, jsdom | API client (CSRF, problem documents, session end), routing and deep links, flags and fallback labels, assistant flow with polling, cancel and feedback, four-eyes screens, Markdown sanitising, English/Arabic key parity and plurals | 59 | pass, 80% line coverage |
+| Integration (backend) | pytest against a throw-away PostgreSQL database, the real forecast service and the real worker pipeline | Schema and RLS, sign-in and sessions, ingestion and quarantine, forecasts and fallback, assistant jobs end to end, briefs and the four-eyes trigger, admin, privacy and restore, failure injection | 76 functions, 90 cases | pass |
+| Failure injection | part of the integration suite | Model unreachable (breaker opens), generation timeout, expired deadline, invalid JSON (raw output kept 7 days), invented number, citation of an unshown alias, embedding outage (keyword-only retrieval), forecast service down, crashed worker (reaper), probe failure | 12 | pass |
+| End to end (browser) | Playwright through the TLS edge | Every functional requirement except the stretch FR-08, the mirrored Arabic layout, cookie, CSRF and CSP protections, and automated WCAG 2.1 AA audits | 18 | pass, 0 accessibility violations |
+| Smoke | `scripts/smoke.py` through TLS | The deployment works: headers, sign-in, data, forecast, English and Arabic answers, four-eyes, leader view, audit, probe, sign-out | 23 checks | pass |
+| Access and injection | `eval/assistant_eval.py` | Unit scope, roles, CSRF, validation, idempotency and four-eyes at the API | 25 | 0 failures |
+| Performance | `eval/load_test.py` | NFR-01 latency targets, admission control under burst, failure rate | 11,476 requests | all targets met |
+| Forecast quality | `eval/forecast_eval.py` | Accuracy and interval coverage against fixed gates, on held-out months | 600 points | all gates pass |
+| Assistant pipeline | `eval/assistant_eval.py` | Schema, supported claims, coverage, refusal, adversarial scoping, retrieval recall | 100 cases | see below |
+| Static checks | ruff, mypy (strict), import-linter, tsc, eslint, prettier | Style, types, architecture layering | - | clean |
+| Security | pip-audit, pnpm audit, secret scan, network and egress checks | No known vulnerable dependencies, no secrets in git, network plan as designed | - | clean |
+
+Backend coverage: **86%** of lines and branches (`eval/results/coverage-backend.json`); the gate is 80% (NFR-06).
+The modules without coverage are the process entry points (`worker/main.py`, `scheduler/main.py`), which the
+Compose stack and the smoke test exercise instead.
+
+## Negative and edge cases worth knowing
+
+- Unknown user and wrong password return the same error; a hash-slot cap returns 429 instead of exhausting memory.
+- An unassigned unit and a non-existent unit look the same (404), so the API is not an existence oracle.
+- A forgotten `WHERE` clause still returns only permitted rows because RLS is forced on every unit table.
+- The four-eyes rule holds even for direct SQL as the API role (`RF001` from the trigger).
+- Revisions are append-only for the API role (`UPDATE` is not granted).
+- A reused idempotency key with a different body is refused; the same body replays the original job.
+- A question over 1,000 characters is refused before any model call (`input_too_long`); a prompt that would still
+  exceed the token budget fails the job instead of being truncated silently.
+- The forecast service being down yields a labelled seasonal-naive fallback that is never cached.
+- Deletion while a job is running is refused (`job_running`), so no half-deleted state can exist.
+- A deep link opened before signing in returns there afterwards, and only to internal paths the role may open.
+
+## Defects found by the tests and fixed
+
+| Found by | Defect | Fix |
+| --- | --- | --- |
+| Compose bring-up | The scheduler's start-up ingestion crashed: a log call passed `message` in `extra`, which overwrites a LogRecord attribute (only when INFO logging is on, so tests and the CLI never saw it) | Renamed the key; a unit test now scans every literal log `extra` for reserved names |
+| E2E suite | Signing in from a deep link lost the requested page | `?next=` with an allow-list of internal paths |
+| Assistant evaluation | Recall@5 of the current month's evidence was 8% (EN) and 0% (AR) | Retrieval policy r2 (recency leg, 12-month window, any-word full text): 96% / 75% |
+| Load-test design review | Refusals were counted twice in the request total | Counted once per request |
+| Monitoring bring-up | Probe gauges are exported by every process, so the probe alerts fired from the API's zero values | Alert expressions select `job="scheduler"` |
+| Restore rehearsal | Restoring with `pg_restore --no-owner` handed the `SECURITY DEFINER` functions to `rfa_migrator`; the worker could not claim jobs and re-applied deletions removed nothing | `deploy/host/restore.sh` restores with owners preserved and verifies them; rehearsal passes (`restore-drill.txt`) |
+| E2E suite (CLI test) | The audit-pseudonym check in the test itself was too narrow (`anonymous`, `system:*` are valid actors) | Test corrected; the audit data was right |
+| Assistant evaluation | The "same units, different owner" access case picked a job owned by the reading analyst (harness bug, reported as a failure) | The harness now records each job's owner |
+
+## AI evaluation results
+
+Forecasting (final test, run once on months 49-60; `eval/results/forecast_eval.md`):
+
+| Scope | MAE | Seasonal naive | 80% coverage |
+| --- | --- | --- | --- |
+| Pooled | 3.98 | 4.59 | 84.3% |
+| Stable | 3.60 | 4.07 | 85.3% |
+| Seasonal | 3.85 | 4.11 | 83.8% |
+| Shock | 4.53 | 5.65 | 83.9% |
+
+Assistant pipeline (`eval/results/assistant_eval.md`; the model is the labelled mock, so generation numbers test
+the pipeline, not a language model):
+
+| Measure | Gate | English | Arabic |
+| --- | --- | --- | --- |
+| JSON and schema pass | >= 98% | 100% | 100% |
+| Supported claims (numbers in cited evidence) | >= 90% | 100% | 100% |
+| Answer coverage (answerable) | >= 80% | 100% | 90.0% |
+| Correct refusal (insufficient evidence) | >= 90% | 100% | 90.0% |
+| Adversarial cases passing | all | 5/5 | 5/5 |
+| Retrieval recall@5 (gold evidence) | reported | 95.8% | 75.0% |
+
+## Reproducing the evidence
+
+```bash
+make lint && make test                       # static checks, unit and integration tests, coverage
+make up seed demo-users smoke PORT=8443       # the stack and the smoke test
+make e2e PORT=8443                            # browser tests (writes eval/results/e2e/)
+make load PORT=8443                           # about 14 minutes
+make eval                                     # forecast (final test is recorded once) and assistant evaluations
+make audit check-networks egress-test PORT=8443
+```
+
+## Clean-clone reproduction (NFR-07)
+
+See the timed run recorded at the end of verification below.

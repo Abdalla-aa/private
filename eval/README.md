@@ -10,6 +10,7 @@ Everything here runs against the synthetic dataset (generator `gen-2.0`, seed 20
 | Load and latency (NFR-01) | `load_test.py` | `load_test.md` / `.json` | 0 technical failures in 11,476 requests; all p95 targets met on 2 CPUs |
 | Browser end to end (E2E-FR01..11, NFR-08) | `../e2e/test_web.py` | `e2e/` (run log, JUnit XML, screenshots, axe report) | 18/18 pass, 0 WCAG 2.1 AA violations |
 | Security checks | `make audit`, `scripts/check_networks.py`, `scripts/egress_test.sh` | `security-checks.md`, `egress-test.txt` | No known vulnerabilities, no secrets, network plan as designed |
+| Restore rehearsal (FR-11 after restore) | `../scripts/restore_drill.sh` | `restore-drill.txt` | Deletion re-applied after restoring a pre-deletion backup; smoke test passes afterwards |
 | Monitoring | Prometheus with stand-in images | `monitoring-targets.txt`, `monitoring-rules-state.txt` | 7/7 targets up, 11 rules evaluating |
 | Coverage | `make test-backend` | `coverage-backend.json` | 86% backend (lines and branches) |
 
