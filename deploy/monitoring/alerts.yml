@@ -3,14 +3,14 @@ groups:
   - name: availability
     rules:
       - alert: ProbeFailed
-        expr: rfa_probe_success == 0
+        expr: rfa_probe_success{job="scheduler"} == 0
         for: 2m
         labels: { severity: critical }
         annotations:
           summary: "Synthetic login + readiness probe through the edge failed twice"
           runbook: docs/runbooks/incident.md
       - alert: ProbeMissing
-        expr: absent(rfa_probe_last_run_timestamp) or time() - rfa_probe_last_run_timestamp > 180
+        expr: absent(rfa_probe_last_run_timestamp{job="scheduler"}) or time() - rfa_probe_last_run_timestamp{job="scheduler"} > 180
         for: 1m
         labels: { severity: critical }
         annotations:

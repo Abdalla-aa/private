@@ -1,0 +1,11 @@
+api ApiLatencyHigh inactive
+api ApiErrors inactive
+api LoginBurst inactive
+assistant AssistantBreakerOpen inactive
+assistant JobDeadlineMisses inactive
+availability ProbeFailed inactive
+availability ProbeMissing inactive
+availability TargetDown inactive
+data IngestionFailed inactive
+data BackupMissing inactive
+data DiskAlmostFull pending

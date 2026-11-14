@@ -1,0 +1,7 @@
+api http://api:8000/metrics up
+forecast http://forecast:8100/metrics up
+nginx http://nginx-exporter:9113/metrics up
+node http://node-exporter:9100/metrics up
+postgres http://postgres-exporter:9187/metrics up
+scheduler http://scheduler:9102/metrics up
+worker http://worker:9101/metrics up

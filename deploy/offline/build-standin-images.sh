@@ -101,3 +101,15 @@ printf 'FROM scratch\nCOPY uv uvx /\n' >uv/Dockerfile
 docker build -q -t "rfa-local/uv:$("$UV_BIN" --version | awk '{print $2}')" uv >/dev/null
 echo "built rfa-local/uv"
 docker images --format '{{.Repository}}:{{.Tag}}  {{.Size}}' | grep rfa-local
+
+# Optional: the monitoring profile from Ubuntu packages (Prometheus 2.45, Alertmanager 0.26, exporters).
+if [[ "${MONITORING:-0}" == "1" ]]; then
+  rootfs rootfs-mon "prometheus,prometheus-alertmanager,prometheus-node-exporter,prometheus-postgres-exporter,prometheus-nginx-exporter"
+  import rootfs-mon rfa-local/prom-base:noble --change 'ENV LANG=C.UTF-8'
+  for tool in prometheus prometheus-alertmanager prometheus-node-exporter prometheus-postgres-exporter prometheus-nginx-exporter; do
+    mkdir -p "mon-$tool"
+    printf 'FROM rfa-local/prom-base:noble\nENTRYPOINT ["/usr/bin/%s"]\n' "$tool" >"mon-$tool/Dockerfile"
+    docker build -q -t "rfa-local/$tool:noble" "mon-$tool" >/dev/null
+    echo "built rfa-local/$tool:noble"
+  done
+fi
