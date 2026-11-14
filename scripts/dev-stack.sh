@@ -55,7 +55,9 @@ start() { # name, command...
     echo "$name already running"
     return 0
   fi
-  nohup "$@" >"$DEV/logs/$name.log" 2>&1 &
+  # Each service gets its own session, so `down` can stop the whole process group and nothing else
+  # (container processes are visible from the host and must never match).
+  setsid nohup "$@" >"$DEV/logs/$name.log" 2>&1 &
   echo $! >"$DEV/run/$name.pid"
   echo "started $name (pid $!, log .dev/logs/$name.log)"
 }
@@ -94,16 +96,12 @@ up() {
 down() {
   for name in web worker api forecast; do
     if [[ -f "$DEV/run/$name.pid" ]]; then
-      kill "$(cat "$DEV/run/$name.pid")" 2>/dev/null || true
+      pid="$(cat "$DEV/run/$name.pid")"
+      kill -TERM -- "-$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null || true
       rm -f "$DEV/run/$name.pid"
       echo "stopped $name"
     fi
   done
-  pkill -f "rfa_forecast.app:create_app.*--port $FORECAST_PORT" 2>/dev/null || true
-  pkill -f "rfa api --host 127.0.0.1 --port $API_PORT" 2>/dev/null || true
-  pkill -f "uvicorn.*rfa.api.app:create_app" 2>/dev/null || true
-  pkill -f "rfa worker" 2>/dev/null || true
-  pkill -f "vite --host 127.0.0.1 --port $WEB_PORT" 2>/dev/null || true
 }
 
 reset() {

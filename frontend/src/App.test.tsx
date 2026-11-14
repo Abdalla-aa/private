@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { setCsrfToken } from "./api/client";
-import { App } from "./App";
+import { App, safeNext } from "./App";
 import { setLanguage } from "./i18n";
 import { admin, analyst, context, forecast, leader, readiness } from "./test/fixtures";
 import { problem, renderWithClient, stubFetch } from "./test/utils";
@@ -68,6 +68,43 @@ describe("session gate", () => {
       password: "Correct-Horse-Battery-9",
     });
     expect(screen.getByRole("note")).toHaveTextContent("Mock model in use");
+  });
+
+  it("returns to the requested page after signing in, and only to internal pages", async () => {
+    let signedIn = false;
+    stubFetch({
+      "GET /auth/me": () => (signedIn ? { body: analyst } : problem(401, "unauthenticated", "sign in")),
+      "POST /auth/login": () => {
+        signedIn = true;
+        return { body: { ok: true, csrf_token: "csrf-123", must_change_password: false } };
+      },
+      "GET /units": {
+        body: [
+          { unit_id: "U01", name: "Unit 01" },
+          { unit_id: "U02", name: "Unit 02" },
+        ],
+      },
+      "GET /units/U02/readiness": { body: readiness("U02") },
+      "GET /units/U02/forecast": { body: forecast({ unit_id: "U02" }) },
+      "GET /units/U02/context": { body: { ...context, unit_id: "U02" } },
+    });
+    window.history.pushState({}, "", "/units/U02");
+    renderWithClient(<App />);
+    await waitFor(() => expect(window.location.search).toBe("?next=%2Funits%2FU02"));
+    await userEvent.type(await screen.findByLabelText("Username"), "analyst.a");
+    await userEvent.type(screen.getByLabelText("Password"), "Correct-Horse-Battery-9");
+    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByRole("heading", { name: "Unit 02" })).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/units/U02");
+  });
+
+  it("ignores a next parameter that points elsewhere", () => {
+    expect(safeNext("//evil.example/x", analyst)).toBeNull();
+    expect(safeNext("/\\evil.example", analyst)).toBeNull();
+    expect(safeNext("https://evil.example", analyst)).toBeNull();
+    expect(safeNext("/operations", analyst)).toBeNull();
+    expect(safeNext("/units/U02", analyst)).toBe("/units/U02");
+    expect(safeNext("/assistant?unit=U01", analyst)).toBe("/assistant?unit=U01");
   });
 
   it("forces a password change before anything else, with client-side checks", async () => {

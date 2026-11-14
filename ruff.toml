@@ -1,0 +1,12 @@
+# Lint and format settings for the top-level Python (scripts/, eval/, e2e/).
+# backend/ and forecast/ carry their own, stricter settings in their pyproject.toml.
+line-length = 128
+target-version = "py313"
+extend-exclude = ["backend", "forecast", "contracts", "frontend"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["E402"]
+
+[lint.isort]
+known-first-party = ["rfa", "rfa_forecast", "rfa_contracts"]

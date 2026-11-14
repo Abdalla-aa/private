@@ -43,6 +43,18 @@ export function allowed(me: Me, route: Route): boolean {
   }
 }
 
+/** The page to return to after signing in: an internal path the role may open, never another origin. */
+export function safeNext(raw: string | null, me: Me): string | null {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) return null;
+  const url = new URL(raw, "http://local");
+  return allowed(me, matchRoute(url.pathname)) ? url.pathname + url.search : null;
+}
+
+function signInPath(path: string, query: URLSearchParams): string {
+  const here = path + (query.toString() ? `?${query.toString()}` : "");
+  return path === "/" || path === "/signin" ? "/signin" : `/signin?next=${encodeURIComponent(here)}`;
+}
+
 function NotFound({ me }: { me: Me }) {
   const { t } = useTranslation();
   return (
@@ -94,13 +106,15 @@ export function App() {
   const user = me.data;
   const redirect =
     user && !user.must_change_password
-      ? route.name === "home" || route.name === "signin"
+      ? route.name === "home"
         ? homePath(user)
-        : route.name !== "notfound" && !allowed(user, route)
-          ? homePath(user)
-          : null
+        : route.name === "signin"
+          ? (safeNext(query.get("next"), user) ?? homePath(user))
+          : route.name !== "notfound" && !allowed(user, route)
+            ? homePath(user)
+            : null
       : !user && me.isError && route.name !== "signin" && isApiError(me.error) && me.error.status === 401
-        ? "/signin"
+        ? signInPath(path, query)
         : null;
 
   useEffect(() => {

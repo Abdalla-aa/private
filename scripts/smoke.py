@@ -73,7 +73,7 @@ def wait_for_job(s: Session, job_id: str, timeout_s: float = 60) -> dict:
 def run(base: str, accounts: dict[str, str], verify: bool | str, unit: str) -> None:
     # TLS and headers
     root = httpx.get(base + "/", verify=verify, timeout=10)
-    check("edge serves the web app over TLS", root.status_code == 200 and "<div id=\"root\">" in root.text)
+    check("edge serves the web app over TLS", root.status_code == 200 and '<div id="root">' in root.text)
     headers = root.headers
     check(
         "security headers present",
@@ -128,7 +128,10 @@ def run(base: str, accounts: dict[str, str], verify: bool | str, unit: str) -> N
     check("leader signs in", leader.login("leader", accounts["leader"]).status_code == 200)
     view = leader.get(f"/briefs/{brief['brief_id']}").json()
     check("leader sees the approved revision", view.get("status") == "approved" and view.get("revisions") == [])
-    check("leader cannot use the assistant", leader.send("POST", "/assistant/jobs", {"unit_id": unit, "language": "en", "question": "Forecast?"}).status_code == 403)
+    check(
+        "leader cannot use the assistant",
+        leader.send("POST", "/assistant/jobs", {"unit_id": unit, "language": "en", "question": "Forecast?"}).status_code == 403,
+    )
 
     # Administration and audit
     check("admin signs in", admin.login("admin", accounts["admin"]).status_code == 200)
@@ -144,7 +147,10 @@ def run(base: str, accounts: dict[str, str], verify: bool | str, unit: str) -> N
     )
 
     # Sign-out
-    check("sign-out revokes the session", author.send("POST", "/auth/logout").status_code == 204 and author.get("/units").status_code == 401)
+    check(
+        "sign-out revokes the session",
+        author.send("POST", "/auth/logout").status_code == 204 and author.get("/units").status_code == 401,
+    )
 
 
 def main() -> int:

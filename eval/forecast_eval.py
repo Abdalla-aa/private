@@ -34,9 +34,9 @@ sys.path[:0] = [str(ROOT / "forecast"), str(ROOT / "backend")]
 
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-from rfa_forecast.models import H, POLICY, compute_calibration, forecast_unit, seasonal_naive  # noqa: E402
 
 from rfa.ingestion.generator import GENERATOR_VERSION, generate  # noqa: E402
+from rfa_forecast.models import POLICY, H, compute_calibration, forecast_unit, seasonal_naive  # noqa: E402
 
 RESULTS = ROOT / "eval" / "results"
 FINAL = RESULTS / "forecast_final_test.json"
@@ -140,7 +140,9 @@ def gates(s: dict) -> dict:
 
 def git_commit() -> str:
     try:
-        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+        return subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
 
@@ -177,7 +179,10 @@ def markdown(validation: dict, final: dict | None) -> str:
                 f"{b['mape_pct']}% | {b['direction_3class']:.1%} |"
             )
         for h, b in s["by_h"].items():
-            lines.append(f"| h = {h} | {b['mae']} | {b['seasonal_naive_mae']} | {b['coverage']:.1%} | {b['width']} | {b['mape_pct']}% | {b['direction_3class']:.1%} |")
+            lines.append(
+                f"| h = {h} | {b['mae']} | {b['seasonal_naive_mae']} | {b['coverage']:.1%} | {b['width']} | "
+                f"{b['mape_pct']}% | {b['direction_3class']:.1%} |"
+            )
         lines += ["", "| Gate (fixed before the run) | Result |", "| --- | --- |"]
         lines += [f"| {k} | {'pass' if v else 'FAIL'} |" for k, v in final["gates"]["checks"].items()]
         lines += ["", f"All gates passed: **{'yes' if final['gates']['all_passed'] else 'no'}**."]
@@ -200,10 +205,14 @@ def main() -> int:
         "calibration": cal_val,
         "summary": s_val,
         "design": DESIGN_VALIDATION,
-        "reproduces_design": round(s_val["mae"], 2) == DESIGN_VALIDATION["mae"] and s_val["covered_of"] == DESIGN_VALIDATION["covered_of"],
+        "reproduces_design": round(s_val["mae"], 2) == DESIGN_VALIDATION["mae"]
+        and s_val["covered_of"] == DESIGN_VALIDATION["covered_of"],
     }
     (RESULTS / "forecast_validation_replay.json").write_text(json.dumps(validation, indent=2))
-    print(f"validation replay: MAE {s_val['mae']}, coverage {s_val['covered_of']}; reproduces design: {validation['reproduces_design']}")
+    print(
+        f"validation replay: MAE {s_val['mae']}, coverage {s_val['covered_of']}; "
+        f"reproduces design: {validation['reproduces_design']}"
+    )
 
     final = json.loads(FINAL.read_text()) if FINAL.exists() else None
     if not args.validation_only and (final is None or args.force_rerun):

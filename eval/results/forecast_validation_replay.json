@@ -3,7 +3,7 @@
   "calibration": {
     "members": 50,
     "residuals": 1800,
-    "seconds": 14.7,
+    "seconds": 13.9,
     "q10_q90_h1_h6_h12": [
       [
         -0.991,
