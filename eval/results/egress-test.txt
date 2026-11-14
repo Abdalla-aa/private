@@ -1,0 +1,11 @@
+INFO  alertmanager reaches out (exit 60): needs the DOCKER-USER rules from make host-setup
+PASS  api (no route out, curl exit 7)
+PASS  db (no route out, curl exit 7)
+INFO  edge reaches out (exit 60): needs the DOCKER-USER rules from make host-setup
+PASS  forecast (no route out, curl exit 7)
+PASS  nginx-exporter (no route out, curl exit 7)
+PASS  node-exporter (no route out, curl exit 7)
+PASS  postgres-exporter (no route out, curl exit 7)
+INFO  prometheus reaches out (exit 60): needs the DOCKER-USER rules from make host-setup
+PASS  scheduler (no route out, curl exit 7)
+PASS  worker (no route out, curl exit 7)
