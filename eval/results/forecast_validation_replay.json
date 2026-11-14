@@ -1,0 +1,106 @@
+{
+  "window": "origin 36 -> months 37-48",
+  "calibration": {
+    "members": 50,
+    "residuals": 1800,
+    "seconds": 16.3,
+    "q10_q90_h1_h6_h12": [
+      [
+        -0.991,
+        1.159
+      ],
+      [
+        -1.311,
+        1.159
+      ],
+      [
+        -1.377,
+        0.995
+      ]
+    ]
+  },
+  "summary": {
+    "mae": 4.126,
+    "coverage": 0.8233,
+    "covered_of": "494/600",
+    "width": 13.77,
+    "mape_pct": 5.22,
+    "direction_3class": 0.613,
+    "seasonal_naive_mae": 4.894,
+    "seasonal_naive_coverage": 0.7067,
+    "by_regime": {
+      "seasonal": {
+        "mae": 4.185,
+        "coverage": 0.8186,
+        "covered_of": "167/204",
+        "width": 14.36,
+        "mape_pct": 5.21,
+        "direction_3class": 0.642,
+        "seasonal_naive_mae": 4.055,
+        "seasonal_naive_coverage": 0.75
+      },
+      "shock": {
+        "mae": 5.38,
+        "coverage": 0.7604,
+        "covered_of": "146/192",
+        "width": 15.86,
+        "mape_pct": 7.04,
+        "direction_3class": 0.594,
+        "seasonal_naive_mae": 7.213,
+        "seasonal_naive_coverage": 0.5677
+      },
+      "stable": {
+        "mae": 2.887,
+        "coverage": 0.8873,
+        "covered_of": "181/204",
+        "width": 11.2,
+        "mape_pct": 3.52,
+        "direction_3class": 0.603,
+        "seasonal_naive_mae": 3.549,
+        "seasonal_naive_coverage": 0.7941
+      }
+    },
+    "by_h": {
+      "3": {
+        "mae": 5.278,
+        "coverage": 0.82,
+        "covered_of": "41/50",
+        "width": 15.25,
+        "mape_pct": 6.92,
+        "direction_3class": 0.7,
+        "seasonal_naive_mae": 5.654,
+        "seasonal_naive_coverage": 0.72
+      },
+      "6": {
+        "mae": 4.026,
+        "coverage": 0.84,
+        "covered_of": "42/50",
+        "width": 14.2,
+        "mape_pct": 5.14,
+        "direction_3class": 0.68,
+        "seasonal_naive_mae": 5.306,
+        "seasonal_naive_coverage": 0.7
+      },
+      "12": {
+        "mae": 3.054,
+        "coverage": 0.9,
+        "covered_of": "45/50",
+        "width": 14.35,
+        "mape_pct": 3.83,
+        "direction_3class": 0.48,
+        "seasonal_naive_mae": 4.358,
+        "seasonal_naive_coverage": 0.82
+      }
+    },
+    "models_selected": {
+      "ets": 32,
+      "seasonal_naive": 18
+    }
+  },
+  "design": {
+    "mae": 4.13,
+    "coverage": 0.823,
+    "covered_of": "494/600"
+  },
+  "reproduces_design": true
+}
