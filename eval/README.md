@@ -1,0 +1,79 @@
+# Evaluation
+
+Everything here runs against the synthetic dataset (generator `gen-2.0`, seed 20261006). Results are committed in
+[`results/`](results/) so they can be checked without re-running anything.
+
+| What | Script | Result files | Headline |
+| --- | --- | --- | --- |
+| Forecast accuracy and intervals (EVAL-FC) | `forecast_eval.py` | `forecast_eval.md`, `forecast_final_test.json`, `forecast_final_test_points.csv`, `forecast_validation_replay.json` | Final test (run once): MAE 3.98 vs 4.59 seasonal naive, coverage 84.3%, all five gates pass |
+| Assistant pipeline (EVAL-AST) | `assistant_eval.py` with `assistant_cases.json` | `assistant_eval.md` / `.json` (current), `assistant_eval_r1.*`, `assistant_eval_r2a.*` (earlier retrieval policies) | Access suite 25/25; recall@5 96% EN / 75% AR; generation gates measured with the mock model only |
+| Load and latency (NFR-01) | `load_test.py` | `load_test.md` / `.json` | 0 technical failures in 11,476 requests; all p95 targets met on 2 CPUs |
+| Browser end to end (E2E-FR01..11, NFR-08) | `../e2e/test_web.py` | `e2e/` (run log, JUnit XML, screenshots, axe report) | 18/18 pass, 0 WCAG 2.1 AA violations |
+| Security checks | `make audit`, `scripts/check_networks.py`, `scripts/egress_test.sh` | `security-checks.md`, `egress-test.txt` | No known vulnerabilities, no secrets, network plan as designed |
+| Monitoring | Prometheus with stand-in images | `monitoring-targets.txt`, `monitoring-rules-state.txt` | 7/7 targets up, 11 rules evaluating |
+| Coverage | `make test-backend` | `coverage-backend.json` | 86% backend (lines and branches) |
+
+## Forecast evaluation
+
+The protocol was fixed in the architecture before any final-test number existed: develop on months 1-36, select
+on origin 36 (months 37-48), then test **once** on origin 48 (months 49-60). The script first replays the
+validation window with the production code; it reproduces the design-time result exactly (MAE 4.13, 494/600
+covered), which shows the shipped service is the validated method. It then runs the final test and records the
+commit it ran on. The script refuses to run the final test again unless `--force-rerun` is given, and a rerun
+would be recorded in the output.
+
+```bash
+cd forecast && uv run python ../eval/forecast_eval.py
+```
+
+One result is worse than the baseline: at h = 3 seasonal naive has the lower MAE (4.64 vs 4.79). The pooled gate
+and every regime gate still pass; nothing was retuned after seeing it.
+
+## Assistant evaluation
+
+`assistant_cases.json` is the frozen set of 100 cases from architecture D.2.7: per language 30 answerable, 10
+insufficient-evidence, 5 mixed or ambiguous and 5 adversarial, plus 24 gold evidence ids per language for retrieval recall. The
+harness submits every case through the public API as two analysts, scores the answers independently of the
+built-in checks, and runs a 25-case access and injection suite.
+
+```bash
+python eval/assistant_eval.py --base-url https://localhost:8443 --accounts secrets/demo-accounts.txt
+```
+
+**Read the generation numbers with care.** The stack used for these results runs the mock model, a deterministic
+template that turns retrieved evidence into an answer by keyword rules. Schema validity, supported claims, answer
+coverage and refusal therefore describe the pipeline and the harness, not a language model. What *is* measured
+for real: retrieval recall@5 (real hybrid retrieval, with the hashing stand-in embedder), the scoping of evidence
+in adversarial cases, the eight output checks, and every access rule.
+
+**Retrieval was changed because of this evaluation.** The first run (`assistant_eval_r1.md`) found recall@5 of
+8.3% in English and 0% in Arabic: the current month's card was almost never among the five items, because a unit's
+monthly cards read almost alike and the full-text leg required every word of the question. Two changes followed,
+each measured on the same frozen cases:
+
+| Retrieval policy | Change | Recall@5 EN | Recall@5 AR | Coverage EN | Coverage AR |
+| --- | --- | --- | --- | --- | --- |
+| r1 (architecture D.2.3) | card vectors + document vectors + all-words full text, RRF | 8.3% | 0.0% | 93.3% | 76.7% |
+| r2a | + recency leg (latest card per source), 12-month window unless the question names a period | 83.3% | 62.5% | 96.7% | 86.7% |
+| r2 (current) | + any-word full text ranked by `ts_rank` | 95.8% | 75.0% | 100% | 90.0% |
+
+Because the cases that exposed the problem also measured the fix, the improvement should be confirmed on a fresh
+case set. The remaining misses are near neighbours (for example the *Forecast flags* section instead of
+*Escalation*) and mostly Arabic, where PostgreSQL's Arabic stemmer and the hashing embedder are weakest; both should
+be re-measured with `bge-m3`.
+
+**Running the model evaluation.** On a machine with Ollama (the GPU host, or a laptop as in validation V3b), start
+the stack with `RFA_LLM_MODE=ollama` and `RFA_EMBED_MODE=ollama`, re-index (`rfa ingest --force`), and run the same
+command with `--out assistant_eval_qwen`. Human relevance ratings (15 answers per language, gate >= 4/5) are
+recorded separately; the harness does not score relevance.
+
+## Load test
+
+```bash
+python eval/load_test.py --base-url https://localhost:8443 --duration 600 --min-jobs 100 --burst-duration 180
+```
+
+The script creates its own load-test analysts through the admin API (random passwords, changed at first sign-in)
+and deactivates them afterwards. The forecast cache was emptied before the run so that misses were measured too.
+Results come from a 2-CPU sandbox, a quarter of the reference host; job times include the mock model's simulated
+2 s generation, not a real model's 8-15 s.

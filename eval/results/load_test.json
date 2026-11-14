@@ -1,0 +1,117 @@
+{
+  "run_at": "2026-11-14T17:59:57+00:00",
+  "base_url": "https://localhost:8443",
+  "environment": {
+    "python": "3.13.18",
+    "machine": "x86_64",
+    "cpus": 2
+  },
+  "targets": {
+    "conventional_p95_ms": 2000,
+    "forecast_p95_ms": 3000,
+    "job_end_to_end_p95_s": 30,
+    "technical_failure_rate": 0.02
+  },
+  "sign_in": {
+    "n": 20,
+    "p50_ms": 180,
+    "p95_ms": 208,
+    "max_ms": 228
+  },
+  "mixed": {
+    "requests": 10488,
+    "technical_failures": 0,
+    "technical_failure_rate": 0.0,
+    "refusals": {},
+    "classes": {
+      "dashboard": {
+        "n": 9476,
+        "p50_ms": 8,
+        "p95_ms": 16,
+        "p99_ms": 52,
+        "max_ms": 281,
+        "mean_ms": 10
+      },
+      "forecast_hit": {
+        "n": 501,
+        "p50_ms": 13,
+        "p95_ms": 54,
+        "p99_ms": 71,
+        "max_ms": 332,
+        "mean_ms": 20
+      },
+      "forecast_miss": {
+        "n": 27,
+        "p50_ms": 763,
+        "p95_ms": 2871,
+        "p99_ms": 2888,
+        "max_ms": 2888,
+        "mean_ms": 1079
+      },
+      "job_status": {
+        "n": 348,
+        "p50_ms": 10,
+        "p95_ms": 49,
+        "p99_ms": 55,
+        "max_ms": 60,
+        "mean_ms": 13
+      },
+      "submit_ack": {
+        "n": 116,
+        "p50_ms": 20,
+        "p95_ms": 69,
+        "p99_ms": 140,
+        "max_ms": 168,
+        "mean_ms": 29
+      }
+    },
+    "jobs": {
+      "finished": 116,
+      "outcomes": {
+        "succeeded": 116
+      },
+      "end_to_end_p50_s": 3.06,
+      "end_to_end_p95_s": 3.15,
+      "end_to_end_max_s": 5.24
+    },
+    "sample_errors": [],
+    "duration_s": 600
+  },
+  "burst": {
+    "requests": 988,
+    "technical_failures": 0,
+    "technical_failure_rate": 0.0,
+    "refusals": {
+      "assistant_busy": 115
+    },
+    "classes": {
+      "job_status": {
+        "n": 687,
+        "p50_ms": 10,
+        "p95_ms": 33,
+        "p99_ms": 53,
+        "max_ms": 71,
+        "mean_ms": 13
+      },
+      "submit_ack": {
+        "n": 295,
+        "p50_ms": 15,
+        "p95_ms": 55,
+        "p99_ms": 59,
+        "max_ms": 97,
+        "mean_ms": 21
+      }
+    },
+    "jobs": {
+      "finished": 180,
+      "outcomes": {
+        "succeeded": 180
+      },
+      "end_to_end_p50_s": 4.06,
+      "end_to_end_p95_s": 4.13,
+      "end_to_end_max_s": 5.19
+    },
+    "sample_errors": [],
+    "duration_s": 183
+  }
+}

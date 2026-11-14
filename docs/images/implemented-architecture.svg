@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="834" viewBox="0 0 1600 834" role="img" aria-label="RFA containers and networks">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d2b3a"/></marker></defs>
+<rect width="1600" height="834" fill="#ffffff"/>
+<text x="40.0" y="46.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="600" fill="#1d2b3a" text-anchor="start">RFA as implemented: containers and networks</text>
+<text x="40.0" y="74.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#566475" text-anchor="start">One lab host, Docker Compose project rfa. Each coloured line is a Docker network; a dot attaches a container. Dashed boxes are optional profiles.</text>
+<rect x="40" y="100" width="250" height="64" rx="8" fill="#f7f8f6" stroke="#c3cbd2" stroke-width="1.4"/>
+<text x="165.0" y="126.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1d2b3a" text-anchor="middle">Browser</text>
+<text x="165.0" y="147.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">React SPA, English + Arabic (RTL)</text>
+<rect x="310" y="100" width="230" height="64" rx="8" fill="#f7f8f6" stroke="#c3cbd2" stroke-width="1.4"/>
+<text x="425.0" y="126.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1d2b3a" text-anchor="middle">rfa admin CLI</text>
+<text x="425.0" y="147.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">administration over the admin API</text>
+<path d="M165,164 V222 H283.0 V250" fill="none" stroke="#1d2b3a" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M425,164 V222 H319.0 V250" fill="none" stroke="#1d2b3a" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="560.0" y="128.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#566475" text-anchor="start">Both reach the edge over HTTPS on port 443 (edge_public),</text>
+<text x="560.0" y="148.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#566475" text-anchor="start">the only way into the host.</text>
+<rect x="22" y="190" width="1556" height="630" rx="14" fill="none" stroke="#9aa6b2" stroke-width="1.4" stroke-dasharray="8 6"/>
+<text x="1560.0" y="214.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#566475" text-anchor="end">Lab host</text>
+<text x="40.0" y="274.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#566475" text-anchor="start">Containers</text>
+<text x="40.0" y="294.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#566475" text-anchor="start">api, worker, scheduler</text>
+<text x="40.0" y="310.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#566475" text-anchor="start">and tools share the</text>
+<text x="40.0" y="326.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#566475" text-anchor="start">rfa-backend image</text>
+<rect x="222" y="250" width="158" height="150" rx="8" fill="#ffffff" stroke="#1d2b3a" stroke-width="1.6"/>
+<text x="301.0" y="280.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#1d2b3a" text-anchor="middle">edge</text>
+<text x="301.0" y="304.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">nginx</text>
+<text x="301.0" y="323.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">TLS 1.3, CSP, HSTS</text>
+<text x="301.0" y="342.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">single-page app</text>
+<text x="301.0" y="361.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">reverse proxy</text>
+<text x="301.0" y="380.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">sign-in rate limit</text>
+<rect x="392" y="250" width="158" height="150" rx="8" fill="#ffffff" stroke="#1d2b3a" stroke-width="1.6"/>
+<text x="471.0" y="280.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#1d2b3a" text-anchor="middle">api</text>
+<text x="471.0" y="304.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">FastAPI</text>
+<text x="471.0" y="323.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">sessions + CSRF</text>
+<text x="471.0" y="342.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">unit scope (RLS)</text>
+<text x="471.0" y="361.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">forecasts + flags</text>
+<text x="471.0" y="380.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">jobs, briefs, admin</text>
+<rect x="562" y="250" width="158" height="150" rx="8" fill="#ffffff" stroke="#1d2b3a" stroke-width="1.6"/>
+<text x="641.0" y="280.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#1d2b3a" text-anchor="middle">worker</text>
+<text x="641.0" y="304.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">job claim</text>
+<text x="641.0" y="323.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">hybrid retrieval</text>
+<text x="641.0" y="342.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">prompt v4</text>
+<text x="641.0" y="361.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">Ollama or mock</text>
+<text x="641.0" y="380.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">8 output checks</text>
+<rect x="732" y="250" width="158" height="150" rx="8" fill="#ffffff" stroke="#1d2b3a" stroke-width="1.6"/>
+<text x="811.0" y="280.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#1d2b3a" text-anchor="middle">scheduler</text>
+<text x="811.0" y="304.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">ingestion 02:00</text>
+<text x="811.0" y="323.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">calibration</text>
+<text x="811.0" y="342.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">pre-warm, purge</text>
+<text x="811.0" y="361.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">job reaper</text>
+<text x="811.0" y="380.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">probe every 60 s</text>
+<rect x="902" y="250" width="158" height="150" rx="8" fill="#ffffff" stroke="#1d2b3a" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="981.0" y="280.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#1d2b3a" text-anchor="middle">tools</text>
+<text x="981.0" y="304.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#566475" text-anchor="middle">tools profile</text>
+<text x="981.0" y="323.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">one-off CLI</text>
+<text x="981.0" y="342.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">generate, ingest</text>
+<text x="981.0" y="361.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">accounts</text>
+<text x="981.0" y="380.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">restore-deletions</text>
+<rect x="1072" y="250" width="158" height="150" rx="8" fill="#ffffff" stroke="#1d2b3a" stroke-width="1.6"/>
+<text x="1151.0" y="280.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#1d2b3a" text-anchor="middle">forecast</text>
+<text x="1151.0" y="304.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">statsmodels</text>
+<text x="1151.0" y="323.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">ETS + seasonal naive</text>
+<text x="1151.0" y="342.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">policy auto-cv-v2</text>
+<text x="1151.0" y="361.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">stateless</text>
+<text x="1151.0" y="380.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">2.5 s budget</text>
+<path d="M1242,264 A79.0,14 0 0 1 1400,264 V386 A79.0,14 0 0 1 1242,386 Z" fill="#ffffff" stroke="#1d2b3a" stroke-width="1.6"/>
+<path d="M1242,264 A79.0,14 0 0 0 1400,264" fill="none" stroke="#1d2b3a" stroke-width="1.6"/>
+<text x="1321.0" y="298.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#1d2b3a" text-anchor="middle">db</text>
+<text x="1321.0" y="322.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">PostgreSQL 16</text>
+<text x="1321.0" y="341.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">+ pgvector</text>
+<text x="1321.0" y="360.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">36 tables, forced RLS</text>
+<text x="1321.0" y="379.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">four-eyes trigger</text>
+<rect x="1412" y="250" width="158" height="150" rx="8" fill="#ffffff" stroke="#1d2b3a" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="1491.0" y="280.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#1d2b3a" text-anchor="middle">llm</text>
+<text x="1491.0" y="304.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#566475" text-anchor="middle">gpu profile</text>
+<text x="1491.0" y="323.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">Ollama</text>
+<text x="1491.0" y="342.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">qwen2.5 7B Q4_K_M</text>
+<text x="1491.0" y="361.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">bge-m3</text>
+<text x="1491.0" y="380.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="middle">embeddings</text>
+<line x1="301.0" y1="400" x2="301.0" y2="600" stroke="#8a97a5" stroke-width="2"/>
+<line x1="471.0" y1="400" x2="471.0" y2="520" stroke="#8a97a5" stroke-width="2"/>
+<line x1="641.0" y1="400" x2="641.0" y2="560" stroke="#8a97a5" stroke-width="2"/>
+<line x1="811.0" y1="400" x2="811.0" y2="600" stroke="#8a97a5" stroke-width="2"/>
+<line x1="981.0" y1="400" x2="981.0" y2="600" stroke="#8a97a5" stroke-width="2"/>
+<line x1="1321.0" y1="400" x2="1321.0" y2="480" stroke="#8a97a5" stroke-width="2"/>
+<line x1="1151.0" y1="400" x2="1151.0" y2="520" stroke="#8a97a5" stroke-width="2"/>
+<line x1="1491.0" y1="400" x2="1491.0" y2="560" stroke="#8a97a5" stroke-width="2"/>
+<line x1="301.0" y1="440" x2="471.0" y2="440" stroke="#2f6f8f" stroke-width="4" stroke-linecap="round"/>
+<circle cx="301.0" cy="440" r="6.5" fill="#2f6f8f" stroke="#ffffff" stroke-width="2"/>
+<circle cx="471.0" cy="440" r="6.5" fill="#2f6f8f" stroke="#ffffff" stroke-width="2"/>
+<text x="196.0" y="445.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2f6f8f" text-anchor="end">edge_api</text>
+<line x1="471.0" y1="480" x2="1321.0" y2="480" stroke="#1d2b3a" stroke-width="4" stroke-linecap="round"/>
+<circle cx="471.0" cy="480" r="6.5" fill="#1d2b3a" stroke="#ffffff" stroke-width="2"/>
+<circle cx="641.0" cy="480" r="6.5" fill="#1d2b3a" stroke="#ffffff" stroke-width="2"/>
+<circle cx="811.0" cy="480" r="6.5" fill="#1d2b3a" stroke="#ffffff" stroke-width="2"/>
+<circle cx="981.0" cy="480" r="6.5" fill="#1d2b3a" stroke="#ffffff" stroke-width="2"/>
+<circle cx="1321.0" cy="480" r="6.5" fill="#1d2b3a" stroke="#ffffff" stroke-width="2"/>
+<text x="196.0" y="485.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1d2b3a" text-anchor="end">data_net</text>
+<line x1="471.0" y1="520" x2="1151.0" y2="520" stroke="#5b5ba8" stroke-width="4" stroke-linecap="round"/>
+<circle cx="471.0" cy="520" r="6.5" fill="#5b5ba8" stroke="#ffffff" stroke-width="2"/>
+<circle cx="641.0" cy="520" r="6.5" fill="#5b5ba8" stroke="#ffffff" stroke-width="2"/>
+<circle cx="811.0" cy="520" r="6.5" fill="#5b5ba8" stroke="#ffffff" stroke-width="2"/>
+<circle cx="981.0" cy="520" r="6.5" fill="#5b5ba8" stroke="#ffffff" stroke-width="2"/>
+<circle cx="1151.0" cy="520" r="6.5" fill="#5b5ba8" stroke="#ffffff" stroke-width="2"/>
+<text x="196.0" y="525.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#5b5ba8" text-anchor="end">ai_net</text>
+<line x1="641.0" y1="560" x2="1491.0" y2="560" stroke="#b42318" stroke-width="4" stroke-linecap="round"/>
+<circle cx="641.0" cy="560" r="6.5" fill="#b42318" stroke="#ffffff" stroke-width="2"/>
+<circle cx="811.0" cy="560" r="6.5" fill="#b42318" stroke="#ffffff" stroke-width="2"/>
+<circle cx="981.0" cy="560" r="6.5" fill="#b42318" stroke="#ffffff" stroke-width="2"/>
+<circle cx="1491.0" cy="560" r="6.5" fill="#b42318" stroke="#ffffff" stroke-width="2"/>
+<text x="196.0" y="565.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#b42318" text-anchor="end">llm_net</text>
+<line x1="301.0" y1="600" x2="981.0" y2="600" stroke="#1e6a43" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 5"/>
+<circle cx="301.0" cy="600" r="6.5" fill="#1e6a43" stroke="#ffffff" stroke-width="2"/>
+<circle cx="811.0" cy="600" r="6.5" fill="#1e6a43" stroke="#ffffff" stroke-width="2"/>
+<circle cx="981.0" cy="600" r="6.5" fill="#1e6a43" stroke="#ffffff" stroke-width="2"/>
+<text x="196.0" y="605.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1e6a43" text-anchor="end">probe_net</text>
+<line x1="222" y1="640" x2="248" y2="640" stroke="#2f6f8f" stroke-width="4"/>
+<text x="256.0" y="645.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1d2b3a" text-anchor="start">edge_api: the edge's proxy to the API; the API has no other way in</text>
+<line x1="677" y1="640" x2="703" y2="640" stroke="#1d2b3a" stroke-width="4"/>
+<text x="711.0" y="645.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1d2b3a" text-anchor="start">data_net: SQL; each service signs in with its own PostgreSQL role</text>
+<line x1="1132" y1="640" x2="1158" y2="640" stroke="#5b5ba8" stroke-width="4"/>
+<text x="1166.0" y="645.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1d2b3a" text-anchor="start">ai_net: forecast calls, authenticated with X-Internal-Token</text>
+<line x1="222" y1="664" x2="248" y2="664" stroke="#b42318" stroke-width="4"/>
+<text x="256.0" y="669.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1d2b3a" text-anchor="start">llm_net: generation and embeddings (gpu profile only)</text>
+<line x1="677" y1="664" x2="703" y2="664" stroke="#1e6a43" stroke-width="4" stroke-dasharray="7 5"/>
+<text x="711.0" y="669.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1d2b3a" text-anchor="start">probe_net: synthetic sign-in through TLS every 60 s (NFR-02)</text>
+<rect x="40" y="704" width="740" height="96" rx="8" fill="#ffffff" stroke="#1d2b3a" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="60.0" y="732.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1d2b3a" text-anchor="start">monitoring profile</text>
+<text x="60.0" y="756.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="start">Prometheus with 11 alert rules, Alertmanager to the lab mail relay, and exporters for</text>
+<text x="60.0" y="775.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="start">PostgreSQL, nginx and the host. Each scrape target sits on its own scrape_* network;</text>
+<text x="60.0" y="794.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="start">db and llm are on none, so monitoring cannot be used to reach them.</text>
+<rect x="800" y="704" width="760" height="96" rx="8" fill="#f7f8f6" stroke="#c3cbd2" stroke-width="1.4"/>
+<text x="820.0" y="732.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1d2b3a" text-anchor="start">Egress</text>
+<text x="820.0" y="756.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="start">Every network above is internal: no container can open a connection outside the host.</text>
+<text x="820.0" y="775.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="start">Only edge_public (port 443), mon_ui (Prometheus on 127.0.0.1) and alert_egress (SMTP relay)</text>
+<text x="820.0" y="794.0" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1d2b3a" text-anchor="start">leave the host; scripts/check_networks.py and scripts/egress_test.sh verify this.</text>
+</svg>

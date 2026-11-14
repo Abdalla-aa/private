@@ -1,0 +1,26 @@
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "IBM Plex Sans, Helvetica, Arial, sans-serif", "fontSize": "14px", "actorBkg": "#ffffff", "actorBorder": "#1d2b3a", "actorTextColor": "#1d2b3a", "signalColor": "#566475", "signalTextColor": "#1d2b3a", "noteBkgColor": "#fbf3df", "noteBorderColor": "#b07800", "noteTextColor": "#1d2b3a"}}}%%
+sequenceDiagram
+  autonumber
+  participant B as Browser
+  participant A as api
+  participant D as db
+  participant W as worker
+  participant F as forecast
+  participant M as model (Ollama or mock)
+  B->>A: POST /assistant/jobs (CSRF, Idempotency-Key)
+  A->>D: role and unit scope, breaker, admission (advisory lock)
+  Note over A,D: refuse with 503 + Retry-After when the queue is full<br/>or the breaker is open, one active job per user
+  A-->>B: 202 job_id, queue position, deadline (45 s)
+  loop every 1.5 s
+    B->>A: GET /assistant/jobs/{id}
+  end
+  W->>D: claim (SKIP LOCKED), heartbeat
+  W->>F: forecast with snapshot calibration (2.5 s, else labelled fallback)
+  W->>D: hybrid retrieval: vectors + English/Arabic full text + ids, RRF, top 5
+  W->>M: prompt v4 with aliased evidence, JSON schema, remaining time budget
+  M-->>W: rfa.answer.v3 JSON
+  W->>W: 8 checks: schema, language, citations, scope, numbers, forecast values, claims, answerability
+  W->>D: result + evidence ids + versions, or failure code
+  A-->>B: answer with label, citations, checks and provenance
+  B->>A: POST /briefs (from the job): evidence frozen into revision 1
+  Note over A,D: approval by a second analyst who wrote no revision,<br/>enforced in the service and by the database trigger

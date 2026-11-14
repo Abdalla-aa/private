@@ -1,0 +1,128 @@
+# CI (architecture G, stages 1-4 and the smoke part of stage 8). Synthetic data and the labelled mock model only;
+# no real accounts, questions or answers ever reach CI, and only test reports are kept as artifacts (NFR-04).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.11.32"
+  NODE_VERSION: "22.23.4"
+  PNPM_VERSION: "10.28.0"
+
+jobs:
+  lint-unit:
+    name: Lint, types and unit tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: make install
+      - run: make lint
+      - name: Forecast service tests
+        run: cd forecast && uv run --frozen pytest -q
+      - name: Backend unit tests
+        run: cd backend && uv run --frozen pytest tests/unit -q
+      - name: Web app tests
+        run: cd frontend && pnpm exec vitest run --coverage
+
+  integration:
+    name: Integration tests (PostgreSQL 16 + pgvector)
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      RFA_TEST_PGHOST: 127.0.0.1
+      RFA_TEST_PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+      - run: sudo apt-get install -y --no-install-recommends postgresql-client
+      - run: cd contracts && uv sync --frozen && cd ../forecast && uv sync --frozen && cd ../backend && uv sync --frozen
+      - name: Backend tests with the coverage gate (NFR-06, >= 80%)
+        run: cd backend && uv run --frozen pytest --cov=rfa --cov-report=term --cov-fail-under=80 --junitxml=../junit-backend.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: junit-backend
+          path: junit-backend.xml
+
+  security:
+    name: Dependency audit and secret scan
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: make install
+      - run: make audit
+
+  stack:
+    name: Compose stack, smoke and browser tests
+    runs-on: ubuntu-24.04
+    needs: [lint-unit, integration]
+    env:
+      PORT: "8443"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+      - run: cd contracts && uv sync --frozen && cd ../backend && uv sync --frozen
+      - run: make secrets
+      - name: Build images from the official base images
+        run: make build
+      - run: make up PORT=$PORT
+      - run: make seed PORT=$PORT
+      - run: make demo-users PORT=$PORT
+      - run: make smoke PORT=$PORT
+      - run: make check-networks
+      - run: make egress-test PORT=$PORT
+      - name: Browser end-to-end tests
+        run: |
+          cd backend && uv run --frozen playwright install --with-deps chromium
+          uv run --frozen pytest ../e2e -q --base-url https://localhost:$PORT --junitxml=../junit-e2e.xml
+      - name: Logs on failure
+        if: failure()
+        run: docker compose ps && docker compose logs --tail=200
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: junit-e2e
+          path: junit-e2e.xml
+      - run: make clean
+        if: always()
