@@ -1,0 +1,58 @@
+[project]
+name = "rfa-forecast"
+version = "1.0.0"
+description = "RFA forecast service: per-unit model selection (auto-cv-v2) with a calibrated 80% band"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.162.0",
+    "pydantic==2.13.5",
+    "uvicorn==0.54.0",
+    "numpy==2.5.3",
+    "pandas==3.0.5",
+    "statsmodels==0.15.0",
+    "prometheus-client==0.26.0",
+    "rfa-contracts",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.1.1",
+    "pytest-cov==7.1.0",
+    "httpx==0.28.1",
+    "ruff==0.17.3",
+    "mypy==2.4.0",
+    "pip-audit==2.10.1",
+]
+
+[tool.uv.sources]
+rfa-contracts = { path = "../contracts", editable = true }
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["rfa_forecast*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "BLE", "UP", "S", "SIM", "RUF"]
+ignore = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+exclude = ["tests/"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["rfa_forecast"]
+branch = true
