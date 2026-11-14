@@ -1,0 +1,23 @@
+Metadata-Version: 2.4
+Name: rfa-backend
+Version: 1.0.0
+Summary: RFA modular monolith: HTTP API, assistant worker and scheduler
+Requires-Python: >=3.12
+Description-Content-Type: text/markdown
+Requires-Dist: fastapi==0.162.0
+Requires-Dist: pydantic==2.13.5
+Requires-Dist: pydantic-settings==2.16.3
+Requires-Dist: uvicorn==0.54.0
+Requires-Dist: psycopg[binary]==3.3.6
+Requires-Dist: psycopg-pool==3.3.3
+Requires-Dist: httpx==0.28.1
+Requires-Dist: argon2-cffi==25.1.0
+Requires-Dist: alembic==1.20.1
+Requires-Dist: sqlalchemy==2.1.6
+Requires-Dist: apscheduler==3.11.3
+Requires-Dist: prometheus-client==0.26.0
+Requires-Dist: numpy==2.5.3
+Requires-Dist: pgvector==0.5.1
+Requires-Dist: rfa-contracts
+
+# rfa-backend
