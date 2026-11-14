@@ -1,0 +1,13 @@
+[project]
+name = "rfa-contracts"
+version = "1.0.0"
+description = "Shared request/response models for the internal forecast interface (I4)"
+requires-python = ">=3.12"
+dependencies = ["pydantic==2.13.5"]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["rfa_contracts*"]

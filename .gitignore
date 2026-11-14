@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+# Node
+node_modules/
+frontend/dist/
+frontend/coverage/
+# Local runtime state (never commit)
+.env
+secrets/
+artifacts/
+backups/
+*.log
+# Generated test output (evidence/ is committed on purpose; scratch output is not)
+e2e/output/
+test-results/
+playwright-report/
