@@ -1,0 +1,121 @@
+{
+  "window": "origin 48 -> months 49-60 (final test)",
+  "run_at": "2026-11-14T17:44:32+00:00",
+  "commit": "7edac25",
+  "rerun": false,
+  "generator": "gen-2.0",
+  "seed": 20261006,
+  "policy": "auto-cv-v2",
+  "calibration": {
+    "members": 50,
+    "residuals": 1800,
+    "seconds": 23.9,
+    "q10_q90_h1_h6_h12": [
+      [
+        -1.23,
+        1.055
+      ],
+      [
+        -1.25,
+        1.22
+      ],
+      [
+        -0.881,
+        1.177
+      ]
+    ]
+  },
+  "summary": {
+    "mae": 3.983,
+    "coverage": 0.8433,
+    "covered_of": "506/600",
+    "width": 14.75,
+    "mape_pct": 5.02,
+    "direction_3class": 0.527,
+    "seasonal_naive_mae": 4.587,
+    "seasonal_naive_coverage": 0.7617,
+    "by_regime": {
+      "seasonal": {
+        "mae": 3.851,
+        "coverage": 0.8382,
+        "covered_of": "171/204",
+        "width": 14.38,
+        "mape_pct": 4.86,
+        "direction_3class": 0.667,
+        "seasonal_naive_mae": 4.107,
+        "seasonal_naive_coverage": 0.7647
+      },
+      "shock": {
+        "mae": 4.529,
+        "coverage": 0.8385,
+        "covered_of": "161/192",
+        "width": 17.85,
+        "mape_pct": 5.82,
+        "direction_3class": 0.479,
+        "seasonal_naive_mae": 5.652,
+        "seasonal_naive_coverage": 0.7344
+      },
+      "stable": {
+        "mae": 3.601,
+        "coverage": 0.8529,
+        "covered_of": "174/204",
+        "width": 12.19,
+        "mape_pct": 4.42,
+        "direction_3class": 0.431,
+        "seasonal_naive_mae": 4.065,
+        "seasonal_naive_coverage": 0.7843
+      }
+    },
+    "by_h": {
+      "3": {
+        "mae": 4.789,
+        "coverage": 0.82,
+        "covered_of": "41/50",
+        "width": 14.28,
+        "mape_pct": 6.16,
+        "direction_3class": 0.48,
+        "seasonal_naive_mae": 4.644,
+        "seasonal_naive_coverage": 0.76
+      },
+      "6": {
+        "mae": 3.627,
+        "coverage": 0.84,
+        "covered_of": "42/50",
+        "width": 14.59,
+        "mape_pct": 4.55,
+        "direction_3class": 0.58,
+        "seasonal_naive_mae": 4.072,
+        "seasonal_naive_coverage": 0.78
+      },
+      "12": {
+        "mae": 4.02,
+        "coverage": 0.86,
+        "covered_of": "43/50",
+        "width": 14.53,
+        "mape_pct": 5.0,
+        "direction_3class": 0.3,
+        "seasonal_naive_mae": 4.05,
+        "seasonal_naive_coverage": 0.86
+      }
+    },
+    "models_selected": {
+      "ets": 34,
+      "seasonal_naive": 16
+    }
+  },
+  "gates": {
+    "checks": {
+      "pooled_mae_le_5": true,
+      "pooled_mae_le_seasonal_naive": true,
+      "every_regime_mae_le_6": true,
+      "pooled_coverage_70_90": true,
+      "every_regime_coverage_ge_70": true
+    },
+    "all_passed": true
+  },
+  "env": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5"
+  }
+}
