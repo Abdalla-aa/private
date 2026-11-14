@@ -79,6 +79,8 @@ def submit(
     require_role(principal, "analyst")
     require_unit(principal, payload["unit_id"])
     s = ctx.settings
+    if not s.assistant_enabled:
+        raise ProblemError(503, "assistant_disabled", "the assistant is switched off; forecasts and template briefs still work")
     fingerprint = request_fingerprint(json.dumps(payload, sort_keys=True).encode())
     with ctx.db.tx(principal.units) as conn:
         if idempotency_key:

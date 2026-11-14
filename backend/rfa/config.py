@@ -69,6 +69,9 @@ class Settings(BaseSettings):
     embed_model: str = "bge-m3"
     embed_timeout_s: float = 3.0
 
+    # Kill switch (D.2.6): off hides the assistant; dashboards, forecasts and template briefs keep working.
+    assistant_enabled: bool = True
+
     # Assistant admission and deadlines (H.1)
     job_max_active: int = 2
     job_max_waiting: int = 2

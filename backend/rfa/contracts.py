@@ -64,6 +64,7 @@ class Me(Strict):
     session_expires_at: datetime
     idle_timeout_s: int
     llm_mode: Literal["ollama", "mock"]
+    assistant_enabled: bool
 
 
 class PasswordChangeIn(Strict):

@@ -11,6 +11,7 @@ export const analyst: Me = {
   session_expires_at: "2026-11-14T20:00:00Z",
   idle_timeout_s: 1800,
   llm_mode: "mock",
+  assistant_enabled: true,
 };
 
 export const leader: Me = { ...analyst, username: "leader", role: "leader" };

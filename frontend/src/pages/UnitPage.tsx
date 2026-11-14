@@ -335,7 +335,7 @@ export function UnitPage({ me, unitId }: { me: Me; unitId: string }) {
               >
                 {showTable ? t("chart.hideTable") : t("chart.showTable")}
               </button>
-              {me.role === "analyst" && (
+              {me.role === "analyst" && me.assistant_enabled && (
                 <Link to={`/assistant?unit=${unitId}`} className="btn secondary">
                   {t("unit.ask")}
                 </Link>

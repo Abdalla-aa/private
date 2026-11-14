@@ -52,6 +52,7 @@ def me(principal: User, ctx: Ctx) -> dict[str, object]:
         "session_expires_at": principal.absolute_expiry,
         "idle_timeout_s": ctx.settings.session_idle_min * 60,
         "llm_mode": ctx.settings.llm_mode,
+        "assistant_enabled": ctx.settings.assistant_enabled,
     }
 
 

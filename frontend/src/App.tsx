@@ -32,7 +32,7 @@ export function allowed(me: Me, route: Route): boolean {
     case "unit":
       return me.role !== "admin" && me.units.includes(route.unitId);
     case "assistant":
-      return me.role === "analyst";
+      return me.role === "analyst" && me.assistant_enabled;
     case "briefs":
     case "brief":
       return me.role === "analyst" || me.role === "leader";

@@ -206,6 +206,16 @@ describe("roles", () => {
     expect(screen.queryByRole("link", { name: "Ask the assistant" })).not.toBeInTheDocument();
   });
 
+  it("hides the assistant when it is switched off", async () => {
+    stubFetch({ "GET /auth/me": { body: { ...analyst, assistant_enabled: false } }, ...unitRoutes });
+    window.history.pushState({}, "", "/assistant");
+    renderWithClient(<App />);
+    expect(await screen.findByRole("heading", { name: "Unit 01" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Ask the assistant" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Ask about this unit" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
+  });
+
   it("redirects an unassigned unit to the start page", async () => {
     stubFetch({ "GET /auth/me": { body: analyst }, ...unitRoutes });
     window.history.pushState({}, "", "/units/U77");

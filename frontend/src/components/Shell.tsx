@@ -50,6 +50,7 @@ export function Shell({ me, route, children }: { me: Me; route: Route; children:
   const deletion = useDeleteMyData();
   const [confirming, setConfirming] = useState(false);
   const isAnalyst = me.role === "analyst";
+  const canAsk = isAnalyst && me.assistant_enabled;
   const usesUnits = me.role === "analyst" || me.role === "leader";
 
   async function signOut() {
@@ -65,12 +66,12 @@ export function Shell({ me, route, children }: { me: Me; route: Route; children:
       <a className="skip-link" href="#main">
         {t("nav.skip")}
       </a>
-      {me.llm_mode === "mock" && usesUnits && (
+      {me.llm_mode === "mock" && canAsk && (
         <div className="mock-banner" role="note">
           <span>{t("mock.banner")}</span>
         </div>
       )}
-      <div className={`frame${me.llm_mode === "mock" && usesUnits ? " with-banner" : ""}`}>
+      <div className={`frame${me.llm_mode === "mock" && canAsk ? " with-banner" : ""}`}>
         <nav className="rail" aria-label={t("nav.label")}>
           <Link to="/" className="brand">
             <BrandMark />
@@ -79,7 +80,7 @@ export function Shell({ me, route, children }: { me: Me; route: Route; children:
 
           <div className="rail-section nav">
             <ul className="rail-list">
-              {isAnalyst && (
+              {canAsk && (
                 <li>
                   <Link to="/assistant" className="rail-link" current={route.name === "assistant"}>
                     {t("nav.assistant")}

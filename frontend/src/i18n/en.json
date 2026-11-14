@@ -313,6 +313,7 @@
     "validation_error": "Some fields are not valid.",
     "idempotency_key_reused": "This request was already sent with different content. Ask again.",
     "assistant_unavailable": "The assistant is paused after repeated model failures. Try again in {{seconds}} seconds.",
+    "assistant_disabled": "The assistant is switched off. Forecasts and template briefs still work.",
     "user_job_limit": "You already have a question in progress. Wait for it or cancel it.",
     "assistant_busy": "The assistant queue is full. Try again in {{seconds}} seconds.",
     "job_running": "A question is being answered right now. Wait for it to finish.",

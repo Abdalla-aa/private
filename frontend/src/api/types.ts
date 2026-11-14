@@ -38,6 +38,7 @@ export interface Me {
   session_expires_at: string;
   idle_timeout_s: number;
   llm_mode: "ollama" | "mock";
+  assistant_enabled: boolean;
 }
 
 export interface UnitOut {

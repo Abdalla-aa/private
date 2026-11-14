@@ -24,6 +24,7 @@ ErrorCode = Literal[
     "validation_error",
     "idempotency_key_reused",
     "assistant_unavailable",
+    "assistant_disabled",
     "user_job_limit",
     "assistant_busy",
     "job_running",
