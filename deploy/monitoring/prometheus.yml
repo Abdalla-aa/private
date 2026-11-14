@@ -1,0 +1,26 @@
+# Prometheus for the monitoring profile (architecture H.4). Each target is reached over its own scrape_* network.
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+rule_files: ["/etc/prometheus/alerts.yml"]
+
+alerting:
+  alertmanagers:
+    - static_configs: [{ targets: ["alertmanager:9093"] }]
+
+scrape_configs:
+  - job_name: api
+    static_configs: [{ targets: ["api:8000"] }]
+  - job_name: worker
+    static_configs: [{ targets: ["worker:9101"] }]
+  - job_name: scheduler
+    static_configs: [{ targets: ["scheduler:9102"] }]
+  - job_name: forecast
+    static_configs: [{ targets: ["forecast:8100"] }]
+  - job_name: postgres
+    static_configs: [{ targets: ["postgres-exporter:9187"] }]
+  - job_name: nginx
+    static_configs: [{ targets: ["nginx-exporter:9113"] }]
+  - job_name: node
+    static_configs: [{ targets: ["node-exporter:9100"] }]

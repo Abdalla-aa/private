@@ -1,0 +1,21 @@
+# Alertmanager (architecture H.4, NFR-12): critical at once, warnings grouped every 10 minutes, to the operator's
+# lab mailbox through the lab SMTP relay. Replace the placeholders; the relay password is a file secret.
+route:
+  receiver: operator
+  group_by: ["alertname"]
+  group_wait: 30s
+  group_interval: 10m
+  repeat_interval: 4h
+  routes:
+    - matchers: ['severity="critical"']
+      receiver: operator
+      group_wait: 0s
+      repeat_interval: 1h
+
+receivers:
+  - name: operator
+    email_configs:
+      - to: operator@lab.example
+        from: rfa-alerts@lab.example
+        smarthost: smtp-relay.lab.example:587
+        require_tls: true

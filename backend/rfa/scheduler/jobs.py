@@ -15,7 +15,7 @@ from rfa.config import Settings
 from rfa.db import Database
 from rfa.forecasting.client import ForecastServiceClient
 from rfa.ingestion.pipeline import IngestionPipeline, index_documents
-from rfa.metrics import INGEST_RUNS, PROBE
+from rfa.metrics import INGEST_RUNS, PROBE, PROBE_LAST_RUN, PROBE_SUCCESS
 from rfa.repositories import ops
 from rfa.services.calibration import calibrate_snapshot, prewarm
 from rfa.services.forecasting import ForecastingService
@@ -48,7 +48,7 @@ def ingest(deps: SchedulerDeps, *, force: bool = False) -> dict[str, Any]:
         except Exception as exc:  # noqa: BLE001 - forecasts fall back until the next run succeeds
             log.error("calibration or pre-warm failed", extra={"error": str(exc)})
             out["calibration"] = {"status": "failed", "error": str(exc)}
-    log.info("ingestion run", extra={"status": report.status, "snapshot": report.snapshot_version, "message": report.message})
+    log.info("ingestion run", extra={"status": report.status, "snapshot": report.snapshot_version, "detail": report.message})
     return out
 
 
@@ -166,4 +166,6 @@ def probe(deps: SchedulerDeps) -> dict[str, Any]:
     with deps.scheduler_db.tx() as conn:
         ops.insert_probe(conn, success=ok, latency_ms=latency, step_failed=step or None, detail=detail or None)
     PROBE.labels("ok" if ok else "failed").inc()
+    PROBE_SUCCESS.set(1 if ok else 0)
+    PROBE_LAST_RUN.set_to_current_time()
     return {"success": ok, "latency_ms": latency, "step_failed": step or None}

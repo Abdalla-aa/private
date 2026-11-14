@@ -1,0 +1,74 @@
+# Alert rules (architecture H.4). Critical alerts page at once; warnings are grouped every 10 minutes.
+groups:
+  - name: availability
+    rules:
+      - alert: ProbeFailed
+        expr: rfa_probe_success == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "Synthetic login + readiness probe through the edge failed twice"
+          runbook: docs/runbooks/incident.md
+      - alert: ProbeMissing
+        expr: absent(rfa_probe_last_run_timestamp) or time() - rfa_probe_last_run_timestamp > 180
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "The availability probe has not run for 3 minutes (scheduler down?)"
+      - alert: TargetDown
+        expr: up == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.job }} is not answering its metrics endpoint"
+          runbook: docs/runbooks/unhealthy-service.md
+  - name: api
+    rules:
+      - alert: ApiLatencyHigh
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="api"}[10m]))) > 2
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "p95 API latency above 2 s (NFR-01a)"
+      - alert: ApiErrors
+        expr: sum(rate(http_request_duration_seconds_count{job="api",status=~"5.."}[5m])) / clamp_min(sum(rate(http_request_duration_seconds_count{job="api"}[5m])), 1e-9) > 0.02
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "More than 2% of API requests fail with 5xx"
+      - alert: LoginBurst
+        expr: sum(rate(rfa_login_total{outcome="failed"}[5m])) * 60 > 30
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "More than 30 failed sign-ins per minute"
+  - name: assistant
+    rules:
+      - alert: AssistantBreakerOpen
+        expr: sum(increase(rfa_jobs_submitted_total{outcome="assistant_unavailable"}[5m])) > 0
+        labels: { severity: critical }
+        annotations:
+          summary: "The model circuit breaker is open; assistant requests are refused"
+      - alert: JobDeadlineMisses
+        expr: sum(increase(rfa_jobs_finished_total{status="failed",error="deadline_exceeded"}[30m])) > 3
+        labels: { severity: warning }
+        annotations:
+          summary: "Assistant jobs are missing the 45 s deadline (NFR-01c)"
+  - name: data
+    rules:
+      - alert: IngestionFailed
+        expr: increase(rfa_ingestion_runs_total{status="failed"}[1d]) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "Nightly ingestion failed; the previous snapshot is still served"
+      - alert: BackupMissing
+        expr: time() - rfa_backup_last_success_timestamp > 26 * 3600
+        labels: { severity: critical }
+        annotations:
+          summary: "No successful encrypted backup for 26 hours (RPO 24 h)"
+      - alert: DiskAlmostFull
+        expr: node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"} < 0.1
+        for: 15m
+        labels: { severity: critical }
+        annotations:
+          summary: "Less than 10% free disk on the host"

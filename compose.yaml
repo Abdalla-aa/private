@@ -1,0 +1,330 @@
+# RFA stack (architecture F.2-F.5). One host, Docker Compose with profiles:
+#   (default)    db, migrate, api, worker, scheduler, forecast, edge  - the assistant uses the labelled mock model
+#   gpu          + llm (Ollama on the NVIDIA GPU); set RFA_LLM_MODE=ollama and RFA_EMBED_MODE=ollama in .env
+#   monitoring   + prometheus, alertmanager and exporters
+#   tools        one-off CLI container (seed data, accounts, restore) - see the Makefile
+#
+# Quick start (see README.md):  make secrets && make up && make seed && make smoke
+# Secrets are files under ./secrets (scripts/make-secrets.sh); nothing secret is in this file or in .env.
+
+name: rfa
+
+x-hardening: &hardening
+  restart: unless-stopped
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+  tmpfs: ["/tmp:size=64m"]
+  logging:
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+
+x-backend: &backend
+  <<: *hardening
+  image: rfa-backend:${RFA_VERSION:-1.0.0}
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+    args:
+      PYTHON_IMAGE: ${PYTHON_IMAGE:-python:3.13.18-slim}
+      UV_IMAGE: ${UV_IMAGE:-ghcr.io/astral-sh/uv:0.11.32}
+    secrets: [build_ca]
+  environment: &backend-env
+    RFA_ENV: ${RFA_ENV:-dev}
+    RFA_MANIFEST_ID: ${RFA_MANIFEST_ID:-rm-local}
+    RFA_LOG_LEVEL: ${RFA_LOG_LEVEL:-INFO}
+    RFA_DB_HOST: db
+    RFA_DB_NAME: rfa
+    RFA_FORECAST_URL: http://forecast:8100
+    RFA_LLM_MODE: ${RFA_LLM_MODE:-mock}
+    RFA_LLM_URL: http://llm:11434
+    RFA_LLM_MODEL: ${RFA_LLM_MODEL:-qwen2.5:7b-instruct-q4_K_M}
+    RFA_EMBED_MODE: ${RFA_EMBED_MODE:-hashing}
+    RFA_EMBED_MODEL: ${RFA_EMBED_MODEL:-bge-m3}
+    RFA_JOB_MAX_ACTIVE: ${RFA_JOB_MAX_ACTIVE:-2}
+    RFA_JOB_MAX_WAITING: ${RFA_JOB_MAX_WAITING:-2}
+    RFA_JOB_DEADLINE_S: ${RFA_JOB_DEADLINE_S:-45}
+    RFA_HASH_SLOTS: 4
+    RFA_SESSION_IDLE_MIN: 30
+    RFA_SESSION_ABSOLUTE_H: 8
+    RFA_COOKIE_SECURE: "true"
+    RFA_ARTIFACTS_DIR: /srv/rfa/artifacts
+    RFA_DELETION_LOG: /srv/backups/deletion-log.jsonl
+    RFA_PROBE_URL: https://edge:443
+    RFA_MOCK_LLM_DELAY_S: ${RFA_MOCK_LLM_DELAY_S:-0.8}
+    TZ: Asia/Dubai
+  depends_on: &after-migrate
+    db: { condition: service_healthy }
+    migrate: { condition: service_completed_successfully }
+
+services:
+  db:
+    image: ${DB_IMAGE:-pgvector/pgvector:0.8.7-pg16}
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "max_connections=60", "-c", "log_min_duration_statement=2000"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_superuser_password
+      POSTGRES_DB: rfa
+      SECRETS_DIR: /run/secrets
+      TZ: Asia/Dubai
+    secrets:
+      [db_superuser_password, db_migrator_password, db_api_password, db_worker_password, db_ingest_password,
+       db_retention_password, db_scheduler_password]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/db/bootstrap.sh:/docker-entrypoint-initdb.d/10-rfa-bootstrap.sh:ro
+      - ./deploy/db/bootstrap.sql:/opt/rfa/bootstrap.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d rfa"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    shm_size: 256m
+    mem_limit: 2g
+    networks: [data_net]
+
+  migrate:
+    <<: *backend
+    restart: "no"
+    command: ["rfa", "migrate"]
+    secrets: [db_migrator_password]
+    depends_on:
+      db: { condition: service_healthy }
+    mem_limit: 512m
+    networks: [data_net]
+
+  api:
+    <<: *backend
+    command: ["rfa", "api", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      <<: *backend-env
+      RFA_API_WORKERS: ${RFA_API_WORKERS:-2}
+    secrets: [db_api_password, hmac_pepper, internal_token]
+    volumes:
+      - artifacts:/srv/rfa/artifacts:ro
+      - backups:/srv/backups
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    cpus: 1.0
+    mem_limit: 1g
+    networks: [edge_api, data_net, ai_net, scrape_api]
+
+  worker:
+    <<: *backend
+    command: ["rfa", "worker"]
+    secrets: [db_worker_password, internal_token]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,sys,time; sys.exit(0 if time.time() - os.path.getmtime('/tmp/rfa-worker-heartbeat') < 60 else 1)"]
+      interval: 15s
+      timeout: 3s
+      retries: 4
+      start_period: 20s
+    cpus: 1.0
+    mem_limit: 1g
+    networks: [data_net, ai_net, llm_net, scrape_worker]
+
+  scheduler:
+    <<: *backend
+    command: ["rfa", "scheduler"]
+    secrets: [db_ingest_password, db_retention_password, db_scheduler_password, internal_token, probe_password]
+    volumes:
+      - artifacts:/srv/rfa/artifacts
+      - backups:/srv/backups
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,sys,time; sys.exit(0 if time.time() - os.path.getmtime('/tmp/rfa-scheduler-tick') < 120 else 1)"]
+      interval: 20s
+      timeout: 3s
+      retries: 4
+      start_period: 30s
+    cpus: 0.5
+    mem_limit: 768m
+    networks: [data_net, ai_net, llm_net, probe_net, scrape_scheduler]
+
+  forecast:
+    <<: *hardening
+    image: rfa-forecast:${RFA_VERSION:-1.0.0}
+    build:
+      context: .
+      dockerfile: forecast/Dockerfile
+      args:
+        PYTHON_IMAGE: ${PYTHON_IMAGE:-python:3.13.18-slim}
+        UV_IMAGE: ${UV_IMAGE:-ghcr.io/astral-sh/uv:0.11.32}
+      secrets: [build_ca]
+    environment:
+      RFA_FORECAST_WORKERS: ${RFA_FORECAST_WORKERS:-2}
+      TZ: Asia/Dubai
+    secrets: [internal_token]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8100/health', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    cpus: 2.0
+    mem_limit: 1g
+    networks: [ai_net, scrape_forecast]
+
+  edge:
+    <<: *hardening
+    image: rfa-edge:${RFA_VERSION:-1.0.0}
+    build:
+      context: .
+      dockerfile: edge/Dockerfile
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:22.23.4-slim}
+        NGINX_IMAGE: ${NGINX_IMAGE:-nginx:1.30.6-alpine}
+      secrets: [build_ca]
+    cap_add: ["NET_BIND_SERVICE", "CHOWN", "SETUID", "SETGID"]
+    tmpfs: ["/tmp:size=64m", "/var/cache/nginx:size=16m", "/var/lib/nginx:size=16m", "/var/log/nginx:size=8m", "/run:size=1m"]
+    ports:
+      - "${RFA_HTTPS_BIND:-0.0.0.0}:${RFA_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./secrets/certs:/etc/nginx/certs:ro
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8081/nginx-health || curl -fsS -o /dev/null http://127.0.0.1:8081/nginx-health"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    cpus: 0.5
+    mem_limit: 256m
+    networks: [edge_public, edge_api, probe_net, stub_net]
+
+  llm:
+    profiles: ["gpu"]
+    image: ${LLM_IMAGE:-ollama/ollama:0.40.12}
+    restart: unless-stopped
+    environment:
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "2"
+      OLLAMA_KEEP_ALIVE: "-1"
+    volumes:
+      - ollama-models:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: 1, capabilities: ["gpu"] }]
+    healthcheck:
+      test: ["CMD", "ollama", "ps"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    cpus: 4.0
+    mem_limit: 6g
+    networks: [llm_net]
+
+  tools:
+    <<: *backend
+    profiles: ["tools"]
+    restart: "no"
+    command: ["rfa", "--help"]
+    secrets:
+      [db_migrator_password, db_api_password, db_ingest_password, db_retention_password, db_scheduler_password,
+       hmac_pepper, internal_token, probe_password]
+    volumes:
+      - artifacts:/srv/rfa/artifacts
+      - backups:/srv/backups
+    networks: [data_net, ai_net, llm_net, probe_net]
+
+  # ------------------------------------------------------------------ monitoring profile (F.2, H.4)
+  prometheus:
+    profiles: ["monitoring"]
+    image: ${PROMETHEUS_IMAGE:-prom/prometheus:v3.13.5}
+    restart: unless-stopped
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=30d", "--web.listen-address=:9090"]
+    volumes:
+      - ./deploy/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prom-data:/prometheus
+    ports: ["127.0.0.1:9090:9090"]
+    mem_limit: 1g
+    networks: [mon_ui, alert_net, scrape_api, scrape_worker, scrape_scheduler, scrape_forecast, scrape_pgexp, scrape_nginx, scrape_node]
+
+  alertmanager:
+    profiles: ["monitoring"]
+    image: ${ALERTMANAGER_IMAGE:-prom/alertmanager:v0.34.1}
+    restart: unless-stopped
+    command: ["--config.file=/etc/alertmanager/alertmanager.yml", "--storage.path=/alertmanager"]
+    volumes:
+      - ./deploy/monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alert-data:/alertmanager
+    mem_limit: 128m
+    networks: [alert_net, alert_egress]
+
+  postgres-exporter:
+    profiles: ["monitoring"]
+    image: ${PGEXP_IMAGE:-quay.io/prometheuscommunity/postgres-exporter:v0.20.1}
+    restart: unless-stopped
+    environment:
+      DATA_SOURCE_URI: db:5432/rfa?sslmode=disable
+      DATA_SOURCE_USER: postgres
+      DATA_SOURCE_PASS_FILE: /run/secrets/db_superuser_password
+    secrets: [db_superuser_password]
+    mem_limit: 128m
+    networks: [data_net, scrape_pgexp]
+
+  nginx-exporter:
+    profiles: ["monitoring"]
+    image: ${NGINXEXP_IMAGE:-nginx/nginx-prometheus-exporter:1.5.3}
+    restart: unless-stopped
+    command: ["--nginx.scrape-uri=http://edge:8081/stub_status"]
+    mem_limit: 64m
+    networks: [stub_net, scrape_nginx]
+
+  node-exporter:
+    profiles: ["monitoring"]
+    image: ${NODEEXP_IMAGE:-prom/node-exporter:v1.12.1}
+    restart: unless-stopped
+    command: ["--path.rootfs=/host", "--collector.textfile.directory=/host/var/lib/node_exporter/textfile"]
+    volumes: ["/:/host:ro,rslave"]
+    pid: host
+    mem_limit: 128m
+    networks: [scrape_node]
+
+secrets:
+  # Build-time only: an extra CA bundle for TLS-intercepting proxies (empty by default, never in an image).
+  build_ca: { file: "${BUILD_CA_FILE:-./deploy/offline/no-extra-ca.pem}" }
+  db_superuser_password: { file: ./secrets/db_superuser_password }
+  db_migrator_password: { file: ./secrets/db_migrator_password }
+  db_api_password: { file: ./secrets/db_api_password }
+  db_worker_password: { file: ./secrets/db_worker_password }
+  db_ingest_password: { file: ./secrets/db_ingest_password }
+  db_retention_password: { file: ./secrets/db_retention_password }
+  db_scheduler_password: { file: ./secrets/db_scheduler_password }
+  hmac_pepper: { file: ./secrets/hmac_pepper }
+  internal_token: { file: ./secrets/internal_token }
+  probe_password: { file: ./secrets/probe_password }
+
+volumes:
+  pgdata:
+  artifacts:
+  backups:
+  ollama-models:
+  prom-data:
+  alert-data:
+
+# F.3: only edge_public, alert_egress and mon_ui can reach outside the host; every other network is internal.
+networks:
+  edge_public: {}
+  edge_api: { internal: true }
+  data_net: { internal: true }
+  ai_net: { internal: true }
+  llm_net: { internal: true }
+  probe_net: { internal: true }
+  stub_net: { internal: true }
+  scrape_api: { internal: true }
+  scrape_worker: { internal: true }
+  scrape_scheduler: { internal: true }
+  scrape_forecast: { internal: true }
+  scrape_pgexp: { internal: true }
+  scrape_nginx: { internal: true }
+  scrape_node: { internal: true }
+  alert_net: { internal: true }
+  alert_egress: {}
+  mon_ui: {}

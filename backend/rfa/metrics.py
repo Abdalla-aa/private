@@ -35,4 +35,6 @@ RETRIEVAL_DEGRADED = Counter("rfa_retrieval_degraded_total", "Jobs answered with
 HASH_ACTIVE = Gauge("rfa_password_hashes_active", "Argon2 hashes running now")
 INGEST_RUNS = Counter("rfa_ingestion_runs_total", "Ingestion runs by status", ["status"])
 PROBE = Counter("rfa_probe_total", "Availability probe results", ["outcome"])
+PROBE_SUCCESS = Gauge("rfa_probe_success", "1 if the last availability probe succeeded, else 0")
+PROBE_LAST_RUN = Gauge("rfa_probe_last_run_timestamp", "Unix time of the last availability probe")
 SNAPSHOT_AGE = Gauge("rfa_snapshot_age_seconds", "Seconds since the current snapshot was published")
