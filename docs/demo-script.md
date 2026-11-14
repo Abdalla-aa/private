@@ -2,13 +2,14 @@
 
 Set-up before recording: `make up seed demo-users PORT=8443`, two browser windows (analyst.a, analyst.b), a
 terminal in the repository, and `secrets/demo-accounts.txt` open off-screen. The stack runs the labelled mock
-model; say so at the start. A silent screen recording of this flow is in the submission
-(`rfa-demo.mp4`); record the narration over it or record live.
+model; say so at the start. A captioned screen recording of this flow, without narration, is in the submission
+(`rfa-demo.mp4`, 6 min 20 s, made with `scripts/demo/record.py` and `compose.py`); record the narration over it or
+present live.
 
 | Time | Show | Say |
 | --- | --- | --- |
 | 0:00 | Title slide or README | RFA forecasts asset readiness for each unit and helps analysts write reviewed briefs. All data is synthetic; without a GPU the assistant uses a labelled mock model. |
-| 0:30 | Terminal: `make ps`, then `docker compose ps` | Seven containers on internal networks; only the edge is reachable, over TLS. |
+| 0:30 | Terminal: `make ps`, then `docker compose ps` | Six long-running containers (plus the one-shot migrate) on internal networks; only the edge is reachable, over TLS. |
 | 1:00 | Sign in as analyst.a | Sessions are server-side cookies with CSRF; wrong passwords and unknown users get the same answer. |
 | 1:20 | Unit 01: chart, horizon 3/6/12, provenance | Two years of actual readiness, the forecast median and its 80% interval, the threshold. The model was chosen per unit by cross-validation; final test on held-out months: MAE 3.98, coverage 84%. |
 | 2:10 | Unit 35 after `rfa admin set-threshold --unit U35 --value 90` | Flags are computed on every read: raising the threshold flags the interval at once. |

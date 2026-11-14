@@ -89,4 +89,20 @@ make audit check-networks egress-test PORT=8443
 
 ## Clean-clone reproduction (NFR-07)
 
-See the timed run recorded at the end of verification below.
+A fresh clone of commit `71390eb` reached a passing smoke test (23 of 23 checks) in **2 min 59 s**; the target is
+under 30 minutes. The run followed the quick start in the README with `OFFLINE=1 PORT=9443` and a separate Compose
+project name, so it shared nothing with the development stack. Record: `eval/results/clean-clone.txt`.
+
+| Step | Time |
+| --- | --- |
+| `git clone`, `make secrets` | under 1 s |
+| `make build` (cold build cache: every dependency downloaded) | 54 s |
+| `make up` (migrations, health checks) | 24 s |
+| `make seed` (generate, ingest, cards, calibration, forecast pre-warm) | 83 s |
+| `make demo-users` | 5 s |
+| `uv sync` for the smoke client (empty uv cache) | 6 s |
+| `make smoke` | 7 s |
+
+What the figure leaves out: the base images (Python, uv, Node, nginx, pgvector) were already on the machine as the
+stand-ins from `make standin`. On a normal machine they are pulled from the registry on the first build, which adds
+download time that depends on the connection. The build machine had 2 CPUs and 7 GB of memory.

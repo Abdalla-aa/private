@@ -13,6 +13,7 @@ Everything here runs against the synthetic dataset (generator `gen-2.0`, seed 20
 | Restore rehearsal (FR-11 after restore) | `../scripts/restore_drill.sh` | `restore-drill.txt` | Deletion re-applied after restoring a pre-deletion backup; smoke test passes afterwards |
 | Monitoring | Prometheus with stand-in images | `monitoring-targets.txt`, `monitoring-rules-state.txt` | 7/7 targets up, 11 rules evaluating |
 | Coverage | `make test-backend` | `coverage-backend.json` | 86% backend (lines and branches) |
+| Clean-clone reproduction (NFR-07) | the README quick start on a fresh clone | `clean-clone.txt`, `clean-clone-smoke.txt` | 2 min 59 s from `git clone` to 23/23 smoke checks, cold build cache |
 
 ## Forecast evaluation
 

@@ -46,7 +46,7 @@ seed: ## generate the synthetic exports, ingest them, create the probe account
 
 demo-users: ## create the demo accounts; passwords go to secrets/demo-accounts.txt (not in prod)
 	@umask 077; $(TOOLS) rfa seed-demo --out /tmp/demo-accounts.txt | grep -E '^(analyst|leader|admin)' > secrets/demo-accounts.txt
-	@cut -c1-40 secrets/demo-accounts.txt; echo "(full passwords in secrets/demo-accounts.txt)"
+	@awk '{printf "  %-10s %s\n", $$1, $$2}' secrets/demo-accounts.txt; echo "(passwords in secrets/demo-accounts.txt)"
 
 smoke: ## end-to-end smoke test through the edge (TLS, sign-in, forecast, EN+AR jobs, four-eyes, audit)
 	$(PY) scripts/smoke.py --base-url $(BASE_URL) --accounts secrets/demo-accounts.txt --ca secrets/certs/tls.crt

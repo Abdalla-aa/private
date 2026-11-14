@@ -10,3 +10,7 @@ ignore = ["E402"]
 
 [lint.isort]
 known-first-party = ["rfa", "rfa_forecast", "rfa_contracts"]
+
+[lint.per-file-ignores]
+# the demo recorder embeds JavaScript, SVG and HTML strings that do not wrap well
+"scripts/demo/*.py" = ["E501"]

@@ -18,7 +18,7 @@ the author can attest to and must be checked before submission.
 | Testing | *(author to confirm: which tests were run personally)* | Wrote and ran the unit, integration, E2E, smoke, load and access tests and the evaluations |
 | Real-model evaluation | Runs the Ollama evaluation on own hardware (validation V3b and `eval/assistant_eval.py` against an Ollama stack) *(author to confirm when done)* | Prepared the scripts and instructions |
 | Documentation and report | Reviews, edits and owns the final text *(author to confirm)* | Drafted the README, the docs in `docs/`, the evaluation guide and the implementation report |
-| Demonstration and defence | Records the narration and presents the system *(author to confirm)* | Prepared the demonstration script and a silent screen recording |
+| Demonstration and defence | Records the narration and presents the system *(author to confirm)* | Prepared the demonstration script and a captioned screen recording without narration (`rfa-demo.mp4`) |
 
 ## What the AI assistant produced
 
@@ -27,7 +27,8 @@ the author can attest to and must be checked before submission.
 - The synthetic-data generator and the eight synthetic planning documents (all data is invented).
 - Test suites: 202 backend, 23 forecast-service, 59 web-app and 18 browser tests; the smoke test; the load test;
   the forecast and assistant evaluation harnesses and the frozen 100-case assistant set.
-- Documentation, diagrams, and the first draft of the implementation report.
+- Documentation, diagrams, the implementation report draft (exported to Word and PDF) and the demonstration
+  recording.
 
 ## How AI-generated work was checked
 

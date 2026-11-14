@@ -146,6 +146,8 @@ service), `probe_password` (availability probe) and `certs/tls.crt|tls.key`.
 | `make load` | NFR-01d mixed workload (20 clients, >= 10 min, >= 100 jobs) and a brief burst | see [load results](eval/results/load_test.md) |
 | `make eval` | forecast evaluation (final test, run once) and the 100-case assistant evaluation | see [eval/README.md](eval/README.md) |
 | `make audit` | pip-audit, pnpm audit, secret scan | no known vulnerabilities, no secrets |
+| Clean clone (NFR-07) | the quick start above, timed on a fresh clone | 2 min 59 s to a passing smoke test ([record](eval/results/clean-clone.txt)) |
+| `scripts/demo/record.py` | records the captioned demonstration against a running stack (`compose.py` renders it) | `rfa-demo.mp4`, 6 min 20 s |
 
 Integration tests create a throw-away database. Point them at a PostgreSQL superuser with `RFA_TEST_PGHOST`,
 `RFA_TEST_PGPORT`, `RFA_TEST_PGUSER` and `RFA_TEST_PGPASSWORD` (defaults `127.0.0.1`, `5432`, `postgres`, empty).

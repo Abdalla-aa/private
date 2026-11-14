@@ -1,0 +1,23 @@
+# Clean-clone reproduction (NFR-07)
+date: 2026-11-14T22:44:17+04:00
+commit: 71390eb
+host: 2 CPUs, 7 GB RAM; Docker version 29.9.2, build a82e528; Docker Compose version v5.6.1
+preparation (not timed): docker builder prune -af (cold build cache), empty uv cache, compose project rfafresh, port 9443
+base images: stand-ins from 'make standin' already present (stands in for pulling python, uv, node, nginx, pgvector images)
+
+git clone                              0s   elapsed     0s   ok
+proxy CA into .dev/                    0s   elapsed     0s   ok
+make secrets                           0s   elapsed     0s   ok
+make build                            54s   elapsed    54s   ok
+make up                               24s   elapsed    78s   ok
+make seed                             83s   elapsed   161s   ok
+make demo-users                        5s   elapsed   166s   ok
+uv sync (smoke client)                 6s   elapsed   172s   ok
+make smoke                             7s   elapsed   179s   ok
+
+TOTAL clean clone -> passing smoke test: 179 s (2 min 59 s); target < 30 min
+
+smoke summary:
+✓ sign-out revokes the session
+
+smoke test passed
