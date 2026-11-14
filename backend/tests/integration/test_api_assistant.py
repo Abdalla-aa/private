@@ -83,6 +83,28 @@ def test_arabic_question_end_to_end(login, worker):
     assert any("؀" <= ch <= "ۿ" for ch in job["result"]["summary"])
 
 
+@pytest.mark.parametrize(
+    ("language", "question"),
+    [("en", "How many assets were ready in the latest month?"), ("ar", "كم عدد الأصول الجاهزة في آخر شهر؟")],
+)
+def test_current_state_question_retrieves_the_latest_card(login, worker, language, question):
+    s = login("ana.one")
+    res = ask(s, question, language=language)
+    worker.drain()
+    job = s.get(f"/assistant/jobs/{res.json()['job_id']}").json()
+    ids = [e["evidence_id"] for e in job["evidence"]]
+    assert "EV-RDY-U01-2026-10@v1" in ids, ids  # recency leg (retrieval policy r2)
+
+
+def test_question_naming_a_year_can_reach_older_cards(login, worker):
+    s = login("ana.one")
+    res = ask(s, "How many assets were ready in 2023?")
+    worker.drain()
+    job = s.get(f"/assistant/jobs/{res.json()['job_id']}").json()
+    months = {e["reporting_month"] for e in job["evidence"] if e["source"] == "readiness"}
+    assert any(m and m < "2025-11" for m in months), months
+
+
 def test_unanswerable_question_gets_insufficient_evidence(login, worker):
     s = login("ana.one")
     res = ask(s, "Why did the readiness drop and who is to blame?")
@@ -146,6 +168,21 @@ def test_queue_admission_refuses_when_full(login, worker, superuser_conn):
     assert refused.status_code == 503 and refused.json()["title"] == "assistant_busy"
     assert int(refused.headers["Retry-After"]) >= 1
     superuser_conn.execute("UPDATE assistant_job SET status = 'cancelled' WHERE status IN ('queued', 'running')")
+
+
+def test_kill_switch_refuses_jobs_and_is_announced(app, login):
+    application, _ = app
+    settings = application.state.ctx.settings
+    settings.assistant_enabled = False
+    try:
+        s = login("ana.one")
+        assert s.get("/auth/me").json()["assistant_enabled"] is False
+        res = ask(s, "Readiness forecast")
+        assert res.status_code == 503 and res.json()["title"] == "assistant_disabled"
+        assert s.get("/units/U01/forecast?horizon=6").status_code == 200  # forecasts keep working
+        assert s.post("/briefs", json={"unit_id": "U01", "title": "Template while switched off"}).status_code == 201
+    finally:
+        settings.assistant_enabled = True
 
 
 def test_breaker_open_refuses_before_creating_a_job(login, superuser_conn):

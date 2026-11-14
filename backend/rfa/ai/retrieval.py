@@ -1,11 +1,20 @@
 """Hybrid retrieval (D.2.3): exact vector scan over the unit's current cards, HNSW over public documents,
-full text in the question's language plus identifiers, fused with Reciprocal Rank Fusion (k = 60)."""
+full text in the question's language plus identifiers, fused with Reciprocal Rank Fusion (k = 60).
+
+Retrieval policy r2 came out of the assistant evaluation (eval/results/assistant_eval_r1.md: recall@5 8% in
+English, 0% in Arabic). Monthly cards of one unit read almost alike, so similarity alone ranked them arbitrarily,
+and full text required every word of the question. r2 changes three things:
+* unless the question names a period (a year, a YYYY-MM month or a month name), the card legs search the last
+  12 months only;
+* a fourth leg ranks the unit's latest card per source by similarity to the question;
+* full text matches any word of the question, ranked by ts_rank (see repositories/evidence.py)."""
 
 from __future__ import annotations
 
 import re
 import time
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Any
 
 from rfa.ai.embed import Embedder, EmbeddingUnavailable
@@ -15,6 +24,14 @@ from rfa.repositories import evidence as evidence_repo
 
 RRF_K = 60
 TOP_K = 5
+POLICY = "r2-recency"
+RECENT_MONTHS = 12
+_PERIOD = re.compile(
+    r"\b(?:19|20)\d{2}\b|\b\d{4}-\d{2}\b|\b(?:january|february|march|april|may|june|july|august|september|october|"
+    r"november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|last year|years ago)\b|"
+    r"يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر|العام الماضي|السنة الماضية",
+    re.IGNORECASE,
+)
 _UNIT_OR_DOC = re.compile(r"\b(U\d{2}|DOC-[A-Z]{3}-\d{3}|MNT-\d+)\b", re.IGNORECASE)
 _SOURCE_CODES = re.compile(r"\b(RDY|BDG|MNT|PER)\b")  # upper case only: "per" is an English word
 
@@ -30,6 +47,18 @@ class Retrieval:
 def ids_query(question: str) -> str:
     tokens = sorted({t.lower() for t in _UNIT_OR_DOC.findall(question) + _SOURCE_CODES.findall(question)})
     return " | ".join(re.sub(r"[^a-z0-9-]", "", t) for t in tokens if t)
+
+
+def names_a_period(question: str) -> bool:
+    """True when the question points at a specific time (then the full history is searched)."""
+    return _PERIOD.search(question) is not None
+
+
+def window_start(latest: date | None, months: int = RECENT_MONTHS) -> date | None:
+    if latest is None:
+        return None
+    total = latest.year * 12 + latest.month - 1 - (months - 1)
+    return date(total // 12, total % 12 + 1, 1)
 
 
 def rrf(rankings: list[list[str]], k: int = RRF_K) -> list[str]:
@@ -81,8 +110,13 @@ def retrieve(
     items: dict[str, EvidenceItem] = {}
     leg_a: list[str] = []
     leg_b: list[str] = []
+    since = None
+    if not names_a_period(question):
+        since = window_start(evidence_repo.latest_month(conn, unit_id=unit_id, snapshot=snapshot))
     if vector is not None:
-        for row in evidence_repo.cards_by_vector(conn, unit_id=unit_id, snapshot=snapshot, language=language, vector=vector):
+        for row in evidence_repo.cards_by_vector(
+            conn, unit_id=unit_id, snapshot=snapshot, language=language, vector=vector, since=since
+        ):
             items[row["evidence_id"]] = _card_item(row, unit_id, language)
             leg_a.append(row["evidence_id"])
         for row in evidence_repo.chunks_by_vector(conn, vector=vector):
@@ -92,7 +126,7 @@ def retrieve(
     ids = ids_query(question)
     text_rows: list[tuple[float, str]] = []
     for row in evidence_repo.cards_by_text(
-        conn, unit_id=unit_id, snapshot=snapshot, language=language, query=question, ids_query=ids
+        conn, unit_id=unit_id, snapshot=snapshot, language=language, query=question, ids_query=ids, since=since
     ):
         items[row["evidence_id"]] = _card_item(row, unit_id, language)
         text_rows.append((float(row["rank"]), row["evidence_id"]))
@@ -101,9 +135,13 @@ def retrieve(
             items[row["chunk_id"]] = _chunk_item(row)
             text_rows.append((float(row["rank"]), row["chunk_id"]))
     leg_c = [key for _, key in sorted(text_rows, key=lambda t: -t[0])]
+    leg_d: list[str] = []
+    for row in evidence_repo.latest_cards_ranked(conn, unit_id=unit_id, snapshot=snapshot, language=language, vector=vector):
+        items[row["evidence_id"]] = _card_item(row, unit_id, language)
+        leg_d.append(row["evidence_id"])
     timings["search"] = round((time.perf_counter() - t1) * 1000)
 
-    fused = rrf([leg_a, leg_b, leg_c])
+    fused = rrf([leg_a, leg_b, leg_c, leg_d])
     top = [items[key] for key in fused[:TOP_K]]
     record_hits = [items[key] for key in fused if items[key].kind == "record"]
     if record_hits and not any(it.kind == "record" for it in top):
@@ -118,6 +156,12 @@ def retrieve(
     return Retrieval(
         items=top,
         degraded=degraded,
-        legs={"vector_cards": len(leg_a), "vector_documents": len(leg_b), "text": len(leg_c)},
+        legs={
+            "vector_cards": len(leg_a),
+            "vector_documents": len(leg_b),
+            "text": len(leg_c),
+            "latest_cards": len(leg_d),
+            "window_months": 0 if since is None else RECENT_MONTHS,
+        },
         timings_ms=timings,
     )
