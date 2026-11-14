@@ -32,7 +32,7 @@ log = logging.getLogger(__name__)
 
 INSUFFICIENT = {
     "en": "There is not enough verified evidence to answer this. A number in the draft did not match the evidence, "
-          "so the draft was withheld.",
+    "so the draft was withheld.",
     "ar": "لا توجد أدلة موثقة كافية للإجابة. لم يطابق رقم في المسودة الأدلة، لذلك حُجبت المسودة.",
 }
 
@@ -44,8 +44,15 @@ class JobFailed(Exception):
 
 
 class JobProcessor:
-    def __init__(self, settings: Settings, db: Database, forecasting: ForecastingService, embedder: Embedder,
-                 llm: ChatModel, worker_id: str) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        db: Database,
+        forecasting: ForecastingService,
+        embedder: Embedder,
+        llm: ChatModel,
+        worker_id: str,
+    ) -> None:
         self.settings = settings
         self.db = db
         self.forecasting = forecasting
@@ -85,8 +92,9 @@ class JobProcessor:
 
             t = time.perf_counter()
             try:
-                forecast = self.forecasting.get(self.db, [unit_id], unit_id,
-                                                timeout_s=min(self.settings.forecast_timeout_s, max(0.5, left() - 20)))
+                forecast = self.forecasting.get(
+                    self.db, [unit_id], unit_id, timeout_s=min(self.settings.forecast_timeout_s, max(0.5, left() - 20))
+                )
             except ProblemError as exc:
                 raise JobFailed("invalid_output", f"forecast unavailable: {exc.detail}") from exc
             timing["forecast"] = round((time.perf_counter() - t) * 1000)
@@ -97,14 +105,20 @@ class JobProcessor:
                 assert snapshot is not None
                 snapshot_version = snapshot["snapshot_version"]
                 index_version = evidence_repo.index_version(conn)
-                found = retrieve(conn, self.embedder, unit_id=unit_id, snapshot=snapshot_version, language=language,
-                                 question=question, seconds_left=left())
+                found = retrieve(
+                    conn,
+                    self.embedder,
+                    unit_id=unit_id,
+                    snapshot=snapshot_version,
+                    language=language,
+                    question=question,
+                    seconds_left=left(),
+                )
             timing["retrieval"] = round((time.perf_counter() - t) * 1000)
             if found.degraded:
                 RETRIEVAL_DEGRADED.inc()
 
-            fc_item = EvidenceItem(forecast.card_id, unit_id, "forecast", "forecast", forecast.card(language),
-                                   forecast.as_of)
+            fc_item = EvidenceItem(forecast.card_id, unit_id, "forecast", "forecast", forecast.card(language), forecast.as_of)
             try:
                 bundle = build_prompt(language, question, fc_item, found.items, forecast.values())
             except InputTooLong as exc:
@@ -124,73 +138,131 @@ class JobProcessor:
                 raise JobFailed("deadline_exceeded", str(exc)) from exc
             except LLMUnavailable as exc:
                 with self.db.tx() as conn:
-                    opened = ops.breaker_record(conn, success=False, failures_to_open=self.settings.breaker_failures,
-                                                open_s=self.settings.breaker_open_s)
+                    opened = ops.breaker_record(
+                        conn,
+                        success=False,
+                        failures_to_open=self.settings.breaker_failures,
+                        open_s=self.settings.breaker_open_s,
+                    )
                 if opened:
                     log.error("llm circuit breaker opened", extra={"job_id": job_id})
                 raise JobFailed("llm_unavailable", str(exc)) from exc
             timing["generation"] = round((time.perf_counter() - t) * 1000)
             GENERATION.labels(generation.model).observe(timing["generation"] / 1000)
             with self.db.tx() as conn:
-                ops.breaker_record(conn, success=True, failures_to_open=self.settings.breaker_failures,
-                                   open_s=self.settings.breaker_open_s)
+                ops.breaker_record(
+                    conn, success=True, failures_to_open=self.settings.breaker_failures, open_s=self.settings.breaker_open_s
+                )
                 job_repo.insert_generation_sample(conn, generation.duration_ms)
 
             t = time.perf_counter()
-            shown = [ShownEvidence(alias, item.evidence_id, item.unit_id if item.kind != "document" else None,
-                                   item.body) for alias, item in bundle.aliases.items()]
-            verdict = validate(generation.raw, language=language, unit_id=unit_id, evidence=shown,
-                               forecast=bundle.forecast_values)
+            shown = [
+                ShownEvidence(alias, item.evidence_id, item.unit_id if item.kind != "document" else None, item.body)
+                for alias, item in bundle.aliases.items()
+            ]
+            verdict = validate(
+                generation.raw, language=language, unit_id=unit_id, evidence=shown, forecast=bundle.forecast_values
+            )
             timing["validation"] = round((time.perf_counter() - t) * 1000)
             VALIDATOR.labels(verdict.outcome, verdict.code).inc()
             alias_map = {alias: item.evidence_id for alias, item in bundle.aliases.items()}
             forecast_summary = {
-                "horizon": horizon, "p10": round(forecast.quantiles["p10"][horizon - 1], 2),
+                "horizon": horizon,
+                "p10": round(forecast.quantiles["p10"][horizon - 1], 2),
                 "p50": round(forecast.quantiles["p50"][horizon - 1], 2),
-                "p90": round(forecast.quantiles["p90"][horizon - 1], 2), "threshold": forecast.threshold,
-                "flags": forecast.flags(horizon, self.settings.large_movement_points), "fallback": forecast.fallback,
-                "policy": forecast.policy, "forecast_card_id": forecast.card_id, "as_of": forecast.as_of,
-                "card_en": forecast.card("en"), "card_ar": forecast.card("ar"),
+                "p90": round(forecast.quantiles["p90"][horizon - 1], 2),
+                "threshold": forecast.threshold,
+                "flags": forecast.flags(horizon, self.settings.large_movement_points),
+                "fallback": forecast.fallback,
+                "policy": forecast.policy,
+                "forecast_card_id": forecast.card_id,
+                "as_of": forecast.as_of,
+                "card_en": forecast.card("en"),
+                "card_ar": forecast.card("ar"),
             }
             if verdict.outcome == "rejected":
                 with self.db.tx([unit_id]) as conn:
-                    job_repo.insert_raw(conn, job_id=job_id, unit_id=unit_id, raw_text=generation.raw,
-                                        failure_code=verdict.code)
+                    job_repo.insert_raw(
+                        conn, job_id=job_id, unit_id=unit_id, raw_text=generation.raw, failure_code=verdict.code
+                    )
                     if verdict.code == "unauthorised_citation":
-                        ops.audit(conn, actor_ref="system:worker", action="security.unauthorised_citation",
-                                  object_type="assistant_job", object_id=job_id, unit_id=unit_id,
-                                  request_id=job_id[:16], manifest_id=self.settings.manifest_id)
+                        ops.audit(
+                            conn,
+                            actor_ref="system:worker",
+                            action="security.unauthorised_citation",
+                            object_type="assistant_job",
+                            object_id=job_id,
+                            unit_id=unit_id,
+                            request_id=job_id[:16],
+                            manifest_id=self.settings.manifest_id,
+                        )
                 raise JobFailed("invalid_output", verdict.code)
             if verdict.outcome == "insufficient_evidence":
-                output: dict[str, Any] = {"schema_version": "rfa.answer.v3", "language": language,
-                                          "status": "insufficient_evidence", "summary": INSUFFICIENT[language],
-                                          "claims": []}
+                output: dict[str, Any] = {
+                    "schema_version": "rfa.answer.v3",
+                    "language": language,
+                    "status": "insufficient_evidence",
+                    "summary": INSUFFICIENT[language],
+                    "claims": [],
+                }
                 with self.db.tx([unit_id]) as conn:
-                    job_repo.insert_raw(conn, job_id=job_id, unit_id=unit_id, raw_text=generation.raw,
-                                        failure_code=verdict.code)
+                    job_repo.insert_raw(
+                        conn, job_id=job_id, unit_id=unit_id, raw_text=generation.raw, failure_code=verdict.code
+                    )
             else:
                 assert verdict.output is not None
                 output = verdict.output.model_dump()
-            checks = {"passed": verdict.passed, "failed_check": None if verdict.ok else verdict.code,
-                      "prompt": bundle.report, "prompt_tokens_reported": generation.prompt_tokens,
-                      "output_tokens_reported": generation.output_tokens, "retrieval_legs": found.legs}
+            checks = {
+                "passed": verdict.passed,
+                "failed_check": None if verdict.ok else verdict.code,
+                "prompt": bundle.report,
+                "prompt_tokens_reported": generation.prompt_tokens,
+                "output_tokens_reported": generation.output_tokens,
+                "retrieval_legs": found.legs,
+            }
             timing.update({f"retrieval_{k}": v for k, v in found.timings_ms.items()})
             timing["total"] = round((time.perf_counter() - t_start) * 1000) + timing.get("queue", 0)
             with self.db.tx([unit_id]) as conn:
-                job_repo.insert_result(conn, job_id=job_id, unit_id=unit_id, output=output, alias_map=alias_map,
-                                       evidence_ids=list(alias_map.values()), checks=checks, timing=timing,
-                                       forecast=forecast_summary, model=generation.model,
-                                       retrieval_degraded=found.degraded)
-                closed = job_repo.finish_job(conn, job_id, status="succeeded", error_code=None,
-                                             generation_ms=generation.duration_ms, snapshot_version=snapshot_version,
-                                             index_version=index_version)
+                job_repo.insert_result(
+                    conn,
+                    job_id=job_id,
+                    unit_id=unit_id,
+                    output=output,
+                    alias_map=alias_map,
+                    evidence_ids=list(alias_map.values()),
+                    checks=checks,
+                    timing=timing,
+                    forecast=forecast_summary,
+                    model=generation.model,
+                    retrieval_degraded=found.degraded,
+                )
+                closed = job_repo.finish_job(
+                    conn,
+                    job_id,
+                    status="succeeded",
+                    error_code=None,
+                    generation_ms=generation.duration_ms,
+                    snapshot_version=snapshot_version,
+                    index_version=index_version,
+                )
                 if not closed:  # reaped while we were working: drop our result, the job already failed
                     raise RuntimeError("job no longer running")
-                ops.audit(conn, actor_ref="system:worker", action="assistant.complete", object_type="assistant_job",
-                          object_id=job_id, unit_id=unit_id, request_id=job_id[:16],
-                          manifest_id=self.settings.manifest_id,
-                          details={"status": output["status"], "checks_passed": verdict.passed,
-                                   "model": generation.model, "degraded": found.degraded})
+                ops.audit(
+                    conn,
+                    actor_ref="system:worker",
+                    action="assistant.complete",
+                    object_type="assistant_job",
+                    object_id=job_id,
+                    unit_id=unit_id,
+                    request_id=job_id[:16],
+                    manifest_id=self.settings.manifest_id,
+                    details={
+                        "status": output["status"],
+                        "checks_passed": verdict.passed,
+                        "model": generation.model,
+                        "degraded": found.degraded,
+                    },
+                )
             JOBS_FINISHED.labels("succeeded", "").inc()
             JOB_END_TO_END.observe(timing["total"] / 1000)
             return "succeeded"
@@ -206,12 +278,26 @@ class JobProcessor:
     def _fail(self, job_id: str, unit_id: str, code: str, snapshot: str | None, index: str | None) -> None:
         try:
             with self.db.tx([unit_id]) as conn:
-                job_repo.finish_job(conn, job_id, status="failed", error_code=code, generation_ms=None,
-                                    snapshot_version=snapshot, index_version=index)
+                job_repo.finish_job(
+                    conn,
+                    job_id,
+                    status="failed",
+                    error_code=code,
+                    generation_ms=None,
+                    snapshot_version=snapshot,
+                    index_version=index,
+                )
                 if code == "forbidden":
-                    ops.audit(conn, actor_ref="system:worker", action="security.access_denied",
-                              object_type="assistant_job", object_id=job_id, unit_id=unit_id,
-                              request_id=job_id[:16], manifest_id=self.settings.manifest_id)
+                    ops.audit(
+                        conn,
+                        actor_ref="system:worker",
+                        action="security.access_denied",
+                        object_type="assistant_job",
+                        object_id=job_id,
+                        unit_id=unit_id,
+                        request_id=job_id[:16],
+                        manifest_id=self.settings.manifest_id,
+                    )
         except Exception:
             log.exception("could not mark job failed", extra={"job_id": job_id})
         JOBS_FINISHED.labels("failed", code).inc()

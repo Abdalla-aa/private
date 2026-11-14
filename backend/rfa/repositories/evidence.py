@@ -43,8 +43,9 @@ def get_card(conn: Conn, evidence_id: str) -> Row | None:
 
 
 # ------------------------------------------------------------------ leg A: exact cosine over the unit's current cards
-def cards_by_vector(conn: Conn, *, unit_id: str, snapshot: str, language: str, vector: Sequence[float],
-                    limit: int = 20) -> list[Row]:
+def cards_by_vector(
+    conn: Conn, *, unit_id: str, snapshot: str, language: str, vector: Sequence[float], limit: int = 20
+) -> list[Row]:
     column = "emb_ar" if language == "ar" else "emb_en"
     return conn.execute(
         f"""SELECT e.evidence_id, e.source, e.reporting_month, e.body_en, e.body_ar,
@@ -67,8 +68,9 @@ def chunks_by_vector(conn: Conn, *, vector: Sequence[float], limit: int = 20) ->
 
 
 # ------------------------------------------------------------------ leg C: full text (language config + identifiers)
-def cards_by_text(conn: Conn, *, unit_id: str, snapshot: str, language: str, query: str, ids_query: str,
-                  limit: int = 20) -> list[Row]:
+def cards_by_text(
+    conn: Conn, *, unit_id: str, snapshot: str, language: str, query: str, ids_query: str, limit: int = 20
+) -> list[Row]:
     cfg, column = ("arabic", "tsv_ar") if language == "ar" else ("english", "tsv_en")
     return conn.execute(
         f"""SELECT e.evidence_id, e.source, e.reporting_month, e.body_en, e.body_ar,

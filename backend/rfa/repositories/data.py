@@ -17,9 +17,7 @@ Row = dict[str, Any]
 def list_units(conn: Conn, unit_ids: list[str] | None = None) -> list[Row]:
     if unit_ids is None:
         return conn.execute("SELECT id, name FROM unit WHERE is_active ORDER BY id").fetchall()
-    return conn.execute(
-        "SELECT id, name FROM unit WHERE is_active AND id = ANY(%s) ORDER BY id", (unit_ids,)
-    ).fetchall()
+    return conn.execute("SELECT id, name FROM unit WHERE is_active AND id = ANY(%s) ORDER BY id", (unit_ids,)).fetchall()
 
 
 def unit_exists(conn: Conn, unit_id: str) -> bool:

@@ -22,8 +22,9 @@ def list_units(principal: User, ctx: Ctx) -> list[dict[str, str]]:
 
 
 @router.get("/{unit_id}/readiness", response_model=c.ReadinessOut)
-def unit_readiness(unit_id: str, principal: User, ctx: Ctx,
-                   months: Annotated[int, Query(ge=1, le=240)] = 60) -> dict[str, object]:
+def unit_readiness(
+    unit_id: str, principal: User, ctx: Ctx, months: Annotated[int, Query(ge=1, le=240)] = 60
+) -> dict[str, object]:
     return readiness.readiness(ctx, principal, unit_id, months)
 
 
@@ -34,8 +35,9 @@ def unit_context(unit_id: str, principal: User, ctx: Ctx) -> dict[str, object]:
 
 
 @router.get("/{unit_id}/forecast", response_model=c.ForecastOut)
-def unit_forecast(unit_id: str, principal: User, ctx: Ctx,
-                  horizon: Annotated[int, Query(description="3, 6 or 12 months")] = 6) -> dict[str, object]:
+def unit_forecast(
+    unit_id: str, principal: User, ctx: Ctx, horizon: Annotated[int, Query(description="3, 6 or 12 months")] = 6
+) -> dict[str, object]:
     readiness.require_role(principal, "analyst", "leader")
     if horizon not in (3, 6, 12):
         raise ProblemError(422, "validation_error", "horizon must be 3, 6 or 12")

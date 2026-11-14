@@ -11,8 +11,13 @@ from rfa.config import Settings
 
 def make_llm(settings: Settings) -> ChatModel:
     if settings.llm_mode == "ollama":
-        return OllamaChat(settings.llm_url, settings.llm_model, num_ctx=settings.llm_num_ctx,
-                          num_predict=settings.llm_num_predict, temperature=settings.llm_temperature)
+        return OllamaChat(
+            settings.llm_url,
+            settings.llm_model,
+            num_ctx=settings.llm_num_ctx,
+            num_predict=settings.llm_num_predict,
+            temperature=settings.llm_temperature,
+        )
     return MockChat(delay_s=float(os.environ.get("RFA_MOCK_LLM_DELAY_S", "0.8")))
 
 

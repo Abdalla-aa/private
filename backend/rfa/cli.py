@@ -21,7 +21,10 @@ import secrets
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from rfa.config import Settings
 
 DEMO_USERS = [
     # username, role, units
@@ -33,7 +36,7 @@ DEMO_USERS = [
 ]
 
 
-def _settings():  # type: ignore[no-untyped-def]
+def _settings() -> Settings:
     from rfa.config import get_settings
 
     return get_settings()
@@ -42,9 +45,16 @@ def _settings():  # type: ignore[no-untyped-def]
 def cmd_api(args: argparse.Namespace) -> None:
     import uvicorn
 
-    uvicorn.run("rfa.api.app:create_app", factory=True, host=args.host, port=args.port,
-                workers=int(os.environ.get("RFA_API_WORKERS", "2")), proxy_headers=False, access_log=False,
-                log_level=os.environ.get("RFA_LOG_LEVEL", "info").lower())
+    uvicorn.run(
+        "rfa.api.app:create_app",
+        factory=True,
+        host=args.host,
+        port=args.port,
+        workers=int(os.environ.get("RFA_API_WORKERS", "2")),
+        proxy_headers=False,
+        access_log=False,
+        log_level=os.environ.get("RFA_LOG_LEVEL", "info").lower(),
+    )
 
 
 def cmd_worker(_: argparse.Namespace) -> None:
@@ -84,8 +94,11 @@ def _register_manifest() -> None:
 
     s = _settings()
     manifest_path = Path(os.environ.get("RFA_MANIFEST_FILE", "/opt/rfa/release-manifest.json"))
-    manifest: dict[str, Any] = (json.loads(manifest_path.read_text()) if manifest_path.exists()
-                                else {"id": s.manifest_id, "note": "development build without a manifest file"})
+    manifest: dict[str, Any] = (
+        json.loads(manifest_path.read_text())
+        if manifest_path.exists()
+        else {"id": s.manifest_id, "note": "development build without a manifest file"}
+    )
     with psycopg.connect(s.dsn("migrator")) as conn:
         conn.execute("UPDATE release_manifest SET is_active = false WHERE is_active AND id <> %s", (s.manifest_id,))
         conn.execute(
@@ -103,8 +116,18 @@ def cmd_generate(args: argparse.Namespace) -> None:
     dataset = generate(args.seed or s.generator_seed, n_units=args.units)
     drop = args.date or datetime.now(UTC).strftime("%Y-%m-%d")
     paths = dataset.write(out, drop)
-    print(json.dumps({"generator": GENERATOR_VERSION, "seed": dataset.seed, "drop": drop,
-                      "files": {k: str(v) for k, v in paths.items()}, "dataset_sha256": dataset.sha256()}, indent=2))
+    print(
+        json.dumps(
+            {
+                "generator": GENERATOR_VERSION,
+                "seed": dataset.seed,
+                "drop": drop,
+                "files": {k: str(v) for k, v in paths.items()},
+                "dataset_sha256": dataset.sha256(),
+            },
+            indent=2,
+        )
+    )
 
 
 def cmd_ingest(args: argparse.Namespace) -> None:
@@ -135,8 +158,9 @@ def _create_user(username: str, role: str, units: list[str], password: str, *, f
                 user_repo.set_password(conn, existing["id"], password_hash, must_change=force_change)
                 user_id = existing["id"]
             else:
-                user_id = user_repo.create(conn, username=username, password_hash=password_hash, role=role,
-                                           must_change_password=force_change)
+                user_id = user_repo.create(
+                    conn, username=username, password_hash=password_hash, role=role, must_change_password=force_change
+                )
             user_repo.set_assignments(conn, user_id, units)
     finally:
         db.close()
@@ -227,12 +251,20 @@ def cmd_admin(args: argparse.Namespace) -> None:
     if action == "users":
         result = client.call("GET", "/admin/users")
     elif action == "create-user":
-        result = client.call("POST", "/admin/users", {"username": args.username, "role": args.role,
-                                                      "initial_password": getpass.getpass("initial password: "),
-                                                      "units": [u for u in (args.units or "").split(",") if u]})
+        result = client.call(
+            "POST",
+            "/admin/users",
+            {
+                "username": args.username,
+                "role": args.role,
+                "initial_password": getpass.getpass("initial password: "),
+                "units": [u for u in (args.units or "").split(",") if u],
+            },
+        )
     elif action == "assign":
-        result = client.call("PUT", f"/admin/users/{args.user_id}/assignments",
-                             {"unit_ids": [u for u in args.units.split(",") if u]})
+        result = client.call(
+            "PUT", f"/admin/users/{args.user_id}/assignments", {"unit_ids": [u for u in args.units.split(",") if u]}
+        )
     elif action == "deactivate":
         result = client.call("PATCH", f"/admin/users/{args.user_id}", {"is_active": False})
     elif action == "thresholds":
@@ -242,8 +274,7 @@ def cmd_admin(args: argparse.Namespace) -> None:
     elif action == "feedback":
         result = client.call("GET", "/admin/feedback")
     elif action == "triage":
-        result = client.call("PATCH", f"/admin/feedback/{args.feedback_id}",
-                             {"triage_status": args.status, "note": args.note})
+        result = client.call("PATCH", f"/admin/feedback/{args.feedback_id}", {"triage_status": args.status, "note": args.note})
     elif action == "audit":
         result = client.call("GET", "/admin/audit?limit=50")
     elif action == "quality":
@@ -280,8 +311,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--password-stdin", action="store_true")
     p.add_argument("--no-force-change", action="store_true", help="do not force a change at first sign-in")
     p.set_defaults(fn=cmd_create_user)
-    sub.add_parser("create-probe-user", help="create the availability probe account").set_defaults(
-        fn=cmd_create_probe)
+    sub.add_parser("create-probe-user", help="create the availability probe account").set_defaults(fn=cmd_create_probe)
     p = sub.add_parser("seed-demo", help="create demo accounts (not in prod)")
     p.add_argument("--out", default="secrets/demo-accounts.txt")
     p.set_defaults(fn=cmd_seed_demo)
@@ -289,8 +319,21 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--log")
     p.set_defaults(fn=cmd_restore_deletions)
     p = sub.add_parser("admin", help="admin client over the API")
-    p.add_argument("action", choices=["users", "create-user", "assign", "deactivate", "thresholds", "set-threshold",
-                                      "feedback", "triage", "audit", "quality"])
+    p.add_argument(
+        "action",
+        choices=[
+            "users",
+            "create-user",
+            "assign",
+            "deactivate",
+            "thresholds",
+            "set-threshold",
+            "feedback",
+            "triage",
+            "audit",
+            "quality",
+        ],
+    )
     p.add_argument("--username")
     p.add_argument("--role", choices=["analyst", "leader", "admin"])
     p.add_argument("--units")

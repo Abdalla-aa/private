@@ -82,8 +82,8 @@ def _aliases(n_units: int) -> dict[str, dict[str, str]]:
 
 
 def generate(seed: int = 20261006, n_units: int = 50, *, with_defects: bool = True) -> Dataset:
-    rng = np.random.default_rng(seed)          # V1 stream: readiness only, identical call order
-    aux = np.random.default_rng(seed + 1)      # independent stream for the other three sources
+    rng = np.random.default_rng(seed)  # V1 stream: readiness only, identical call order
+    aux = np.random.default_rng(seed + 1)  # independent stream for the other three sources
     regimes = ["stable"] * 17 + ["seasonal"] * 17 + ["shock"] * 16
     regimes = (regimes * ((n_units // 50) + 1))[:n_units]
     aliases = _aliases(n_units)
@@ -118,32 +118,53 @@ def generate(seed: int = 20261006, n_units: int = 50, *, with_defects: bool = Tr
             label = month_label(m)
             ready = ready_series[m]
             pct = ready / assigned
-            rows["readiness"].append({
-                "unit": unit_id, "month": label, "ready_assets": str(ready), "assigned_assets": str(assigned),
-                "record_id": f"RDY-{unit_id}-{label}",
-            })
+            rows["readiness"].append(
+                {
+                    "unit": unit_id,
+                    "month": label,
+                    "ready_assets": str(ready),
+                    "assigned_assets": str(assigned),
+                    "record_id": f"RDY-{unit_id}-{label}",
+                }
+            )
             month_of_year = (START_MONTH - 1 + m) % 12
             planned = planned_base * (1.25 if month_of_year in (10, 11) else 1.0)
             execution = float(np.clip(aux.normal(0.93, 0.04) - 0.6 * max(0.0, 0.85 - pct), 0.55, 1.08))
-            rows["budget"].append({
-                "cost_centre": by_unit_alias["budget"][unit_id], "period": label,
-                "planned_aed": f"{planned:.2f}", "actual_aed": f"{planned * execution:.2f}", "currency": "AED",
-                "record_id": f"BDG-{unit_id}-{label}",
-            })
+            rows["budget"].append(
+                {
+                    "cost_centre": by_unit_alias["budget"][unit_id],
+                    "period": label,
+                    "planned_aed": f"{planned:.2f}",
+                    "actual_aed": f"{planned * execution:.2f}",
+                    "currency": "AED",
+                    "record_id": f"BDG-{unit_id}-{label}",
+                }
+            )
             open_wo = int(max(0, aux.normal(assigned * (1 - pct) * 0.9, 2.5)))
             closed_wo = int(max(0, aux.normal(assigned * 0.12, 3)))
             backlog = float(max(0.0, aux.normal(4 + 40 * (1 - pct), 2.0)))
-            rows["maintenance"].append({
-                "depot_code": by_unit_alias["maintenance"][unit_id], "month": label,
-                "open_work_orders": str(open_wo), "closed_work_orders": str(closed_wo),
-                "backlog_days": f"{backlog:.1f}", "record_id": f"MNT-{unit_id}-{label}",
-            })
+            rows["maintenance"].append(
+                {
+                    "depot_code": by_unit_alias["maintenance"][unit_id],
+                    "month": label,
+                    "open_work_orders": str(open_wo),
+                    "closed_work_orders": str(closed_wo),
+                    "backlog_days": f"{backlog:.1f}",
+                    "record_id": f"MNT-{unit_id}-{label}",
+                }
+            )
             assigned_staff = int(min(authorised, round(authorised * float(np.clip(aux.normal(fill, 0.015), 0.7, 1.0)))))
-            trained = int(round(assigned_staff * float(np.clip(aux.normal(0.88, 0.04), 0.6, 1.0))))
-            rows["personnel"].append({
-                "hr_unit": by_unit_alias["personnel"][unit_id], "month": label, "authorised": str(authorised),
-                "assigned": str(assigned_staff), "trained": str(trained), "record_id": f"PER-{unit_id}-{label}",
-            })
+            trained = round(assigned_staff * float(np.clip(aux.normal(0.88, 0.04), 0.6, 1.0)))
+            rows["personnel"].append(
+                {
+                    "hr_unit": by_unit_alias["personnel"][unit_id],
+                    "month": label,
+                    "authorised": str(authorised),
+                    "assigned": str(assigned_staff),
+                    "trained": str(trained),
+                    "record_id": f"PER-{unit_id}-{label}",
+                }
+            )
 
     _add_probe_unit(rows, aux)
     if with_defects:
@@ -156,29 +177,93 @@ def _add_probe_unit(rows: dict[str, list[dict[str, str]]], aux: np.random.Genera
     for m in range(N_MONTHS - 36, N_MONTHS):
         label = month_label(m)
         ready = int(aux.binomial(50, 0.85))
-        rows["readiness"].append({"unit": PROBE_UNIT, "month": label, "ready_assets": str(ready),
-                                  "assigned_assets": "50", "record_id": f"RDY-{PROBE_UNIT}-{label}"})
-        rows["budget"].append({"cost_centre": "CC-1099", "period": label, "planned_aed": "500000.00",
-                               "actual_aed": "470000.00", "currency": "AED", "record_id": f"BDG-{PROBE_UNIT}-{label}"})
-        rows["maintenance"].append({"depot_code": "DEP-099", "month": label, "open_work_orders": "4",
-                                    "closed_work_orders": "6", "backlog_days": "6.0",
-                                    "record_id": f"MNT-{PROBE_UNIT}-{label}"})
-        rows["personnel"].append({"hr_unit": "HR99", "month": label, "authorised": "60", "assigned": "57",
-                                  "trained": "52", "record_id": f"PER-{PROBE_UNIT}-{label}"})
+        rows["readiness"].append(
+            {
+                "unit": PROBE_UNIT,
+                "month": label,
+                "ready_assets": str(ready),
+                "assigned_assets": "50",
+                "record_id": f"RDY-{PROBE_UNIT}-{label}",
+            }
+        )
+        rows["budget"].append(
+            {
+                "cost_centre": "CC-1099",
+                "period": label,
+                "planned_aed": "500000.00",
+                "actual_aed": "470000.00",
+                "currency": "AED",
+                "record_id": f"BDG-{PROBE_UNIT}-{label}",
+            }
+        )
+        rows["maintenance"].append(
+            {
+                "depot_code": "DEP-099",
+                "month": label,
+                "open_work_orders": "4",
+                "closed_work_orders": "6",
+                "backlog_days": "6.0",
+                "record_id": f"MNT-{PROBE_UNIT}-{label}",
+            }
+        )
+        rows["personnel"].append(
+            {
+                "hr_unit": "HR99",
+                "month": label,
+                "authorised": "60",
+                "assigned": "57",
+                "trained": "52",
+                "record_id": f"PER-{PROBE_UNIT}-{label}",
+            }
+        )
 
 
 def _inject_defects(rows: dict[str, list[dict[str, str]]], aux: np.random.Generator) -> None:
     """Append rows that must be quarantined, one per defect class (deterministic)."""
-    rows["readiness"].append({"unit": "U07", "month": "2026-10", "ready_assets": "90", "assigned_assets": "60",
-                              "record_id": "RDY-U07-2026-10-dup"})            # ready > assigned (and duplicate)
-    rows["readiness"].append({"unit": "U70", "month": "2026-09", "ready_assets": "10", "assigned_assets": "20",
-                              "record_id": "RDY-U70-2026-09"})                # unknown unit alias
-    rows["budget"].append({"cost_centre": "CC-1003", "period": "2026/09", "planned_aed": "100.00",
-                           "actual_aed": "90.00", "currency": "AED", "record_id": "BDG-bad-month"})  # bad month format
-    rows["budget"].append({"cost_centre": "CC-1004", "period": "2026-08", "planned_aed": "100.00",
-                           "actual_aed": "90.00", "currency": "USD", "record_id": "BDG-usd"})         # wrong currency
-    rows["maintenance"].append({"depot_code": "DEP-005", "month": "2026-07", "open_work_orders": "-3",
-                                "closed_work_orders": "1", "backlog_days": "2.0", "record_id": "MNT-neg"})  # negative
-    rows["personnel"].append({"hr_unit": "HR06", "month": "2026-06", "authorised": "100", "assigned": "90",
-                              "trained": "95", "record_id": "PER-trained-gt-assigned"})               # trained > assigned
+    rows["readiness"].append(
+        {"unit": "U07", "month": "2026-10", "ready_assets": "90", "assigned_assets": "60", "record_id": "RDY-U07-2026-10-dup"}
+    )  # ready > assigned (and duplicate)
+    rows["readiness"].append(
+        {"unit": "U70", "month": "2026-09", "ready_assets": "10", "assigned_assets": "20", "record_id": "RDY-U70-2026-09"}
+    )  # unknown unit alias
+    rows["budget"].append(
+        {
+            "cost_centre": "CC-1003",
+            "period": "2026/09",
+            "planned_aed": "100.00",
+            "actual_aed": "90.00",
+            "currency": "AED",
+            "record_id": "BDG-bad-month",
+        }
+    )  # bad month format
+    rows["budget"].append(
+        {
+            "cost_centre": "CC-1004",
+            "period": "2026-08",
+            "planned_aed": "100.00",
+            "actual_aed": "90.00",
+            "currency": "USD",
+            "record_id": "BDG-usd",
+        }
+    )  # wrong currency
+    rows["maintenance"].append(
+        {
+            "depot_code": "DEP-005",
+            "month": "2026-07",
+            "open_work_orders": "-3",
+            "closed_work_orders": "1",
+            "backlog_days": "2.0",
+            "record_id": "MNT-neg",
+        }
+    )  # negative
+    rows["personnel"].append(
+        {
+            "hr_unit": "HR06",
+            "month": "2026-06",
+            "authorised": "100",
+            "assigned": "90",
+            "trained": "95",
+            "record_id": "PER-trained-gt-assigned",
+        }
+    )  # trained > assigned
     _ = aux  # the defects are fixed; the generator keeps its signature for future random defects

@@ -49,13 +49,20 @@ def readiness(ctx: AppContext, principal: Principal, unit_id: str, months: int =
         "stale": stale,
         "as_of": _ym(snap["as_of"]),
         "series": [
-            {"month": _ym(r["reporting_month"]), "ready_assets": r["ready_assets"],
-             "assigned_assets": r["assigned_assets"], "readiness_pct": round(r["readiness_pct"], 2)}
+            {
+                "month": _ym(r["reporting_month"]),
+                "ready_assets": r["ready_assets"],
+                "assigned_assets": r["assigned_assets"],
+                "readiness_pct": round(r["readiness_pct"], 2),
+            }
             for r in series[-months:]
         ],
         "quality": {
-            source: {"completeness": q["completeness"], "freshness_days": q["freshness_days"],
-                     "quarantined_rows": q["quarantined_rows"]}
+            source: {
+                "completeness": q["completeness"],
+                "freshness_days": q["freshness_days"],
+                "quarantined_rows": q["quarantined_rows"],
+            }
             for source, q in quality.items()
         },
     }
@@ -72,8 +79,12 @@ def unit_context(ctx: AppContext, principal: Principal, unit_id: str) -> dict[st
         "unit_id": unit_id,
         "snapshot_version": snap["snapshot_version"],
         "series": [
-            {"month": _ym(r["reporting_month"]), "budget_execution_pct": r["budget_execution_pct"],
-             "open_work_orders": r["open_work_orders"], "staffing_pct": r["staffing_pct"]}
+            {
+                "month": _ym(r["reporting_month"]),
+                "budget_execution_pct": r["budget_execution_pct"],
+                "open_work_orders": r["open_work_orders"],
+                "staffing_pct": r["staffing_pct"],
+            }
             for r in reversed(rows)
         ],
     }

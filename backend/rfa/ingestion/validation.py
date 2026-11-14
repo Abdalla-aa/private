@@ -84,11 +84,13 @@ def _typed(source: str, raw: dict[str, str]) -> dict[str, Any]:
             raise RowError("invalid_number") from None
         if backlog < 0:
             raise RowError("negative_count")
-        return {"open_work_orders": _int(raw["open_work_orders"]),
-                "closed_work_orders": _int(raw["closed_work_orders"]), "backlog_days": backlog}
+        return {
+            "open_work_orders": _int(raw["open_work_orders"]),
+            "closed_work_orders": _int(raw["closed_work_orders"]),
+            "backlog_days": backlog,
+        }
     if source == "personnel":
-        authorised, assigned, trained = (_int(raw["authorised"], minimum=1), _int(raw["assigned"]),
-                                         _int(raw["trained"]))
+        authorised, assigned, trained = (_int(raw["authorised"], minimum=1), _int(raw["assigned"]), _int(raw["trained"]))
         if trained > assigned:
             raise RowError("trained_exceeds_assigned")
         if assigned > authorised:

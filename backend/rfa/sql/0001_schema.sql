@@ -622,7 +622,7 @@ GRANT DELETE ON document_chunk, forecast_calibration, quarantine_record TO rfa_i
 -- retention: nightly purge (BYPASSRLS role).
 GRANT SELECT, DELETE ON assistant_job, assistant_result, assistant_result_raw, session, idempotency_record, login_throttle,
     forecast_run, generation_sample, probe_result TO rfa_retention;
-GRANT SELECT ON data_snapshot, snapshot_evidence, brief_revision_evidence TO rfa_retention;
+GRANT SELECT ON data_snapshot, snapshot_evidence, brief_revision_evidence, forecast_calibration TO rfa_retention;
 GRANT DELETE ON readiness_monthly, budget_monthly, maintenance_monthly, personnel_monthly, snapshot_evidence,
     evidence_item, forecast_calibration TO rfa_retention;
 GRANT SELECT ON readiness_monthly, budget_monthly, maintenance_monthly, personnel_monthly, evidence_item TO rfa_retention;

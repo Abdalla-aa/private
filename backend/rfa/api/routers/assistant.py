@@ -16,11 +16,18 @@ router = APIRouter(prefix="/assistant", tags=["assistant"])
 
 
 @router.post("/jobs", status_code=202, response_model=c.JobAccepted)
-def submit(body: c.JobIn, principal: Writer, ctx: Ctx, rid: RequestId, response: Response,
-           idempotency_key: Annotated[str | None, Header(max_length=80)] = None) -> dict[str, object]:
+def submit(
+    body: c.JobIn,
+    principal: Writer,
+    ctx: Ctx,
+    rid: RequestId,
+    response: Response,
+    idempotency_key: Annotated[str | None, Header(max_length=80)] = None,
+) -> dict[str, object]:
     try:
-        accepted, replayed = assistant.submit(ctx, principal, body.model_dump(), idempotency_key=idempotency_key,
-                                              request_id=rid)
+        accepted, replayed = assistant.submit(
+            ctx, principal, body.model_dump(), idempotency_key=idempotency_key, request_id=rid
+        )
     except ProblemError as exc:
         JOBS_SUBMITTED.labels(exc.code).inc()
         raise

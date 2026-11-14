@@ -27,10 +27,25 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 SCHEMA_VERSION = "rfa.answer.v3"
 Alias = Literal["FC", "E1", "E2", "E3", "E4", "E5"]
 FcName = Literal["p10_h3", "p50_h3", "p90_h3", "p10_h6", "p50_h6", "p90_h6", "p10_h12", "p50_h12", "p90_h12"]
-FailureCode = Literal["invalid_json", "schema_violation", "language_mismatch", "unknown_citation",
-                      "unauthorised_citation", "forecast_value_mismatch", "ungrounded_number"]
-CHECK_ORDER: list[str] = ["invalid_json", "schema_violation", "language_mismatch", "language_mismatch",
-                          "unknown_citation", "unauthorised_citation", "forecast_value_mismatch", "ungrounded_number"]
+FailureCode = Literal[
+    "invalid_json",
+    "schema_violation",
+    "language_mismatch",
+    "unknown_citation",
+    "unauthorised_citation",
+    "forecast_value_mismatch",
+    "ungrounded_number",
+]
+CHECK_ORDER: list[str] = [
+    "invalid_json",
+    "schema_violation",
+    "language_mismatch",
+    "language_mismatch",
+    "unknown_citation",
+    "unauthorised_citation",
+    "forecast_value_mismatch",
+    "ungrounded_number",
+]
 
 
 class ForecastValue(BaseModel):
@@ -77,17 +92,17 @@ def answer_schema() -> dict[str, Any]:
 
 @dataclass(frozen=True)
 class ShownEvidence:
-    alias: str            # "FC" or "E1".."E5"
-    evidence_id: str      # full versioned id
-    unit_id: str | None   # None = public document
-    body: str             # exact text shown to the model
+    alias: str  # "FC" or "E1".."E5"
+    evidence_id: str  # full versioned id
+    unit_id: str | None  # None = public document
+    body: str  # exact text shown to the model
 
 
 @dataclass
 class ValidationResult:
     ok: bool
     code: str
-    passed: int                      # number of checks passed before the first failure (8 = all)
+    passed: int  # number of checks passed before the first failure (8 = all)
     output: AssistantOutput | None = None
     cited_ids: list[str] = field(default_factory=list)
 
@@ -132,8 +147,9 @@ def is_grounded(value: float, decimals: int, grounded: set[float]) -> bool:
     return any(abs(value - g) <= tolerance + 1e-9 for g in grounded)
 
 
-def validate(raw: str, *, language: str, unit_id: str, evidence: list[ShownEvidence],
-             forecast: dict[str, float]) -> ValidationResult:
+def validate(
+    raw: str, *, language: str, unit_id: str, evidence: list[ShownEvidence], forecast: dict[str, float]
+) -> ValidationResult:
     """Run the eight checks in order on one buffered model response."""
     try:
         obj = json.loads(raw)

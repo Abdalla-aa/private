@@ -8,13 +8,24 @@ than ``wait_s`` gets ``HashingBusy`` and the API answers 429.
 from __future__ import annotations
 
 import threading
+from collections.abc import Callable
+from typing import Any
 
 from argon2 import PasswordHasher as _Argon2
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
 
 _COMMON = {
-    "password", "password123", "123456789012", "qwertyuiopas", "letmein12345", "changeme1234",
-    "administrator", "welcome12345", "iloveyou1234", "passw0rd1234", "rfa-password",
+    "password",
+    "password123",
+    "123456789012",
+    "qwertyuiopas",
+    "letmein12345",
+    "changeme1234",
+    "administrator",
+    "welcome12345",
+    "iloveyou1234",
+    "passw0rd1234",
+    "rfa-password",
 }
 
 
@@ -36,7 +47,7 @@ class PasswordHasher:
         # the same, so login responses do not reveal which usernames exist.
         self._dummy_hash = self._argon.hash("dummy-password-for-timing")
 
-    def _run(self, fn, *args):  # type: ignore[no-untyped-def]
+    def _run(self, fn: Callable[..., Any], *args: Any) -> Any:
         if not self._sem.acquire(timeout=self._wait_s):
             raise HashingBusy("password hashing is at capacity")
         with self._lock:

@@ -62,9 +62,7 @@ def put_idempotency(conn: Conn, user_id: UUID | str, key: str, fingerprint: str,
 
 # ------------------------------------------------------------------ circuit breaker (worker writes, api reads)
 def breaker_open(conn: Conn, name: str = "llm") -> bool:
-    row = conn.execute(
-        "SELECT open_until > now() AS open FROM circuit_state WHERE name = %s", (name,)
-    ).fetchone()
+    row = conn.execute("SELECT open_until > now() AS open FROM circuit_state WHERE name = %s", (name,)).fetchone()
     return bool(row and row["open"])
 
 
@@ -84,8 +82,9 @@ def breaker_record(conn: Conn, *, success: bool, failures_to_open: int, open_s: 
 
 
 # ------------------------------------------------------------------ feedback (RLS)
-def insert_feedback(conn: Conn, *, unit_id: str, user_id: UUID | str, target_type: str, target_id: str,
-                    category: str, comment: str) -> UUID:
+def insert_feedback(
+    conn: Conn, *, unit_id: str, user_id: UUID | str, target_type: str, target_id: str, category: str, comment: str
+) -> UUID:
     row = conn.execute(
         """INSERT INTO feedback (unit_id, user_id, target_type, target_id, category, comment)
            VALUES (%s, %s, %s, %s, %s, %s) RETURNING id""",

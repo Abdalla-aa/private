@@ -27,8 +27,14 @@ def test_wrong_password_and_unknown_user_get_the_same_error(app):
 
 def test_repeated_failures_are_throttled(app):
     _, client = app
-    codes = [client.post("/api/v1/auth/login", json={"username": "ana.four", "password": "wrong-password-x"},
-                         headers={"X-Real-IP": "10.9.9.9"}).status_code for _ in range(6)]
+    codes = [
+        client.post(
+            "/api/v1/auth/login",
+            json={"username": "ana.four", "password": "wrong-password-x"},
+            headers={"X-Real-IP": "10.9.9.9"},
+        ).status_code
+        for _ in range(6)
+    ]
     assert codes[:4] == [401, 401, 401, 401]
     assert 429 in codes[4:]
 
@@ -41,8 +47,9 @@ def test_me_recovers_csrf_after_reload(login):
 
 def test_state_change_without_csrf_is_refused(login):
     s = login("ana.one")
-    res = s.client.post("/api/v1/assistant/jobs", json={"unit_id": "U01", "language": "en",
-                                                        "question": "What is the readiness forecast?"})
+    res = s.client.post(
+        "/api/v1/assistant/jobs", json={"unit_id": "U01", "language": "en", "question": "What is the readiness forecast?"}
+    )
     assert res.status_code == 403 and res.json()["title"] == "csrf_failed"
 
 

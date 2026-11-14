@@ -41,10 +41,16 @@ def _problem(status: int, code: str, detail: str, retry_after: int | None = None
 
 def build_context(settings: Settings) -> AppContext:
     db = Database(settings.dsn("api"), name="api", min_size=1, max_size=settings.db_pool_max)
-    client = ForecastServiceClient(settings.forecast_url, settings.secret("internal_token"),
-                                   timeout_s=settings.forecast_timeout_s)
-    return AppContext(settings=settings, db=db, hasher=PasswordHasher(settings.hash_slots, settings.hash_wait_s),
-                      forecasting=ForecastingService(settings, client), pepper=settings.secret("hmac_pepper"))
+    client = ForecastServiceClient(
+        settings.forecast_url, settings.secret("internal_token"), timeout_s=settings.forecast_timeout_s
+    )
+    return AppContext(
+        settings=settings,
+        db=db,
+        hasher=PasswordHasher(settings.hash_slots, settings.hash_wait_s),
+        forecasting=ForecastingService(settings, client),
+        pepper=settings.secret("hmac_pepper"),
+    )
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -56,17 +62,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         ctx = build_context(settings)
         ctx.db.open(wait=False)  # start even if the database is not up yet; /health/ready reports it
         app.state.ctx = ctx
-        log.info("api started", extra={"version": __version__, "manifest": settings.manifest_id,
-                                       "llm_mode": settings.llm_mode})
+        log.info("api started", extra={"version": __version__, "manifest": settings.manifest_id, "llm_mode": settings.llm_mode})
         try:
             yield
         finally:
             ctx.db.close()
 
     docs = settings.env != "prod"
-    app = FastAPI(title="RFA API", version=__version__, lifespan=lifespan,
-                  docs_url="/api/docs" if docs else None, redoc_url=None,
-                  openapi_url="/api/openapi.json" if docs else None)
+    app = FastAPI(
+        title="RFA API",
+        version=__version__,
+        lifespan=lifespan,
+        docs_url="/api/docs" if docs else None,
+        redoc_url=None,
+        openapi_url="/api/openapi.json" if docs else None,
+    )
 
     @app.middleware("http")
     async def request_context(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
@@ -89,15 +99,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.exception_handler(RequestValidationError)
     async def validation_handler(_: Request, exc: RequestValidationError) -> JSONResponse:
         fields = sorted({".".join(str(p) for p in err.get("loc", [])[1:]) or "body" for err in exc.errors()})
-        too_long = any(err.get("type") == "string_too_long" and "question" in err.get("loc", ())
-                       for err in exc.errors())
+        too_long = any(err.get("type") == "string_too_long" and "question" in err.get("loc", ()) for err in exc.errors())
         if too_long:
             return _problem(422, "input_too_long", "the question is longer than 1,000 characters")
         return _problem(422, "validation_error", "invalid or missing fields: " + ", ".join(fields))
 
     @app.exception_handler(DatabaseUnavailable)
     async def db_handler(_: Request, exc: DatabaseUnavailable) -> JSONResponse:
-        log.error("database unavailable", extra={"error": str(exc)})
+        log.error("database unavailable: %s", exc)
         return _problem(503, "db_unavailable", "the database is unavailable; try again shortly", retry_after=5)
 
     @app.exception_handler(StarletteHTTPException)

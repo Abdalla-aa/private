@@ -18,8 +18,17 @@ def test_rls_forced_on_unit_tables(superuser_conn):
         "SELECT relname FROM pg_class WHERE relrowsecurity AND relforcerowsecurity ORDER BY relname"
     ).fetchall()
     names = {r[0] for r in rows}
-    for table in ("readiness_monthly", "evidence_item", "assistant_job", "assistant_result", "brief_revision",
-                  "brief_transition", "feedback", "threshold_config", "forecast_run"):
+    for table in (
+        "readiness_monthly",
+        "evidence_item",
+        "assistant_job",
+        "assistant_result",
+        "brief_revision",
+        "brief_transition",
+        "feedback",
+        "threshold_config",
+        "forecast_run",
+    ):
         assert table in names
 
 
@@ -34,7 +43,6 @@ def test_definer_functions_owned_by_definer(superuser_conn):
 
 
 def test_api_role_cannot_bypass_rls(superuser_conn):
-    rows = dict(superuser_conn.execute(
-        "SELECT rolname, rolbypassrls FROM pg_roles WHERE rolname LIKE 'rfa_%'").fetchall())
+    rows = dict(superuser_conn.execute("SELECT rolname, rolbypassrls FROM pg_roles WHERE rolname LIKE 'rfa_%'").fetchall())
     assert rows["rfa_api"] is False and rows["rfa_worker"] is False and rows["rfa_scheduler"] is False
     assert rows["rfa_ingest"] is True and rows["rfa_retention"] is True

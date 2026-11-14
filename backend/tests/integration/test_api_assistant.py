@@ -10,8 +10,11 @@ pytestmark = pytest.mark.integration
 
 def ask(session, question, *, unit="U01", language="en", key=None, horizon=6):
     headers = {"Idempotency-Key": key} if key else None
-    return session.post("/assistant/jobs", json={"unit_id": unit, "language": language, "question": question,
-                                                  "horizon_months": horizon}, headers=headers)
+    return session.post(
+        "/assistant/jobs",
+        json={"unit_id": unit, "language": language, "question": question, "horizon_months": horizon},
+        headers=headers,
+    )
 
 
 # ------------------------------------------------------------------ forecasts
@@ -30,7 +33,7 @@ def test_flags_follow_the_current_threshold(login):
     above = round(view["points"][-1]["p90"] + 5, 1)
     assert admin.send("PUT", "/admin/thresholds", json={"unit_id": "U02", "threshold_pct": above}).status_code == 200
     flagged = analyst.get("/units/U02/forecast?horizon=3").json()
-    assert flagged["threshold"] == above and flagged["cache"] == "hit"   # flags are not cached; the forecast is
+    assert flagged["threshold"] == above and flagged["cache"] == "hit"  # flags are not cached; the forecast is
     assert {"lower_bound_below_threshold", "interval_below_threshold"} <= set(flagged["flags"])
     admin.send("PUT", "/admin/thresholds", json={"unit_id": "U02", "threshold_pct": 1.0})
     assert login("ana.one").get("/units/U02/forecast?horizon=3").json()["flags"] == []
@@ -41,14 +44,14 @@ def test_forecast_service_down_gives_labelled_fallback(app, login, superuser_con
     ctx = application.state.ctx
     superuser_conn.execute("DELETE FROM forecast_run WHERE unit_id = 'U05'")
     original = ctx.forecasting.client.base_url
-    ctx.forecasting.client.base_url = "http://127.0.0.1:9"   # nothing listens there
+    ctx.forecasting.client.base_url = "http://127.0.0.1:9"  # nothing listens there
     try:
         body = login("ana.one").get("/units/U05/forecast?horizon=12").json()
     finally:
         ctx.forecasting.client.base_url = original
     assert body["fallback"] is True and body["model_spec"] == "SNAIVE(12) fallback" and body["cache"] == "miss"
     (cached,) = superuser_conn.execute("SELECT count(*) FROM forecast_run WHERE unit_id = 'U05'").fetchone()
-    assert cached == 0   # a fallback is never cached
+    assert cached == 0  # a fallback is never cached
 
 
 # ------------------------------------------------------------------ assistant end to end
@@ -107,7 +110,7 @@ def test_cancel_queued_job(login, worker):
     s = login("ana.one")
     job_id = ask(s, "What does the budget execution look like?").json()["job_id"]
     assert s.post(f"/assistant/jobs/{job_id}/cancel").json()["status"] == "cancelled"
-    assert s.post(f"/assistant/jobs/{job_id}/cancel").json()["status"] == "cancelled"   # idempotent
+    assert s.post(f"/assistant/jobs/{job_id}/cancel").json()["status"] == "cancelled"  # idempotent
     assert worker.drain() == 0
     assert s.get(f"/assistant/jobs/{job_id}").json()["status"] == "cancelled"
     finished = ask(s, "Readiness forecast please").json()["job_id"]
@@ -119,7 +122,7 @@ def test_other_users_cannot_see_a_job(login, worker):
     owner = login("ana.one")
     job_id = ask(owner, "Readiness forecast for U01").json()["job_id"]
     worker.drain()
-    assert login("ana.two").get(f"/assistant/jobs/{job_id}").status_code == 404   # same units, not the owner
+    assert login("ana.two").get(f"/assistant/jobs/{job_id}").status_code == 404  # same units, not the owner
     assert login("ana.three").get(f"/assistant/jobs/{job_id}").status_code == 404
     assert login("ana.one").get("/assistant/jobs/not-a-uuid").status_code == 404
 
@@ -134,10 +137,8 @@ def test_queue_admission_refuses_when_full(login, worker, superuser_conn):
     sessions = [login(name) for name in ("ana.four", "ana.five", "ana.six")]
     accepted = [ask(s, "Readiness forecast for U04", unit="U04") for s in sessions]
     assert [r.status_code for r in accepted] == [202, 202, 202]
-    superuser_conn.execute("UPDATE assistant_job SET status = 'running' WHERE id = %s",
-                           (accepted[0].json()["job_id"],))
-    superuser_conn.execute("UPDATE assistant_job SET status = 'running' WHERE id = %s",
-                           (accepted[1].json()["job_id"],))
+    superuser_conn.execute("UPDATE assistant_job SET status = 'running' WHERE id = %s", (accepted[0].json()["job_id"],))
+    superuser_conn.execute("UPDATE assistant_job SET status = 'running' WHERE id = %s", (accepted[1].json()["job_id"],))
     # 2 running + 1 queued: one waiting slot is left, so the next submitter is admitted at position 4
     fourth = ask(login("ana.one"), "Readiness forecast", unit="U01")
     assert fourth.status_code == 202 and fourth.json()["queue_position"] == 4
@@ -162,8 +163,9 @@ def test_revoked_assignment_fails_the_job_as_forbidden(login, worker, users, sup
     superuser_conn.execute("DELETE FROM user_unit_assignment WHERE user_id = %s", (users["ana.three"],))
     try:
         worker.drain()
-        (status, code) = superuser_conn.execute("SELECT status, error_code FROM assistant_job WHERE id = %s",
-                                                (job_id,)).fetchone()
+        (status, code) = superuser_conn.execute(
+            "SELECT status, error_code FROM assistant_job WHERE id = %s", (job_id,)
+        ).fetchone()
         assert (status, code) == ("failed", "forbidden")
     finally:
         superuser_conn.execute("INSERT INTO user_unit_assignment VALUES (%s, 'U03')", (users["ana.three"],))

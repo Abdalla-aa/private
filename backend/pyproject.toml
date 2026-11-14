@@ -50,7 +50,7 @@ include = ["rfa*"]
 rfa = ["sql/*.sql", "data/documents/*.md", "py.typed"]
 
 [tool.ruff]
-line-length = 120
+line-length = 128
 target-version = "py312"
 
 [tool.ruff.lint]
@@ -58,7 +58,7 @@ select = ["E", "F", "W", "I", "B", "BLE", "UP", "S", "SIM", "RUF"]
 ignore = ["S101", "S311", "RUF001", "RUF002", "RUF003", "S608"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S105", "S106", "S107", "S108", "B017"]
+"tests/**" = ["S105", "S106", "S107", "S108", "B017", "S603", "S607"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -86,6 +86,7 @@ show_missing = false
 
 [tool.importlinter]
 root_package = "rfa"
+include_external_packages = true
 
 [[tool.importlinter.contracts]]
 name = "Layers: routers -> services -> repositories"

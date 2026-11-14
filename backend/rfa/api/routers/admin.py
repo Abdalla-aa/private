@@ -29,14 +29,18 @@ def update_user(user_id: str, body: c.UserPatch, principal: Writer, ctx: Ctx, ri
 
 
 @router.put("/admin/users/{user_id}/assignments", response_model=c.UserOut)
-def set_assignments(user_id: str, body: c.AssignmentIn, principal: Writer, ctx: Ctx,
-                    rid: RequestId) -> dict[str, object]:
+def set_assignments(user_id: str, body: c.AssignmentIn, principal: Writer, ctx: Ctx, rid: RequestId) -> dict[str, object]:
     return admin.set_assignments(ctx, principal, user_id, body.unit_ids, rid)
 
 
 @router.get("/admin/audit", response_model=list[c.AuditOut])
-def audit(principal: User, ctx: Ctx, limit: Annotated[int, Query(ge=1, le=500)] = 100,
-          object_type: str | None = None, action: str | None = None) -> list[dict[str, object]]:
+def audit(
+    principal: User,
+    ctx: Ctx,
+    limit: Annotated[int, Query(ge=1, le=500)] = 100,
+    object_type: str | None = None,
+    action: str | None = None,
+) -> list[dict[str, object]]:
     return admin.audit_log(ctx, principal, limit=limit, object_type=object_type, action=action)
 
 
@@ -56,8 +60,9 @@ def quality(principal: User, ctx: Ctx) -> dict[str, object]:
 
 
 @router.get("/admin/feedback", response_model=list[c.FeedbackItem])
-def list_feedback(principal: User, ctx: Ctx,
-                  status: Literal["new", "triaged", "regression_case", "dismissed"] | None = None) -> list[dict[str, object]]:
+def list_feedback(
+    principal: User, ctx: Ctx, status: Literal["new", "triaged", "regression_case", "dismissed"] | None = None
+) -> list[dict[str, object]]:
     return admin.list_feedback(ctx, principal, status)
 
 

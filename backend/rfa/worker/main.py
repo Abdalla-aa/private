@@ -34,8 +34,9 @@ def main() -> None:
 
     db = Database(settings.dsn("worker"), name="worker", min_size=1, max_size=settings.job_max_active + 2)
     db.open(wait=False)
-    client = ForecastServiceClient(settings.forecast_url, settings.secret("internal_token"),
-                                   timeout_s=settings.forecast_timeout_s)
+    client = ForecastServiceClient(
+        settings.forecast_url, settings.secret("internal_token"), timeout_s=settings.forecast_timeout_s
+    )
     forecasting = ForecastingService(settings, client)
     embedder = make_embedder(settings)
     host = socket.gethostname()
@@ -45,7 +46,7 @@ def main() -> None:
         while not stop.is_set():
             try:
                 busy = processor.run_once()
-            except Exception:  # noqa: BLE001 - keep the slot alive (DB restarts, transient errors)
+            except Exception:
                 log.exception("worker slot error")
                 busy = False
             HEARTBEAT.touch()
@@ -55,8 +56,10 @@ def main() -> None:
     threads = [threading.Thread(target=loop, args=(i,), daemon=True) for i in range(settings.job_max_active)]
     for t in threads:
         t.start()
-    log.info("worker started", extra={"slots": settings.job_max_active, "llm_mode": settings.llm_mode,
-                                      "embed_mode": settings.embed_mode})
+    log.info(
+        "worker started",
+        extra={"slots": settings.job_max_active, "llm_mode": settings.llm_mode, "embed_mode": settings.embed_mode},
+    )
     while not stop.is_set():
         HEARTBEAT.touch()
         time.sleep(1)

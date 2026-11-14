@@ -19,8 +19,9 @@ log = logging.getLogger(__name__)
 PROBE_UNIT = "U99"
 
 
-def calibrate_snapshot(settings: Settings, db: Database, client: ForecastServiceClient,
-                       snapshot_version: str | None = None) -> dict[str, Any]:
+def calibrate_snapshot(
+    settings: Settings, db: Database, client: ForecastServiceClient, snapshot_version: str | None = None
+) -> dict[str, Any]:
     """Compute the 12 calibration rows for a snapshot (the current one by default) and store them."""
     started = time.perf_counter()
     with db.tx() as conn:
@@ -41,31 +42,42 @@ def calibrate_snapshot(settings: Settings, db: Database, client: ForecastService
     units = [UnitSeries(unit_id=u, series=pts[-240:]) for u, pts in series.items() if len(pts) >= 24]
     if not units:
         return {"status": "skipped", "reason": "no unit with 24 months"}
-    response = client.calibrate(CalibrationRequest(request_id=uuid.uuid4().hex[:16],
-                                                   snapshot_version=snapshot_version, units=units))
+    response = client.calibrate(
+        CalibrationRequest(request_id=uuid.uuid4().hex[:16], snapshot_version=snapshot_version, units=units)
+    )
     with db.tx() as conn:
-        conn.execute("DELETE FROM forecast_calibration WHERE snapshot_version = %s AND policy_version = %s",
-                     (snapshot_version, response.policy))
+        conn.execute(
+            "DELETE FROM forecast_calibration WHERE snapshot_version = %s AND policy_version = %s",
+            (snapshot_version, response.policy),
+        )
         for cal in response.rows:
             conn.execute(
                 """INSERT INTO forecast_calibration (snapshot_version, policy_version, h, q10, q90, n_residuals, members)
                    VALUES (%s, %s, %s, %s, %s, %s, %s)""",
                 (snapshot_version, response.policy, cal.h, cal.q10, cal.q90, response.n_residuals, response.members),
             )
-    return {"status": "ok", "snapshot_version": snapshot_version, "members": response.members,
-            "n_residuals": response.n_residuals, "seconds": round(time.perf_counter() - started, 1)}
+    return {
+        "status": "ok",
+        "snapshot_version": snapshot_version,
+        "members": response.members,
+        "n_residuals": response.n_residuals,
+        "seconds": round(time.perf_counter() - started, 1),
+    }
 
 
 def prewarm(settings: Settings, db: Database, forecasting: ForecastingService, workers: int = 2) -> dict[str, Any]:
     """Compute and cache one forecast per unit so the first dashboard reads are cache hits."""
     started = time.perf_counter()
     with db.tx() as conn:
-        units = [r["unit_id"] for r in conn.execute(
-            """SELECT DISTINCT r.unit_id FROM readiness_monthly r
+        units = [
+            r["unit_id"]
+            for r in conn.execute(
+                """SELECT DISTINCT r.unit_id FROM readiness_monthly r
                  JOIN data_snapshot s ON s.snapshot_version = r.snapshot_version AND s.is_current
                  JOIN unit u ON u.id = r.unit_id AND u.is_active
                 ORDER BY r.unit_id"""
-        ).fetchall()]
+            ).fetchall()
+        ]
 
     def one(unit_id: str) -> str:
         try:
@@ -77,5 +89,11 @@ def prewarm(settings: Settings, db: Database, forecasting: ForecastingService, w
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         outcomes = list(pool.map(one, units))
-    return {"status": "ok", "units": len(units), "ok": outcomes.count("ok"), "fallback": outcomes.count("fallback"),
-            "error": outcomes.count("error"), "seconds": round(time.perf_counter() - started, 1)}
+    return {
+        "status": "ok",
+        "units": len(units),
+        "ok": outcomes.count("ok"),
+        "fallback": outcomes.count("fallback"),
+        "error": outcomes.count("error"),
+        "seconds": round(time.perf_counter() - started, 1),
+    }

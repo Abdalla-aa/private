@@ -57,23 +57,32 @@ def pg_database(tmp_path_factory: pytest.TempPathFactory) -> Iterator[dict[str, 
 
     with psycopg.connect(_super_dsn(), autocommit=True) as conn:
         conn.execute(f'CREATE DATABASE "{dbname}"')
-    env = dict(os.environ, PGHOST=PGHOST, PGPORT=PGPORT, PGUSER=PGUSER, PGPASSWORD=PGPASSWORD,
-               SECRETS_DIR=str(secrets_dir), RFA_DB_NAME=dbname)
+    env = dict(
+        os.environ,
+        PGHOST=PGHOST,
+        PGPORT=PGPORT,
+        PGUSER=PGUSER,
+        PGPASSWORD=PGPASSWORD,
+        SECRETS_DIR=str(secrets_dir),
+        RFA_DB_NAME=dbname,
+    )
     subprocess.run(["bash", str(ROOT / "deploy/db/bootstrap.sh")], check=True, env=env, capture_output=True)
 
-    os.environ.update({
-        "RFA_ENV": "test",
-        "RFA_DB_HOST": PGHOST,
-        "RFA_DB_PORT": PGPORT,
-        "RFA_DB_NAME": dbname,
-        "RFA_SECRETS_DIR": str(secrets_dir),
-        "RFA_ARTIFACTS_DIR": str(tmp_path_factory.mktemp("artifacts")),
-        "RFA_DELETION_LOG": str(tmp_path_factory.mktemp("backups") / "deletion-log.jsonl"),
-        "RFA_COOKIE_SECURE": "false",
-        "RFA_MANIFEST_ID": "rm-test",
-        "RFA_LLM_MODE": "mock",
-        "RFA_EMBED_MODE": "hashing",
-    })
+    os.environ.update(
+        {
+            "RFA_ENV": "test",
+            "RFA_DB_HOST": PGHOST,
+            "RFA_DB_PORT": PGPORT,
+            "RFA_DB_NAME": dbname,
+            "RFA_SECRETS_DIR": str(secrets_dir),
+            "RFA_ARTIFACTS_DIR": str(tmp_path_factory.mktemp("artifacts")),
+            "RFA_DELETION_LOG": str(tmp_path_factory.mktemp("backups") / "deletion-log.jsonl"),
+            "RFA_COOKIE_SECURE": "false",
+            "RFA_MANIFEST_ID": "rm-test",
+            "RFA_LLM_MODE": "mock",
+            "RFA_EMBED_MODE": "hashing",
+        }
+    )
     from rfa.config import get_settings
 
     get_settings.cache_clear()
@@ -128,9 +137,24 @@ def forecast_url(pg_database: dict[str, str]) -> Iterator[str]:
     token = (Path(os.environ["RFA_SECRETS_DIR"]) / "internal_token").read_text()
     env = dict(os.environ, RFA_INTERNAL_TOKEN=token, PYTHONPATH=str(ROOT / "forecast"))
     proc = subprocess.Popen(
-        [python, "-m", "uvicorn", "rfa_forecast.app:app", "--host", "127.0.0.1", "--port", str(port),
-         "--workers", "1", "--log-level", "warning"],
-        env=env, cwd=str(ROOT / "forecast"), stdout=subprocess.DEVNULL, stderr=sys.stderr,
+        [
+            python,
+            "-m",
+            "uvicorn",
+            "rfa_forecast.app:app",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            str(port),
+            "--workers",
+            "1",
+            "--log-level",
+            "warning",
+        ],
+        env=env,
+        cwd=str(ROOT / "forecast"),
+        stdout=subprocess.DEVNULL,
+        stderr=sys.stderr,
     )
     url = f"http://127.0.0.1:{port}"
     for _ in range(100):
@@ -212,8 +236,9 @@ def users(seeded: dict[str, object]) -> dict[str, str]:
         password_hash = hasher.hash(PASSWORD)
         with db.tx() as conn:
             for username, (role, units, must_change) in USERS.items():
-                user_id = user_repo.create(conn, username=username, password_hash=password_hash, role=role,
-                                           must_change_password=must_change)
+                user_id = user_repo.create(
+                    conn, username=username, password_hash=password_hash, role=role, must_change_password=must_change
+                )
                 user_repo.set_assignments(conn, user_id, units)
                 ids[username] = str(user_id)
     finally:
@@ -278,8 +303,9 @@ def worker(seeded: dict[str, object]):  # type: ignore[no-untyped-def]
     db = Database(settings.dsn("worker"), name="worker-test", max_size=3)
     db.open()
     client = ForecastServiceClient(settings.forecast_url, settings.secret("internal_token"), timeout_s=10)
-    processor = JobProcessor(settings, db, ForecastingService(settings, client), HashingEmbedder(),
-                             MockChat(delay_s=0), "test-worker")
+    processor = JobProcessor(
+        settings, db, ForecastingService(settings, client), HashingEmbedder(), MockChat(delay_s=0), "test-worker"
+    )
 
     def drain() -> int:
         n = 0

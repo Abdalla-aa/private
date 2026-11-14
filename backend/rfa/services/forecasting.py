@@ -73,22 +73,38 @@ class ForecastResult:
 
     def points(self, horizon: int) -> list[dict[str, Any]]:
         return [
-            {"month": _add_months(self.as_of, k + 1), "p10": round(self.quantiles["p10"][k], 2),
-             "p50": round(self.quantiles["p50"][k], 2), "p90": round(self.quantiles["p90"][k], 2)}
+            {
+                "month": _add_months(self.as_of, k + 1),
+                "p10": round(self.quantiles["p10"][k], 2),
+                "p50": round(self.quantiles["p50"][k], 2),
+                "p90": round(self.quantiles["p90"][k], 2),
+            }
             for k in range(horizon)
         ]
 
     def flags(self, horizon: int, large_movement_points: float) -> list[str]:
         k = horizon - 1
-        return list(compute_flags(
-            p10=self.quantiles["p10"][k], p90=self.quantiles["p90"][k], p50_h1=self.quantiles["p50"][0],
-            last_actual=self.last_actual, threshold=self.threshold, large_movement_points=large_movement_points,
-        ))
+        return list(
+            compute_flags(
+                p10=self.quantiles["p10"][k],
+                p90=self.quantiles["p90"][k],
+                p50_h1=self.quantiles["p50"][0],
+                last_actual=self.last_actual,
+                threshold=self.threshold,
+                large_movement_points=large_movement_points,
+            )
+        )
 
     def card(self, language: str) -> str:
         return render_forecast_card(
-            unit_id=self.unit_id, as_of=self.as_of, policy=self.policy, model_spec=self.model_spec,
-            values=self.values(), last_actual=self.last_actual, threshold=self.threshold, fallback=self.fallback,
+            unit_id=self.unit_id,
+            as_of=self.as_of,
+            policy=self.policy,
+            model_spec=self.model_spec,
+            values=self.values(),
+            last_actual=self.last_actual,
+            threshold=self.threshold,
+            fallback=self.fallback,
             language=language,
         )
 
@@ -98,8 +114,9 @@ class ForecastingService:
         self.settings = settings
         self.client = client
 
-    def get(self, db: Database, scope: list[str] | None, unit_id: str, *, timeout_s: float | None = None,
-            use_cache: bool = True) -> ForecastResult:
+    def get(
+        self, db: Database, scope: list[str] | None, unit_id: str, *, timeout_s: float | None = None, use_cache: bool = True
+    ) -> ForecastResult:
         s = self.settings
         with db.tx(scope) as conn:
             snap = data_repo.current_snapshot(conn)
@@ -114,17 +131,28 @@ class ForecastingService:
             as_of = _ym(as_of_date)
             last_actual = float(series[-1]["readiness_pct"])
             if use_cache:
-                cached = data_repo.cached_forecast(conn, unit_id, as_of_date, version, s.forecast_policy,
-                                                   s.manifest_id)
+                cached = data_repo.cached_forecast(conn, unit_id, as_of_date, version, s.forecast_policy, s.manifest_id)
                 if cached is not None:
                     return ForecastResult(
-                        unit_id=unit_id, as_of=as_of, snapshot_version=version, policy=cached["policy_version"],
-                        manifest_id=cached["manifest_id"], model_used=cached["model_used"],
-                        model_spec=cached["model_spec"], band_method=cached["band_method"],
-                        quantiles=cached["quantiles"], history_months=cached["history_months"],
-                        short_history=cached["short_history"], fallback=cached["fallback"],
-                        clipped=cached["clipped"], run_id=str(cached["id"]), cache="hit", last_actual=last_actual,
-                        threshold=threshold, duration_ms=cached["duration_ms"], cv_mae=cached["cv_mae"] or {},
+                        unit_id=unit_id,
+                        as_of=as_of,
+                        snapshot_version=version,
+                        policy=cached["policy_version"],
+                        manifest_id=cached["manifest_id"],
+                        model_used=cached["model_used"],
+                        model_spec=cached["model_spec"],
+                        band_method=cached["band_method"],
+                        quantiles=cached["quantiles"],
+                        history_months=cached["history_months"],
+                        short_history=cached["short_history"],
+                        fallback=cached["fallback"],
+                        clipped=cached["clipped"],
+                        run_id=str(cached["id"]),
+                        cache="hit",
+                        last_actual=last_actual,
+                        threshold=threshold,
+                        duration_ms=cached["duration_ms"],
+                        cv_mae=cached["cv_mae"] or {},
                     )
             calibration = data_repo.calibration_rows(conn, version, s.forecast_policy)
 
@@ -136,10 +164,13 @@ class ForecastingService:
         response = None
         if len(calibration) == 12:
             request = ForecastRequest(
-                request_id=uuid.uuid4().hex[:16], unit_id=unit_id, as_of=as_of, horizon=12,
-                policy="auto-cv-v2", snapshot_version=version,
-                series=[SeriesPoint(month=_ym(r["reporting_month"]), value=float(r["readiness_pct"]))
-                        for r in series[-240:]],
+                request_id=uuid.uuid4().hex[:16],
+                unit_id=unit_id,
+                as_of=as_of,
+                horizon=12,
+                policy="auto-cv-v2",
+                snapshot_version=version,
+                series=[SeriesPoint(month=_ym(r["reporting_month"]), value=float(r["readiness_pct"])) for r in series[-240:]],
                 calibration=[CalibrationRow(h=r["h"], q10=r["q10"], q90=r["q90"]) for r in calibration],
             )
             try:
@@ -161,19 +192,47 @@ class ForecastingService:
             short, clipped, cv_mae = len(values) < 36, False, {}
         duration_ms = round((time.perf_counter() - started) * 1000)
         result = ForecastResult(
-            unit_id=unit_id, as_of=as_of, snapshot_version=version, policy=s.forecast_policy,
-            manifest_id=s.manifest_id, model_used=model_used, model_spec=model_spec, band_method=band,
-            quantiles=quantiles, history_months=len(values), short_history=short, fallback=fallback,
-            clipped=clipped, run_id=uuid.uuid4().hex, cache="miss", last_actual=last_actual, threshold=threshold,
-            duration_ms=duration_ms, cv_mae=cv_mae,
+            unit_id=unit_id,
+            as_of=as_of,
+            snapshot_version=version,
+            policy=s.forecast_policy,
+            manifest_id=s.manifest_id,
+            model_used=model_used,
+            model_spec=model_spec,
+            band_method=band,
+            quantiles=quantiles,
+            history_months=len(values),
+            short_history=short,
+            fallback=fallback,
+            clipped=clipped,
+            run_id=uuid.uuid4().hex,
+            cache="miss",
+            last_actual=last_actual,
+            threshold=threshold,
+            duration_ms=duration_ms,
+            cv_mae=cv_mae,
         )
         if not fallback:
             with db.tx(scope) as conn:
-                result.run_id = data_repo.store_forecast(conn, {
-                    "unit_id": unit_id, "as_of": as_of_date, "snapshot_version": version,
-                    "policy_version": s.forecast_policy, "manifest_id": s.manifest_id, "model_used": model_used,
-                    "model_spec": model_spec, "band_method": band, "quantiles": quantiles,
-                    "history_months": len(values), "short_history": short, "fallback": False, "clipped": clipped,
-                    "cv_mae": cv_mae, "duration_ms": duration_ms,
-                }, s.forecast_cache_ttl_h)
+                result.run_id = data_repo.store_forecast(
+                    conn,
+                    {
+                        "unit_id": unit_id,
+                        "as_of": as_of_date,
+                        "snapshot_version": version,
+                        "policy_version": s.forecast_policy,
+                        "manifest_id": s.manifest_id,
+                        "model_used": model_used,
+                        "model_spec": model_spec,
+                        "band_method": band,
+                        "quantiles": quantiles,
+                        "history_months": len(values),
+                        "short_history": short,
+                        "fallback": False,
+                        "clipped": clipped,
+                        "cv_mae": cv_mae,
+                        "duration_ms": duration_ms,
+                    },
+                    s.forecast_cache_ttl_h,
+                )
         return result

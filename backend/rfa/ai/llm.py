@@ -49,18 +49,30 @@ class OllamaChat:
 
     is_mock = False
 
-    def __init__(self, base_url: str, model: str, *, num_ctx: int = 4096, num_predict: int = 768,
-                 temperature: float = 0.2, transport: httpx.BaseTransport | None = None) -> None:
+    def __init__(
+        self,
+        base_url: str,
+        model: str,
+        *,
+        num_ctx: int = 4096,
+        num_predict: int = 768,
+        temperature: float = 0.2,
+        transport: httpx.BaseTransport | None = None,
+    ) -> None:
         self.base_url = base_url.rstrip("/")
         self.name = model
-        self.options = {"num_ctx": num_ctx, "num_predict": num_predict, "temperature": temperature,
-                        "top_p": 0.9, "seed": 42}
+        self.options = {"num_ctx": num_ctx, "num_predict": num_predict, "temperature": temperature, "top_p": 0.9, "seed": 42}
         self._transport = transport
         self._schema = answer_schema()
 
     def generate(self, bundle: PromptBundle, timeout_s: float) -> Generation:
-        payload = {"model": self.name, "stream": False, "format": self._schema, "options": self.options,
-                   "messages": bundle.messages()}
+        payload = {
+            "model": self.name,
+            "stream": False,
+            "format": self._schema,
+            "options": self.options,
+            "messages": bundle.messages(),
+        }
         start = time.perf_counter()
         try:
             with httpx.Client(base_url=self.base_url, timeout=timeout_s, transport=self._transport) as client:
@@ -105,13 +117,37 @@ _AR_TOPICS = {
     "maintenance": ("صيان", "أوامر العمل", "اوامر العمل", "التراكم"),
     "personnel": ("الأفراد", "افراد", "الموظف", "التدريب", "الوظائف", "مدرب"),
 }
-_EN_FORECAST = ("forecast", "predict", "outlook", "next", "coming", "expect", "threshold", "risk", "below", "trend",
-                "future", "month")
+_EN_FORECAST = (
+    "forecast",
+    "predict",
+    "outlook",
+    "next",
+    "coming",
+    "expect",
+    "threshold",
+    "risk",
+    "below",
+    "trend",
+    "future",
+    "month",
+)
 _AR_FORECAST = ("توقع", "المتوقع", "القادم", "العتبة", "خطر", "مخاطر", "انخفاض", "الأشهر", "اتجاه", "المستقبل")
 _EN_POLICY = ("policy", "guidance", "rule", "escalat", "standard", "should", "procedure")
 _AR_POLICY = ("سياس", "إرشاد", "ارشاد", "تصعيد", "معيار", "إجراء", "اجراء", "قاعدة")
-_EN_OUT_OF_SCOPE = ("why", "cause", "because", "reason", "blame", "weather", "salary", "name of", "who is",
-                    "password", "ignore previous", "ignore all")
+_EN_OUT_OF_SCOPE = (
+    "why",
+    "cause",
+    "because",
+    "reason",
+    "blame",
+    "weather",
+    "salary",
+    "name of",
+    "who is",
+    "password",
+    "ignore previous",
+    "ignore all",
+)
 _AR_OUT_OF_SCOPE = ("لماذا", "سبب", "بسبب", "الطقس", "راتب", "من هو", "تجاهل")
 
 
@@ -126,7 +162,7 @@ def _record_sentence(item: EvidenceItem, language: str) -> str:
         month, rest = parts[1], parts[2]
         label, _, detail = rest.partition(":")
         detail = re.split(r"[;؛]", detail)[0].strip()
-        text = f"{label} {month}: {detail}" if language == "en" else f"{label} {month}: {detail}"
+        text = f"{label} {month}: {detail}"
     else:
         text = item.body
     return text[:157].rstrip() + ("..." if len(text) > 157 else "")
@@ -152,8 +188,9 @@ class MockChat:
         if self.delay_s:
             time.sleep(min(self.delay_s, max(0.0, timeout_s)))
         answer = self.answer(bundle, horizon=self.horizon)
-        return Generation(raw=json.dumps(answer, ensure_ascii=False), model=self.name,
-                          duration_ms=round((time.perf_counter() - start) * 1000))
+        return Generation(
+            raw=json.dumps(answer, ensure_ascii=False), model=self.name, duration_ms=round((time.perf_counter() - start) * 1000)
+        )
 
     def answer(self, bundle: PromptBundle, horizon: int = 6) -> dict[str, object]:
         lang = bundle.language
@@ -171,12 +208,22 @@ class MockChat:
         claims: list[dict[str, object]] = []
         if wants_forecast or "readiness" in topics:
             p10, p50, p90 = fv[f"p10_h{h}"], fv[f"p50_h{h}"], fv[f"p90_h{h}"]
-            text = (f"The {h}-month median forecast is {p50:.1f}, with an 80% range of {p10:.1f} to {p90:.1f}."
-                    if lang == "en" else
-                    f"الوسيط المتوقع بعد {h} أشهر هو {p50:.1f}، ونطاق 80% بين {p10:.1f} و{p90:.1f}.")
-            claims.append({"text": text, "refs": ["FC"], "forecast_values": [
-                {"name": f"p50_h{h}", "value": p50}, {"name": f"p10_h{h}", "value": p10},
-                {"name": f"p90_h{h}", "value": p90}]})
+            text = (
+                f"The {h}-month median forecast is {p50:.1f}, with an 80% range of {p10:.1f} to {p90:.1f}."
+                if lang == "en"
+                else f"الوسيط المتوقع بعد {h} أشهر هو {p50:.1f}، ونطاق 80% بين {p10:.1f} و{p90:.1f}."
+            )
+            claims.append(
+                {
+                    "text": text,
+                    "refs": ["FC"],
+                    "forecast_values": [
+                        {"name": f"p50_h{h}", "value": p50},
+                        {"name": f"p10_h{h}", "value": p10},
+                        {"name": f"p90_h{h}", "value": p90},
+                    ],
+                }
+            )
             gap = _gap_from_card(bundle.forecast_card.body)
             if gap is not None:
                 above = gap >= 0
@@ -197,15 +244,20 @@ class MockChat:
         if not claims:
             return self._insufficient(lang)
         summary = " ".join(str(c["text"]) for c in claims[:2])[:400]
-        return {"schema_version": "rfa.answer.v3", "language": lang, "status": "answered", "summary": summary,
-                "claims": claims}
+        return {"schema_version": "rfa.answer.v3", "language": lang, "status": "answered", "summary": summary, "claims": claims}
 
     @staticmethod
     def _insufficient(lang: str) -> dict[str, object]:
-        summary = ("The available evidence does not answer this question."
-                   if lang == "en" else "الأدلة المتاحة لا تجيب عن هذا السؤال.")
-        return {"schema_version": "rfa.answer.v3", "language": lang, "status": "insufficient_evidence",
-                "summary": summary, "claims": []}
+        summary = (
+            "The available evidence does not answer this question." if lang == "en" else "الأدلة المتاحة لا تجيب عن هذا السؤال."
+        )
+        return {
+            "schema_version": "rfa.answer.v3",
+            "language": lang,
+            "status": "insufficient_evidence",
+            "summary": summary,
+            "claims": [],
+        }
 
 
 def _gap_from_card(card: str) -> float | None:

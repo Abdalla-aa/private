@@ -37,8 +37,17 @@ def list_users(ctx: AppContext, principal: Principal) -> list[dict[str, Any]]:
     require_role(principal, "admin")
     with ctx.db.tx() as conn:
         rows = user_repo.list_all(conn)
-    return [{"user_id": str(r["id"]), "username": r["username"], "role": r["role"], "is_active": r["is_active"],
-             "must_change_password": r["must_change_password"], "units": list(r["units"])} for r in rows]
+    return [
+        {
+            "user_id": str(r["id"]),
+            "username": r["username"],
+            "role": r["role"],
+            "is_active": r["is_active"],
+            "must_change_password": r["must_change_password"],
+            "units": list(r["units"]),
+        }
+        for r in rows
+    ]
 
 
 def create_user(ctx: AppContext, principal: Principal, payload: dict[str, Any], request_id: str) -> dict[str, Any]:
@@ -55,33 +64,48 @@ def create_user(ctx: AppContext, principal: Principal, payload: dict[str, Any], 
         raise ProblemError(429, "rate_limited", "busy; try again", retry_after_s=2) from exc
     with ctx.db.tx() as conn:
         try:
-            user_id = user_repo.create(conn, username=payload["username"], password_hash=password_hash,
-                                       role=payload["role"], must_change_password=True)
+            user_id = user_repo.create(
+                conn, username=payload["username"], password_hash=password_hash, role=payload["role"], must_change_password=True
+            )
         except psycopg.errors.UniqueViolation as exc:
             raise ProblemError(409, "username_taken", "that username already exists") from exc
         user_repo.set_assignments(conn, user_id, payload.get("units", []))
-        ops.audit(conn, actor_ref=principal.actor_ref, action="admin.user_create", object_type="app_user",
-                  object_id=str(user_id), request_id=request_id, details={"role": payload["role"],
-                                                                         "units": len(payload.get("units", []))})
+        ops.audit(
+            conn,
+            actor_ref=principal.actor_ref,
+            action="admin.user_create",
+            object_type="app_user",
+            object_id=str(user_id),
+            request_id=request_id,
+            details={"role": payload["role"], "units": len(payload.get("units", []))},
+        )
     return next(u for u in list_users(ctx, principal) if u["user_id"] == str(user_id))
 
 
-def update_user(ctx: AppContext, principal: Principal, user_id: str, payload: dict[str, Any],
-                request_id: str) -> dict[str, Any]:
+def update_user(
+    ctx: AppContext, principal: Principal, user_id: str, payload: dict[str, Any], request_id: str
+) -> dict[str, Any]:
     require_role(principal, "admin")
     with ctx.db.tx() as conn:
         if user_repo.get_by_id(conn, user_id) is None:
             raise not_found("not_found", "user")
         user_repo.update(conn, user_id, role=payload.get("role"), is_active=payload.get("is_active"))
         revoked = user_repo.revoke_user_sessions(conn, user_id)
-        ops.audit(conn, actor_ref=principal.actor_ref, action="admin.user_update", object_type="app_user",
-                  object_id=user_id, request_id=request_id,
-                  details={k: v for k, v in payload.items() if v is not None} | {"sessions_revoked": revoked})
+        ops.audit(
+            conn,
+            actor_ref=principal.actor_ref,
+            action="admin.user_update",
+            object_type="app_user",
+            object_id=user_id,
+            request_id=request_id,
+            details={k: v for k, v in payload.items() if v is not None} | {"sessions_revoked": revoked},
+        )
     return next(u for u in list_users(ctx, principal) if u["user_id"] == user_id)
 
 
-def set_assignments(ctx: AppContext, principal: Principal, user_id: str, unit_ids: list[str],
-                    request_id: str) -> dict[str, Any]:
+def set_assignments(
+    ctx: AppContext, principal: Principal, user_id: str, unit_ids: list[str], request_id: str
+) -> dict[str, Any]:
     """Replace a user's unit assignments; their sessions are revoked so the change applies at once."""
     require_role(principal, "admin")
     unknown = set(unit_ids) - set(_all_units(ctx))
@@ -92,14 +116,21 @@ def set_assignments(ctx: AppContext, principal: Principal, user_id: str, unit_id
             raise not_found("not_found", "user")
         user_repo.set_assignments(conn, user_id, unit_ids)
         revoked = user_repo.revoke_user_sessions(conn, user_id)
-        ops.audit(conn, actor_ref=principal.actor_ref, action="admin.assignments", object_type="app_user",
-                  object_id=user_id, request_id=request_id, details={"units": len(unit_ids),
-                                                                    "sessions_revoked": revoked})
+        ops.audit(
+            conn,
+            actor_ref=principal.actor_ref,
+            action="admin.assignments",
+            object_type="app_user",
+            object_id=user_id,
+            request_id=request_id,
+            details={"units": len(unit_ids), "sessions_revoked": revoked},
+        )
     return next(u for u in list_users(ctx, principal) if u["user_id"] == user_id)
 
 
-def audit_log(ctx: AppContext, principal: Principal, *, limit: int, object_type: str | None,
-              action: str | None) -> list[dict[str, Any]]:
+def audit_log(
+    ctx: AppContext, principal: Principal, *, limit: int, object_type: str | None, action: str | None
+) -> list[dict[str, Any]]:
     require_role(principal, "admin")
     with ctx.db.tx() as conn:
         return [dict(r) for r in ops.list_audit(conn, limit=limit, object_type=object_type, action=action)]
@@ -112,16 +143,22 @@ def thresholds(ctx: AppContext, principal: Principal) -> list[dict[str, Any]]:
         return [dict(r) for r in data_repo.current_thresholds(conn)]
 
 
-def set_threshold(ctx: AppContext, principal: Principal, unit_id: str | None, value: float,
-                  request_id: str) -> dict[str, Any]:
+def set_threshold(ctx: AppContext, principal: Principal, unit_id: str | None, value: float, request_id: str) -> dict[str, Any]:
     require_role(principal, "admin")
     if unit_id is not None and unit_id not in _all_units(ctx):
         raise not_found("unit_not_found", "unit")
     with ctx.db.tx([unit_id] if unit_id else []) as conn:
         row = data_repo.insert_threshold(conn, unit_id, value, principal.user_id)
-        ops.audit(conn, actor_ref=principal.actor_ref, action="admin.threshold", object_type="threshold_config",
-                  object_id=unit_id or "default", unit_id=unit_id, request_id=request_id,
-                  details={"threshold_pct": value})
+        ops.audit(
+            conn,
+            actor_ref=principal.actor_ref,
+            action="admin.threshold",
+            object_type="threshold_config",
+            object_id=unit_id or "default",
+            unit_id=unit_id,
+            request_id=request_id,
+            details={"threshold_pct": value},
+        )
     return dict(row)
 
 
@@ -153,9 +190,12 @@ def quality_report(ctx: AppContext, principal: Principal) -> dict[str, Any]:
         "distribution": quality.get("distribution", {}),
         "runs": [dict(r) for r in runs],
         "quarantine_reasons": [dict(r) for r in reasons],
-        "availability_7d": {"probes": probes["probes"], "ok": probes["ok"],
-                            "pct": round(100.0 * probes["ok"] / probes["probes"], 2) if probes["probes"] else None,
-                            "p95_ms": probes["p95_ms"]},
+        "availability_7d": {
+            "probes": probes["probes"],
+            "ok": probes["ok"],
+            "pct": round(100.0 * probes["ok"] / probes["probes"], 2) if probes["probes"] else None,
+            "p95_ms": probes["p95_ms"],
+        },
     }
 
 
@@ -181,12 +221,25 @@ def submit_feedback(ctx: AppContext, principal: Principal, payload: dict[str, An
             if brief is None or not revision.isdigit():
                 raise not_found("not_found", "feedback target")
             unit_id = brief["unit_id"]
-        feedback_id = ops.insert_feedback(conn, unit_id=unit_id, user_id=principal.user_id,
-                                          target_type=payload["target_type"], target_id=target_id,
-                                          category=payload["category"], comment=payload.get("comment", ""))
-        ops.audit(conn, actor_ref=principal.actor_ref, action="feedback.submit", object_type="feedback",
-                  object_id=str(feedback_id), unit_id=unit_id, request_id=request_id,
-                  details={"category": payload["category"]})
+        feedback_id = ops.insert_feedback(
+            conn,
+            unit_id=unit_id,
+            user_id=principal.user_id,
+            target_type=payload["target_type"],
+            target_id=target_id,
+            category=payload["category"],
+            comment=payload.get("comment", ""),
+        )
+        ops.audit(
+            conn,
+            actor_ref=principal.actor_ref,
+            action="feedback.submit",
+            object_type="feedback",
+            object_id=str(feedback_id),
+            unit_id=unit_id,
+            request_id=request_id,
+            details={"category": payload["category"]},
+        )
     return {"feedback_id": str(feedback_id), "triage_status": "new"}
 
 
@@ -197,8 +250,9 @@ def list_feedback(ctx: AppContext, principal: Principal, status: str | None) -> 
     return [{"feedback_id": str(r["id"]), **{k: r[k] for k in r if k != "id"}} for r in rows]
 
 
-def triage_feedback(ctx: AppContext, principal: Principal, feedback_id: str, status: str, note: str | None,
-                    request_id: str) -> dict[str, Any]:
+def triage_feedback(
+    ctx: AppContext, principal: Principal, feedback_id: str, status: str, note: str | None, request_id: str
+) -> dict[str, Any]:
     require_role(principal, "admin")
     with ctx.db.tx(_all_units(ctx)) as conn:
         try:
@@ -207,8 +261,16 @@ def triage_feedback(ctx: AppContext, principal: Principal, feedback_id: str, sta
             row = None
         if row is None:
             raise not_found("not_found", "feedback")
-        ops.audit(conn, actor_ref=principal.actor_ref, action="feedback.triage", object_type="feedback",
-                  object_id=feedback_id, unit_id=row["unit_id"], request_id=request_id, details={"status": status})
+        ops.audit(
+            conn,
+            actor_ref=principal.actor_ref,
+            action="feedback.triage",
+            object_type="feedback",
+            object_id=feedback_id,
+            unit_id=row["unit_id"],
+            request_id=request_id,
+            details={"status": status},
+        )
     return {"feedback_id": str(row["id"]), **{k: row[k] for k in row if k != "id"}}
 
 
@@ -230,20 +292,31 @@ def delete_my_data(ctx: AppContext, principal: Principal, request_id: str) -> di
                 raise ProblemError(409, "job_running", "wait until your running question has finished") from exc
             raise
         row = ops.insert_deletion_request(conn, principal.actor_ref, counts)
-        ops.audit(conn, actor_ref=principal.actor_ref, action="privacy.deletion", object_type="deletion_request",
-                  object_id=str(row["id"]), request_id=request_id, details=counts)
-    append_deletion_log(ctx.settings.deletion_log, {
-        "request_id": str(row["id"]), "user_id": principal.user_id, "scope": "my_questions_and_results",
-        "applied_at": datetime.now(UTC).isoformat(),
-    })
+        ops.audit(
+            conn,
+            actor_ref=principal.actor_ref,
+            action="privacy.deletion",
+            object_type="deletion_request",
+            object_id=str(row["id"]),
+            request_id=request_id,
+            details=counts,
+        )
+    append_deletion_log(
+        ctx.settings.deletion_log,
+        {
+            "request_id": str(row["id"]),
+            "user_id": principal.user_id,
+            "scope": "my_questions_and_results",
+            "applied_at": datetime.now(UTC).isoformat(),
+        },
+    )
     return {"request_id": str(row["id"]), "status": "done", "deleted": counts, "at": row["applied_at"]}
 
 
 def my_deletion_requests(ctx: AppContext, principal: Principal) -> list[dict[str, Any]]:
     with ctx.db.tx() as conn:
         rows = ops.list_deletion_requests(conn, principal.actor_ref)
-    return [{"request_id": str(r["id"]), "status": "done", "deleted": r["counts"], "at": r["applied_at"]}
-            for r in rows]
+    return [{"request_id": str(r["id"]), "status": "done", "deleted": r["counts"], "at": r["applied_at"]} for r in rows]
 
 
 def require_any_unit(principal: Principal, unit_id: str) -> None:

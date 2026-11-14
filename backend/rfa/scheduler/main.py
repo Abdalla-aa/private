@@ -42,7 +42,7 @@ def build_deps() -> jobs.SchedulerDeps:
 def _safe(name: str, fn, *args, **kwargs):  # type: ignore[no-untyped-def]
     try:
         return fn(*args, **kwargs)
-    except Exception:  # noqa: BLE001 - one failing job must never stop the others
+    except Exception:
         log.exception("scheduled job failed", extra={"job": name})
         return None
     finally:
@@ -58,15 +58,34 @@ def main() -> None:
     hour = settings.ingest_cron_hour
     for minute_offset in (0, 30, 60):  # 02:00, retries 02:30 and 03:00 (a no-op when nothing is new)
         h, m = hour + minute_offset // 60, minute_offset % 60
-        scheduler.add_job(_safe, CronTrigger(hour=h, minute=m), args=("ingest", jobs.ingest, deps),
-                          id=f"ingest-{h:02d}{m:02d}", max_instances=1, coalesce=True)
-    scheduler.add_job(_safe, CronTrigger(hour=settings.purge_cron_hour, minute=settings.purge_cron_minute),
-                      args=("purge", jobs.purge, deps), id="purge", max_instances=1, coalesce=True)
+        scheduler.add_job(
+            _safe,
+            CronTrigger(hour=h, minute=m),
+            args=("ingest", jobs.ingest, deps),
+            id=f"ingest-{h:02d}{m:02d}",
+            max_instances=1,
+            coalesce=True,
+        )
+    scheduler.add_job(
+        _safe,
+        CronTrigger(hour=settings.purge_cron_hour, minute=settings.purge_cron_minute),
+        args=("purge", jobs.purge, deps),
+        id="purge",
+        max_instances=1,
+        coalesce=True,
+    )
     scheduler.add_job(_safe, "interval", seconds=30, args=("reap", jobs.reap, deps), id="reaper", max_instances=1)
-    scheduler.add_job(_safe, "interval", seconds=settings.probe_interval_s, args=("probe", jobs.probe, deps),
-                      id="probe", max_instances=1)
-    scheduler.add_job(_safe, "interval", minutes=10, args=("calibration", jobs.ensure_calibrated, deps),
-                      id="calibration-check", max_instances=1)
+    scheduler.add_job(
+        _safe, "interval", seconds=settings.probe_interval_s, args=("probe", jobs.probe, deps), id="probe", max_instances=1
+    )
+    scheduler.add_job(
+        _safe,
+        "interval",
+        minutes=10,
+        args=("calibration", jobs.ensure_calibrated, deps),
+        id="calibration-check",
+        max_instances=1,
+    )
     scheduler.add_job(_safe, "date", args=("startup-ingest", _startup_ingest, deps), id="startup-ingest")
     signal.signal(signal.SIGTERM, lambda *_: scheduler.shutdown(wait=False))
     log.info("scheduler started")

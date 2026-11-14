@@ -48,8 +48,7 @@ def ingest(deps: SchedulerDeps, *, force: bool = False) -> dict[str, Any]:
         except Exception as exc:  # noqa: BLE001 - forecasts fall back until the next run succeeds
             log.error("calibration or pre-warm failed", extra={"error": str(exc)})
             out["calibration"] = {"status": "failed", "error": str(exc)}
-    log.info("ingestion run", extra={"status": report.status, "snapshot": report.snapshot_version,
-                                     "message": report.message})
+    log.info("ingestion run", extra={"status": report.status, "snapshot": report.snapshot_version, "message": report.message})
     return out
 
 
@@ -73,30 +72,61 @@ def purge(deps: SchedulerDeps) -> dict[str, int]:
     s = deps.settings
     counts: dict[str, int] = {}
     with deps.retention_db.tx() as conn:
+
         def run(name: str, sql: str, params: tuple[Any, ...] = ()) -> None:
             counts[name] = conn.execute(sql, params).rowcount
 
-        run("jobs", """DELETE FROM assistant_job WHERE created_at < now() - make_interval(days => %s)
-                       AND status IN ('succeeded', 'failed', 'cancelled')""", (s.retention_days_results,))
+        run(
+            "jobs",
+            """DELETE FROM assistant_job WHERE created_at < now() - make_interval(days => %s)
+                       AND status IN ('succeeded', 'failed', 'cancelled')""",
+            (s.retention_days_results,),
+        )
         run("raw_outputs", "DELETE FROM assistant_result_raw WHERE expires_at < now()")
-        run("sessions", "DELETE FROM session WHERE absolute_expiry < now() - interval '1 day' "
-                        "OR revoked_at < now() - interval '1 day'")
+        run(
+            "sessions",
+            "DELETE FROM session WHERE absolute_expiry < now() - interval '1 day' OR revoked_at < now() - interval '1 day'",
+        )
         run("idempotency", "DELETE FROM idempotency_record WHERE expires_at < now() - interval '1 day'")
         run("throttle", "DELETE FROM login_throttle WHERE updated_at < now() - interval '1 day'")
         run("forecast_cache", "DELETE FROM forecast_run WHERE expires_at < now()")
-        run("generation_samples", """DELETE FROM generation_sample WHERE id < (
+        run(
+            "generation_samples",
+            """DELETE FROM generation_sample WHERE id < (
                                          SELECT coalesce(min(id), 0) FROM (SELECT id FROM generation_sample
-                                         ORDER BY id DESC LIMIT 1000) s)""")
-        keep = [r["snapshot_version"] for r in conn.execute(
-            "SELECT snapshot_version FROM data_snapshot ORDER BY published_at DESC NULLS LAST LIMIT 3").fetchall()]
+                                         ORDER BY id DESC LIMIT 1000) s)""",
+        )
+        keep = [
+            r["snapshot_version"]
+            for r in conn.execute(
+                "SELECT snapshot_version FROM data_snapshot ORDER BY published_at DESC NULLS LAST LIMIT 3"
+            ).fetchall()
+        ]
         if keep:
-            for table in ("readiness_monthly", "budget_monthly", "maintenance_monthly", "personnel_monthly",
-                          "snapshot_evidence", "forecast_calibration"):
+            for table in (
+                "readiness_monthly",
+                "budget_monthly",
+                "maintenance_monthly",
+                "personnel_monthly",
+                "snapshot_evidence",
+                "forecast_calibration",
+            ):
                 run(f"old_{table}", f"DELETE FROM {table} WHERE snapshot_version <> ALL(%s)", (keep,))
-            run("orphan_cards", """DELETE FROM evidence_item e WHERE NOT EXISTS (
-                                       SELECT 1 FROM snapshot_evidence s WHERE s.evidence_id = e.evidence_id)""")
-        ops.audit(conn, actor_ref="system:scheduler", action="retention.purge", object_type="database",
-                  object_id="nightly", request_id="purge", manifest_id=s.manifest_id, details=counts)
+            run(
+                "orphan_cards",
+                """DELETE FROM evidence_item e WHERE NOT EXISTS (
+                                       SELECT 1 FROM snapshot_evidence s WHERE s.evidence_id = e.evidence_id)""",
+            )
+        ops.audit(
+            conn,
+            actor_ref="system:scheduler",
+            action="retention.purge",
+            object_type="database",
+            object_id="nightly",
+            request_id="purge",
+            manifest_id=s.manifest_id,
+            details=counts,
+        )
     log.info("purge finished", extra=counts)
     return counts
 

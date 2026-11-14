@@ -108,8 +108,14 @@ class InputTooLong(ValueError):
     pass
 
 
-def build_prompt(language: str, question: str, forecast_card: EvidenceItem, ranked: list[EvidenceItem],
-                 forecast_values: dict[str, float], count: TokenCounter = estimate_tokens) -> PromptBundle:
+def build_prompt(
+    language: str,
+    question: str,
+    forecast_card: EvidenceItem,
+    ranked: list[EvidenceItem],
+    forecast_values: dict[str, float],
+    count: TokenCounter = estimate_tokens,
+) -> PromptBundle:
     """Assemble the prompt from the top-ranked evidence while enforcing every cap."""
     if len(question) > QUESTION_CHARS:
         raise InputTooLong("question longer than 1,000 characters")
@@ -133,7 +139,7 @@ def build_prompt(language: str, question: str, forecast_card: EvidenceItem, rank
     blocks += [f'<evidence id="{it.alias}">{it.body}</evidence>' for it in items]
     label = "السؤال" if language == "ar" else "Question"
     user = "\n".join(blocks) + f"\n\n{label}: " + escape(question)
-    report = {
+    report: dict[str, Any] = {
         "prompt_version": PROMPT_VERSION,
         "system_tokens_est": count(SYSTEM[language]),
         "fc_tokens_est": count(forecast_card.body),
@@ -143,6 +149,6 @@ def build_prompt(language: str, question: str, forecast_card: EvidenceItem, rank
         "items_dropped": dropped,
     }
     report["prompt_tokens_est"] = sum(
-        report[k] for k in ("system_tokens_est", "fc_tokens_est", "evidence_tokens_est", "question_tokens_est")
+        int(report[k]) for k in ("system_tokens_est", "fc_tokens_est", "evidence_tokens_est", "question_tokens_est")
     )
     return PromptBundle(language, question, SYSTEM[language], user, forecast_card, items, forecast_values, report)

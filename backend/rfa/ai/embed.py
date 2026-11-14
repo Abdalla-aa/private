@@ -11,6 +11,7 @@ import hashlib
 import math
 import re
 from collections import Counter
+from itertools import pairwise
 from typing import Protocol
 
 import httpx
@@ -33,7 +34,7 @@ class Embedder(Protocol):
 
 def normalise_arabic(text: str) -> str:
     text = _TASHKEEL.sub("", text)
-    return (text.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ى", "ي").replace("ة", "ه"))
+    return text.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ى", "ي").replace("ة", "ه")
 
 
 def tokens(text: str) -> list[str]:
@@ -46,7 +47,7 @@ class HashingEmbedder:
 
     def _vector(self, text: str) -> list[float]:
         toks = tokens(text)
-        feats = Counter(toks + [f"{a}_{b}" for a, b in zip(toks, toks[1:], strict=False)] + ["__bias__"])
+        feats = Counter(toks + [f"{a}_{b}" for a, b in pairwise(toks)] + ["__bias__"])
         vec = [0.0] * DIMS
         for feat, tf in feats.items():
             digest = hashlib.blake2b(feat.encode("utf-8"), digest_size=8).digest()
@@ -65,8 +66,9 @@ class OllamaEmbedder:
 
     is_mock = False
 
-    def __init__(self, base_url: str, model: str = "bge-m3", batch_size: int = 32,
-                 transport: httpx.BaseTransport | None = None) -> None:
+    def __init__(
+        self, base_url: str, model: str = "bge-m3", batch_size: int = 32, transport: httpx.BaseTransport | None = None
+    ) -> None:
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.name = model
@@ -78,7 +80,7 @@ class OllamaEmbedder:
         try:
             with httpx.Client(base_url=self.base_url, timeout=timeout_s, transport=self._transport) as client:
                 for start in range(0, len(texts), self.batch_size):
-                    batch = texts[start:start + self.batch_size]
+                    batch = texts[start : start + self.batch_size]
                     res = client.post("/api/embed", json={"model": self.model, "input": batch})
                     res.raise_for_status()
                     vectors = res.json().get("embeddings")

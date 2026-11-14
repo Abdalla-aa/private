@@ -67,9 +67,7 @@ def cancel_job(conn: Conn, job_id: UUID | str, user_id: UUID | str) -> str | Non
     ).fetchone()
     if row:
         return "cancelled"
-    current = conn.execute(
-        "SELECT status FROM assistant_job WHERE id = %s AND user_id = %s", (job_id, user_id)
-    ).fetchone()
+    current = conn.execute("SELECT status FROM assistant_job WHERE id = %s AND user_id = %s", (job_id, user_id)).fetchone()
     return current["status"] if current else None
 
 
@@ -79,8 +77,7 @@ def claim(conn: Conn, worker_id: str) -> Row | None:
 
 
 def heartbeat(conn: Conn, job_id: UUID | str) -> None:
-    conn.execute("UPDATE assistant_job SET heartbeat_at = clock_timestamp() WHERE id = %s AND status = 'running'",
-                 (job_id,))
+    conn.execute("UPDATE assistant_job SET heartbeat_at = clock_timestamp() WHERE id = %s AND status = 'running'", (job_id,))
 
 
 def finish_job(
@@ -103,15 +100,36 @@ def finish_job(
     return cur.rowcount == 1
 
 
-def insert_result(conn: Conn, *, job_id: UUID | str, unit_id: str, output: dict[str, Any], alias_map: dict[str, str],
-                  evidence_ids: list[str], checks: dict[str, Any], timing: dict[str, int],
-                  forecast: dict[str, Any] | None, model: str, retrieval_degraded: bool) -> None:
+def insert_result(
+    conn: Conn,
+    *,
+    job_id: UUID | str,
+    unit_id: str,
+    output: dict[str, Any],
+    alias_map: dict[str, str],
+    evidence_ids: list[str],
+    checks: dict[str, Any],
+    timing: dict[str, int],
+    forecast: dict[str, Any] | None,
+    model: str,
+    retrieval_degraded: bool,
+) -> None:
     conn.execute(
         """INSERT INTO assistant_result (job_id, unit_id, output, alias_map, evidence_ids, checks, timing, forecast,
                                          model, retrieval_degraded)
            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
-        (job_id, unit_id, json.dumps(output, ensure_ascii=False), json.dumps(alias_map), evidence_ids,
-         json.dumps(checks), json.dumps(timing), json.dumps(forecast) if forecast else None, model, retrieval_degraded),
+        (
+            job_id,
+            unit_id,
+            json.dumps(output, ensure_ascii=False),
+            json.dumps(alias_map),
+            evidence_ids,
+            json.dumps(checks),
+            json.dumps(timing),
+            json.dumps(forecast) if forecast else None,
+            model,
+            retrieval_degraded,
+        ),
     )
 
 

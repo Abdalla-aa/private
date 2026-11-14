@@ -15,21 +15,31 @@ def _sha(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def create_brief(conn: Conn, *, unit_id: str, title: str, created_by: UUID | str, body: str,
-                 source_job_id: UUID | str | None) -> UUID:
+def create_brief(
+    conn: Conn, *, unit_id: str, title: str, created_by: UUID | str, body: str, source_job_id: UUID | str | None
+) -> UUID:
     row = conn.execute(
         "INSERT INTO brief (unit_id, title, created_by) VALUES (%s, %s, %s) RETURNING id",
         (unit_id, title, created_by),
     ).fetchone()
     assert row is not None
     brief_id = UUID(str(row["id"]))
-    insert_revision(conn, brief_id=brief_id, revision_no=1, unit_id=unit_id, body=body, created_by=created_by,
-                    source_job_id=source_job_id)
+    insert_revision(
+        conn, brief_id=brief_id, revision_no=1, unit_id=unit_id, body=body, created_by=created_by, source_job_id=source_job_id
+    )
     return brief_id
 
 
-def insert_revision(conn: Conn, *, brief_id: UUID | str, revision_no: int, unit_id: str, body: str,
-                    created_by: UUID | str, source_job_id: UUID | str | None = None) -> None:
+def insert_revision(
+    conn: Conn,
+    *,
+    brief_id: UUID | str,
+    revision_no: int,
+    unit_id: str,
+    body: str,
+    created_by: UUID | str,
+    source_job_id: UUID | str | None = None,
+) -> None:
     conn.execute(
         """INSERT INTO brief_revision (brief_id, revision_no, unit_id, body_markdown, source_job_id, content_sha256,
                                        created_by)
@@ -38,16 +48,25 @@ def insert_revision(conn: Conn, *, brief_id: UUID | str, revision_no: int, unit_
     )
 
 
-def freeze_evidence(conn: Conn, *, brief_id: UUID | str, revision_no: int, unit_id: str, snapshot_version: str,
-                    items: list[Row]) -> None:
+def freeze_evidence(
+    conn: Conn, *, brief_id: UUID | str, revision_no: int, unit_id: str, snapshot_version: str, items: list[Row]
+) -> None:
     """Copy the bodies of the cited evidence into the revision, so later purges never break an approved brief."""
     for item in items:
         conn.execute(
             """INSERT INTO brief_revision_evidence (brief_id, revision_no, evidence_id, unit_id, alias, body_en,
                                                     body_ar, snapshot_version)
                VALUES (%s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING""",
-            (brief_id, revision_no, item["evidence_id"], unit_id, item["alias"], item["body_en"], item["body_ar"],
-             snapshot_version),
+            (
+                brief_id,
+                revision_no,
+                item["evidence_id"],
+                unit_id,
+                item["alias"],
+                item["body_en"],
+                item["body_ar"],
+                snapshot_version,
+            ),
         )
 
 
@@ -128,8 +147,16 @@ def autosave(conn: Conn, brief_id: UUID | str, body: str) -> None:
     conn.execute("UPDATE brief SET autosave_body = %s, autosaved_at = now() WHERE id = %s", (body, brief_id))
 
 
-def insert_transition(conn: Conn, *, brief_id: UUID | str, revision_no: int, unit_id: str, action: str,
-                      reason: str | None, approver_id: UUID | str) -> Row:
+def insert_transition(
+    conn: Conn,
+    *,
+    brief_id: UUID | str,
+    revision_no: int,
+    unit_id: str,
+    action: str,
+    reason: str | None,
+    approver_id: UUID | str,
+) -> Row:
     row = conn.execute(
         """INSERT INTO brief_transition (brief_id, revision_no, unit_id, action, reason, approver_id)
            VALUES (%s, %s, %s, %s, %s, %s) RETURNING at""",

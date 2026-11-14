@@ -15,14 +15,20 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 @router.post("/login", response_model=c.LoginOut)
 def login(body: c.LoginIn, request: Request, response: Response, ctx: Ctx, rid: RequestId) -> dict[str, object]:
     try:
-        result = auth.login(ctx, username=body.username, password=body.password, client_ip=client_ip(request),
-                            request_id=rid)
+        result = auth.login(ctx, username=body.username, password=body.password, client_ip=client_ip(request), request_id=rid)
     except Exception:
         LOGINS.labels("failed").inc()
         raise
     LOGINS.labels("ok").inc()
-    response.set_cookie(SESSION_COOKIE, result.token, httponly=True, secure=ctx.settings.cookie_secure,
-                        samesite="strict", path="/", max_age=ctx.settings.session_absolute_h * 3600)
+    response.set_cookie(
+        SESSION_COOKIE,
+        result.token,
+        httponly=True,
+        secure=ctx.settings.cookie_secure,
+        samesite="strict",
+        path="/",
+        max_age=ctx.settings.session_absolute_h * 3600,
+    )
     return {"ok": True, "csrf_token": result.csrf_token, "must_change_password": result.must_change_password}
 
 
@@ -37,10 +43,15 @@ def logout(principal: Writer, response: Response, ctx: Ctx, rid: RequestId) -> R
 @router.get("/me", response_model=c.Me)
 def me(principal: User, ctx: Ctx) -> dict[str, object]:
     return {
-        "user_id": principal.user_id, "username": principal.username, "role": principal.role,
-        "units": principal.units, "csrf_token": principal.csrf_token,
-        "must_change_password": principal.must_change_password, "session_expires_at": principal.absolute_expiry,
-        "idle_timeout_s": ctx.settings.session_idle_min * 60, "llm_mode": ctx.settings.llm_mode,
+        "user_id": principal.user_id,
+        "username": principal.username,
+        "role": principal.role,
+        "units": principal.units,
+        "csrf_token": principal.csrf_token,
+        "must_change_password": principal.must_change_password,
+        "session_expires_at": principal.absolute_expiry,
+        "idle_timeout_s": ctx.settings.session_idle_min * 60,
+        "llm_mode": ctx.settings.llm_mode,
     }
 
 

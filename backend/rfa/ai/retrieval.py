@@ -15,7 +15,8 @@ from rfa.repositories import evidence as evidence_repo
 
 RRF_K = 60
 TOP_K = 5
-_ID_TOKENS = re.compile(r"\b(U\d{2}|DOC-[A-Z]{3}-\d{3}|RDY|BDG|MNT|PER|MNT-\d+)\b", re.IGNORECASE)
+_UNIT_OR_DOC = re.compile(r"\b(U\d{2}|DOC-[A-Z]{3}-\d{3}|MNT-\d+)\b", re.IGNORECASE)
+_SOURCE_CODES = re.compile(r"\b(RDY|BDG|MNT|PER)\b")  # upper case only: "per" is an English word
 
 
 @dataclass
@@ -27,7 +28,7 @@ class Retrieval:
 
 
 def ids_query(question: str) -> str:
-    tokens = sorted({t.lower() for t in _ID_TOKENS.findall(question)})
+    tokens = sorted({t.lower() for t in _UNIT_OR_DOC.findall(question) + _SOURCE_CODES.findall(question)})
     return " | ".join(re.sub(r"[^a-z0-9-]", "", t) for t in tokens if t)
 
 
@@ -43,19 +44,24 @@ def rrf(rankings: list[list[str]], k: int = RRF_K) -> list[str]:
 def _card_item(row: dict[str, Any], unit_id: str, language: str) -> EvidenceItem:
     month = row["reporting_month"]
     return EvidenceItem(
-        evidence_id=row["evidence_id"], unit_id=unit_id, kind="record", source=row["source"],
+        evidence_id=row["evidence_id"],
+        unit_id=unit_id,
+        kind="record",
+        source=row["source"],
         body=row["body_ar"] if language == "ar" else row["body_en"],
         reporting_month=f"{month.year:04d}-{month.month:02d}" if month else None,
     )
 
 
 def _chunk_item(row: dict[str, Any]) -> EvidenceItem:
-    return EvidenceItem(evidence_id=row["chunk_id"], unit_id=None, kind="document", source="document",
-                        body=f"{row['heading']}: {row['body']}")
+    return EvidenceItem(
+        evidence_id=row["chunk_id"], unit_id=None, kind="document", source="document", body=f"{row['heading']}: {row['body']}"
+    )
 
 
-def retrieve(conn: Conn, embedder: Embedder, *, unit_id: str, snapshot: str, language: str, question: str,
-             seconds_left: float) -> Retrieval:
+def retrieve(
+    conn: Conn, embedder: Embedder, *, unit_id: str, snapshot: str, language: str, question: str, seconds_left: float
+) -> Retrieval:
     """Return up to five ranked items, at least one record card whenever any record leg found one."""
     timings: dict[str, int] = {}
     t0 = time.perf_counter()
@@ -76,8 +82,7 @@ def retrieve(conn: Conn, embedder: Embedder, *, unit_id: str, snapshot: str, lan
     leg_a: list[str] = []
     leg_b: list[str] = []
     if vector is not None:
-        for row in evidence_repo.cards_by_vector(conn, unit_id=unit_id, snapshot=snapshot, language=language,
-                                                 vector=vector):
+        for row in evidence_repo.cards_by_vector(conn, unit_id=unit_id, snapshot=snapshot, language=language, vector=vector):
             items[row["evidence_id"]] = _card_item(row, unit_id, language)
             leg_a.append(row["evidence_id"])
         for row in evidence_repo.chunks_by_vector(conn, vector=vector):
@@ -86,8 +91,9 @@ def retrieve(conn: Conn, embedder: Embedder, *, unit_id: str, snapshot: str, lan
                 leg_b.append(row["chunk_id"])
     ids = ids_query(question)
     text_rows: list[tuple[float, str]] = []
-    for row in evidence_repo.cards_by_text(conn, unit_id=unit_id, snapshot=snapshot, language=language,
-                                           query=question, ids_query=ids):
+    for row in evidence_repo.cards_by_text(
+        conn, unit_id=unit_id, snapshot=snapshot, language=language, query=question, ids_query=ids
+    ):
         items[row["evidence_id"]] = _card_item(row, unit_id, language)
         text_rows.append((float(row["rank"]), row["evidence_id"]))
     for row in evidence_repo.chunks_by_text(conn, language=language, query=question, ids_query=ids):
@@ -105,9 +111,13 @@ def retrieve(conn: Conn, embedder: Embedder, *, unit_id: str, snapshot: str, lan
     if not record_hits:
         # Keyword-only retrieval found no card: show the unit's latest card per source so the answer can still
         # cite current figures (the result is flagged as degraded when embeddings failed).
-        latest = [_card_item(r, unit_id, language)
-                  for r in evidence_repo.latest_cards(conn, unit_id=unit_id, snapshot=snapshot)]
+        latest = [
+            _card_item(r, unit_id, language) for r in evidence_repo.latest_cards(conn, unit_id=unit_id, snapshot=snapshot)
+        ]
         top = (latest + top)[:TOP_K]
-    return Retrieval(items=top, degraded=degraded,
-                     legs={"vector_cards": len(leg_a), "vector_documents": len(leg_b), "text": len(leg_c)},
-                     timings_ms=timings)
+    return Retrieval(
+        items=top,
+        degraded=degraded,
+        legs={"vector_cards": len(leg_a), "vector_documents": len(leg_b), "text": len(leg_c)},
+        timings_ms=timings,
+    )

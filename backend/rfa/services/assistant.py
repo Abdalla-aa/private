@@ -41,9 +41,20 @@ class Admission:
     retry_after_s: int | None = None
 
 
-def decide_admission(*, breaker_open: bool, running: int, queued: int, mine: int, g_s: float, g_max_s: float,
-                     max_active: int, max_waiting: int, deadline_s: float, overhead_s: float,
-                     breaker_retry_s: int = 60) -> Admission:
+def decide_admission(
+    *,
+    breaker_open: bool,
+    running: int,
+    queued: int,
+    mine: int,
+    g_s: float,
+    g_max_s: float,
+    max_active: int,
+    max_waiting: int,
+    deadline_s: float,
+    overhead_s: float,
+    breaker_retry_s: int = 60,
+) -> Admission:
     """Pure admission rule (unit-tested); the caller holds the admission advisory lock."""
     if breaker_open:
         return Admission(False, "assistant_unavailable", retry_after_s=breaker_retry_s)
@@ -61,8 +72,9 @@ def decide_admission(*, breaker_open: bool, running: int, queued: int, mine: int
     return Admission(True, queue_position=min(position, max_active + max_waiting))
 
 
-def submit(ctx: AppContext, principal: Principal, payload: dict[str, Any], *, idempotency_key: str | None,
-           request_id: str) -> tuple[dict[str, Any], bool]:
+def submit(
+    ctx: AppContext, principal: Principal, payload: dict[str, Any], *, idempotency_key: str | None, request_id: str
+) -> tuple[dict[str, Any], bool]:
     """I5: returns (JobAccepted body, replayed)."""
     require_role(principal, "analyst")
     require_unit(principal, payload["unit_id"])
@@ -81,9 +93,16 @@ def submit(ctx: AppContext, principal: Principal, payload: dict[str, Any], *, id
         g_s = state["g_p95_ms"] / 1000 if enough and state["g_p95_ms"] else s.job_g_default_s
         g_max_s = state["g_max_ms"] / 1000 if enough and state["g_max_ms"] else s.job_g_max_default_s
         decision = decide_admission(
-            breaker_open=ops.breaker_open(conn), running=state["running"], queued=state["queued"],
-            mine=state["mine"], g_s=g_s, g_max_s=g_max_s, max_active=s.job_max_active,
-            max_waiting=s.job_max_waiting, deadline_s=s.job_deadline_s, overhead_s=s.job_fixed_overhead_s,
+            breaker_open=ops.breaker_open(conn),
+            running=state["running"],
+            queued=state["queued"],
+            mine=state["mine"],
+            g_s=g_s,
+            g_max_s=g_max_s,
+            max_active=s.job_max_active,
+            max_waiting=s.job_max_waiting,
+            deadline_s=s.job_deadline_s,
+            overhead_s=s.job_fixed_overhead_s,
             breaker_retry_s=s.breaker_open_s,
         )
         if not decision.admitted:
@@ -97,21 +116,39 @@ def submit(ctx: AppContext, principal: Principal, payload: dict[str, Any], *, id
         deadline = datetime.now(UTC) + timedelta(seconds=s.job_deadline_s)
         try:
             row = job_repo.insert_job(
-                conn, user_id=principal.user_id, unit_id=payload["unit_id"], kind=payload.get("kind", "answer"),
-                language=payload["language"], question=payload["question"],
-                horizon_months=payload.get("horizon_months", 6), deadline_at=deadline,
-                queue_position=decision.queue_position or 1, manifest_id=s.manifest_id,
+                conn,
+                user_id=principal.user_id,
+                unit_id=payload["unit_id"],
+                kind=payload.get("kind", "answer"),
+                language=payload["language"],
+                question=payload["question"],
+                horizon_months=payload.get("horizon_months", 6),
+                deadline_at=deadline,
+                queue_position=decision.queue_position or 1,
+                manifest_id=s.manifest_id,
             )
         except psycopg.errors.UniqueViolation as exc:  # a concurrent submit of the same user won the race
             raise ProblemError(429, "user_job_limit", "you already have a question in progress") from exc
-        body = {"job_id": str(row["id"]), "status": "queued", "queue_position": row["queue_position"],
-                "deadline_at": row["deadline_at"].isoformat(), "replayed": False}
+        body = {
+            "job_id": str(row["id"]),
+            "status": "queued",
+            "queue_position": row["queue_position"],
+            "deadline_at": row["deadline_at"].isoformat(),
+            "replayed": False,
+        }
         if idempotency_key:
             ops.put_idempotency(conn, principal.user_id, idempotency_key, fingerprint, 202, body)
-        ops.audit(conn, actor_ref=principal.actor_ref, action="assistant.submit", object_type="assistant_job",
-                  object_id=str(row["id"]), unit_id=payload["unit_id"], request_id=request_id,
-                  manifest_id=s.manifest_id, details={"language": payload["language"],
-                                                      "queue_position": row["queue_position"]})
+        ops.audit(
+            conn,
+            actor_ref=principal.actor_ref,
+            action="assistant.submit",
+            object_type="assistant_job",
+            object_id=str(row["id"]),
+            unit_id=payload["unit_id"],
+            request_id=request_id,
+            manifest_id=s.manifest_id,
+            details={"language": payload["language"], "queue_position": row["queue_position"]},
+        )
     return body, False
 
 
@@ -133,9 +170,15 @@ def get_job(ctx: AppContext, principal: Principal, job_id: str) -> dict[str, Any
             cards = {r["evidence_id"]: r for r in evidence_repo.get_cards(conn, [i for i in ids if i.startswith("EV-")])}
             chunks = {r["chunk_id"]: r for r in evidence_repo.get_chunks(conn, [i for i in ids if i.startswith("DOC-")])}
     out: dict[str, Any] = {
-        "job_id": str(job["id"]), "unit_id": job["unit_id"], "language": job["language"], "status": job["status"],
-        "question": job["question"], "created_at": job["created_at"], "error_code": job["error_code"],
-        "snapshot_version": job["snapshot_version"], "index_version": job["index_version"],
+        "job_id": str(job["id"]),
+        "unit_id": job["unit_id"],
+        "language": job["language"],
+        "status": job["status"],
+        "question": job["question"],
+        "created_at": job["created_at"],
+        "error_code": job["error_code"],
+        "snapshot_version": job["snapshot_version"],
+        "index_version": job["index_version"],
         "release_manifest_id": job["manifest_id"],
     }
     if not result:
@@ -145,8 +188,12 @@ def get_job(ctx: AppContext, principal: Principal, job_id: str) -> dict[str, Any
     output = result["output"]
     is_mock = result["model"].startswith("mock")
     claims = [
-        {"text": c["text"], "refs": c["refs"], "evidence_ids": [alias_map[a] for a in c["refs"] if a in alias_map],
-         "forecast_values": c.get("forecast_values", [])}
+        {
+            "text": c["text"],
+            "refs": c["refs"],
+            "evidence_ids": [alias_map[a] for a in c["refs"] if a in alias_map],
+            "forecast_values": c.get("forecast_values", []),
+        }
         for c in output.get("claims", [])
     ]
     evidence: list[dict[str, Any]] = []
@@ -154,38 +201,81 @@ def get_job(ctx: AppContext, principal: Principal, job_id: str) -> dict[str, Any
     for alias, evidence_id in alias_map.items():
         if alias == "FC":
             body = forecast.get("card_en" if lang == "en" else "card_ar", "")
-            evidence.append({"evidence_id": evidence_id, "alias": "FC", "source": "forecast",
-                             "reporting_month": forecast.get("as_of"), "body": body})
+            evidence.append(
+                {
+                    "evidence_id": evidence_id,
+                    "alias": "FC",
+                    "source": "forecast",
+                    "reporting_month": forecast.get("as_of"),
+                    "body": body,
+                }
+            )
         elif evidence_id in cards:
             card = cards[evidence_id]
-            evidence.append({"evidence_id": evidence_id, "alias": alias, "source": card["source"],
-                             "reporting_month": _ym(card["reporting_month"]),
-                             "body": card["body_ar"] if lang == "ar" else card["body_en"]})
+            evidence.append(
+                {
+                    "evidence_id": evidence_id,
+                    "alias": alias,
+                    "source": card["source"],
+                    "reporting_month": _ym(card["reporting_month"]),
+                    "body": card["body_ar"] if lang == "ar" else card["body_en"],
+                }
+            )
         elif evidence_id in chunks:
             chunk = chunks[evidence_id]
-            evidence.append({"evidence_id": evidence_id, "alias": alias, "source": "document",
-                             "reporting_month": None, "body": f"{chunk['heading']}: {chunk['body']}"})
+            evidence.append(
+                {
+                    "evidence_id": evidence_id,
+                    "alias": alias,
+                    "source": "document",
+                    "reporting_month": None,
+                    "body": f"{chunk['heading']}: {chunk['body']}",
+                }
+            )
     checks = result["checks"]
-    out.update({
-        "result": {"schema_version": output["schema_version"], "language": output["language"],
-                   "label": LABELS[(lang, is_mock)], "status": output["status"], "summary": output["summary"],
-                   "claims": claims},
-        "forecast": {k: forecast[k] for k in ("horizon", "p10", "p50", "p90", "threshold", "flags", "fallback",
-                                              "policy", "forecast_card_id") if k in forecast} or None,
-        "evidence": evidence,
-        "checks": {"passed": checks.get("passed", 0), "failed_check": checks.get("failed_check"),
-                   "retrieval_degraded": result["retrieval_degraded"]},
-        "model": result["model"],
-        "timing_ms": result["timing"],
-    })
+    out.update(
+        {
+            "result": {
+                "schema_version": output["schema_version"],
+                "language": output["language"],
+                "label": LABELS[(lang, is_mock)],
+                "status": output["status"],
+                "summary": output["summary"],
+                "claims": claims,
+            },
+            "forecast": {
+                k: forecast[k]
+                for k in ("horizon", "p10", "p50", "p90", "threshold", "flags", "fallback", "policy", "forecast_card_id")
+                if k in forecast
+            }
+            or None,
+            "evidence": evidence,
+            "checks": {
+                "passed": checks.get("passed", 0),
+                "failed_check": checks.get("failed_check"),
+                "retrieval_degraded": result["retrieval_degraded"],
+            },
+            "model": result["model"],
+            "timing_ms": result["timing"],
+        }
+    )
     return out
 
 
 def list_jobs(ctx: AppContext, principal: Principal) -> list[dict[str, Any]]:
     with ctx.db.tx(principal.units) as conn:
         rows = job_repo.list_jobs_for_user(conn, principal.user_id)
-    return [{"job_id": str(r["id"]), "unit_id": r["unit_id"], "language": r["language"], "status": r["status"],
-             "question": r["question"], "created_at": r["created_at"]} for r in rows]
+    return [
+        {
+            "job_id": str(r["id"]),
+            "unit_id": r["unit_id"],
+            "language": r["language"],
+            "status": r["status"],
+            "question": r["question"],
+            "created_at": r["created_at"],
+        }
+        for r in rows
+    ]
 
 
 def cancel(ctx: AppContext, principal: Principal, job_id: str, request_id: str) -> dict[str, Any]:
@@ -198,6 +288,12 @@ def cancel(ctx: AppContext, principal: Principal, job_id: str, request_id: str) 
             raise ProblemError(409, "job_running", "the job is already running and will finish within its deadline")
         if status in ("succeeded", "failed"):
             raise ProblemError(409, "job_finished", "the job has already finished")
-        ops.audit(conn, actor_ref=principal.actor_ref, action="assistant.cancel", object_type="assistant_job",
-                  object_id=job_id, request_id=request_id)
+        ops.audit(
+            conn,
+            actor_ref=principal.actor_ref,
+            action="assistant.cancel",
+            object_type="assistant_job",
+            object_id=job_id,
+            request_id=request_id,
+        )
     return {"job_id": job_id, "status": "cancelled"}

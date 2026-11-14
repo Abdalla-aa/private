@@ -14,7 +14,6 @@ import logging
 import re
 import time
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from importlib.resources import files
@@ -139,13 +138,17 @@ class IngestionPipeline:
                     for number, reason, raw in outcome.quarantined:
                         copy.write_row((run_ids[source], number, reason, json.dumps(raw)))
         timings["validate"] = round(time.perf_counter() - t0, 2)
-        rows_report = {s: {"total": o.total, "accepted": len(o.accepted), "quarantined": len(o.quarantined)}
-                       for s, o in outcomes.items()}
+        rows_report = {
+            s: {"total": o.total, "accepted": len(o.accepted), "quarantined": len(o.quarantined)} for s, o in outcomes.items()
+        }
         too_dirty = [s for s, o in outcomes.items() if o.quarantine_rate > MAX_QUARANTINE_RATE]
         if too_dirty:
             self._mark_runs(run_ids, "failed", f"quarantine rate above 5% in {', '.join(too_dirty)}")
-            return IngestReport(status="failed", rows=rows_report,
-                                message=f"critical-field failures in {', '.join(too_dirty)}; nothing published")
+            return IngestReport(
+                status="failed",
+                rows=rows_report,
+                message=f"critical-field failures in {', '.join(too_dirty)}; nothing published",
+            )
 
         # ------------------------------------------------------------------ cards and staging
         t1 = time.perf_counter()
@@ -184,8 +187,9 @@ class IngestionPipeline:
             self._stage(new_cards)
         except EmbeddingUnavailable as exc:
             self._mark_runs(run_ids, "failed", f"embedding unavailable: {exc}")
-            return IngestReport(status="failed", rows=rows_report,
-                                message="embedding model unavailable; previous snapshot stays live")
+            return IngestReport(
+                status="failed", rows=rows_report, message="embedding model unavailable; previous snapshot stays live"
+            )
         timings["cards_and_embeddings"] = round(time.perf_counter() - t1, 2)
 
         # ------------------------------------------------------------------ publish (one transaction)
@@ -214,21 +218,35 @@ class IngestionPipeline:
                 for evidence_id, card in card_ids:
                     cp.write_row((version_label, evidence_id, card.unit_id))
             conn.execute("UPDATE data_snapshot SET is_current = false WHERE is_current")
-            conn.execute("UPDATE data_snapshot SET is_current = true, published_at = now() WHERE snapshot_version = %s",
-                         (version_label,))
+            conn.execute(
+                "UPDATE data_snapshot SET is_current = true, published_at = now() WHERE snapshot_version = %s", (version_label,)
+            )
             conn.execute("DELETE FROM evidence_item_staging")
             conn.execute(
                 "UPDATE ingestion_run SET status = 'published', snapshot_version = %s, finished_at = now() "
                 "WHERE id = ANY(%s::uuid[])",
                 (version_label, list(run_ids.values())),
             )
-            ops.audit(conn, actor_ref="system:scheduler", action="snapshot.publish", object_type="data_snapshot",
-                      object_id=version_label, request_id=request_id, manifest_id=self.settings.manifest_id,
-                      details={"cards_new": len(new_cards), "cards_total": len(card_ids), "as_of": as_of})
+            ops.audit(
+                conn,
+                actor_ref="system:scheduler",
+                action="snapshot.publish",
+                object_type="data_snapshot",
+                object_id=version_label,
+                request_id=request_id,
+                manifest_id=self.settings.manifest_id,
+                details={"cards_new": len(new_cards), "cards_total": len(card_ids), "as_of": as_of},
+            )
         timings["publish"] = round(time.perf_counter() - t2, 2)
         log.info("snapshot published", extra={"snapshot": version_label, "cards_new": len(new_cards)})
-        return IngestReport(status="published", snapshot_version=version_label, rows=rows_report,
-                            cards_new=len(new_cards), cards_total=len(card_ids), timings_s=timings)
+        return IngestReport(
+            status="published",
+            snapshot_version=version_label,
+            rows=rows_report,
+            cards_new=len(new_cards),
+            cards_total=len(card_ids),
+            timings_s=timings,
+        )
 
     # ------------------------------------------------------------------ helpers
     def _mark_runs(self, run_ids: dict[str, str], status: str, message: str) -> None:
@@ -244,23 +262,36 @@ class IngestionPipeline:
             conn.execute("DELETE FROM evidence_item_staging")
         batch = 256
         for start in range(0, len(new_cards), batch):
-            chunk = new_cards[start:start + batch]
+            chunk = new_cards[start : start + batch]
             texts = [c.body_en for _, _, c in chunk] + [c.body_ar for _, _, c in chunk]
             vectors = self.embedder.embed(texts, timeout_s=max(30.0, self.settings.embed_timeout_s * 10))
-            en, ar = vectors[: len(chunk)], vectors[len(chunk):]
+            en, ar = vectors[: len(chunk)], vectors[len(chunk) :]
             with self.db.tx() as conn:
                 register_vector(conn)
-                with conn.cursor() as cur, cur.copy(
-                    """COPY evidence_item_staging (evidence_id, unit_id, source, reporting_month, version,
+                with (
+                    conn.cursor() as cur,
+                    cur.copy(
+                        """COPY evidence_item_staging (evidence_id, unit_id, source, reporting_month, version,
                                                    content_sha256, body_en, body_ar, emb_en, emb_ar)
                        FROM STDIN WITH (FORMAT BINARY)"""
-                ) as copy:
-                    copy.set_types(["text", "text", "text", "date", "int4", "text", "text", "text", "vector",
-                                    "vector"])
+                    ) as copy,
+                ):
+                    copy.set_types(["text", "text", "text", "date", "int4", "text", "text", "text", "vector", "vector"])
                     for (evidence_id, version, card), v_en, v_ar in zip(chunk, en, ar, strict=True):
-                        copy.write_row((evidence_id, card.unit_id, card.source, month_date(card.month), version,
-                                        card.content_sha256, card.body_en, card.body_ar,
-                                        np.asarray(v_en, dtype=np.float32), np.asarray(v_ar, dtype=np.float32)))
+                        copy.write_row(
+                            (
+                                evidence_id,
+                                card.unit_id,
+                                card.source,
+                                month_date(card.month),
+                                version,
+                                card.content_sha256,
+                                card.body_en,
+                                card.body_ar,
+                                np.asarray(v_en, dtype=np.float32),
+                                np.asarray(v_ar, dtype=np.float32),
+                            )
+                        )
 
     @staticmethod
     def _copy_monthly(conn: Conn, outcomes: dict[str, ValidationOutcome], version: str) -> None:
@@ -277,8 +308,9 @@ class IngestionPipeline:
                     values = dict(row)
                     if source == "readiness":
                         values["readiness_pct"] = round(100.0 * row["ready_assets"] / row["assigned_assets"], 3)
-                    copy.write_row((row["unit_id"], month_date(row["month"]), *[values[c] for c in cols],
-                                    row["record_id"], version))
+                    copy.write_row(
+                        (row["unit_id"], month_date(row["month"]), *[values[c] for c in cols], row["record_id"], version)
+                    )
 
     def _quality(self, outcomes: dict[str, ValidationOutcome], as_of: str) -> dict[str, Any]:
         as_of_date = month_date(as_of)
@@ -291,9 +323,13 @@ class IngestionPipeline:
         sources: dict[str, Any] = {}
         for source, outcome in outcomes.items():
             accepted = [r for r in outcome.accepted if r["unit_id"] != PROBE_UNIT]
-            sources[source] = {"completeness": round(min(1.0, len(accepted) / expected), 4),
-                               "freshness_days": freshness, "quarantined_rows": len(outcome.quarantined),
-                               "total_rows": outcome.total}
+            sources[source] = {
+                "completeness": round(min(1.0, len(accepted) / expected), 4),
+                "freshness_days": freshness,
+                "quarantined_rows": len(outcome.quarantined),
+                "total_rows": outcome.total,
+            }
+
         def metric(source: str, fn: Any) -> tuple[list[float], list[float]]:
             ref, cur = [], []
             ref_months, cur_months = set(months[:24]), set(months[-12:])
@@ -339,7 +375,7 @@ def _documents_dir(settings: Settings) -> Path:
 def chunk_document(doc_id: str, text: str, target: int = 300, maximum: int = 350) -> list[tuple[str, str]]:
     """Heading-aware chunks: one per '##' section, split further when a section exceeds ``maximum`` tokens."""
     sections: list[tuple[str, str]] = []
-    heading, buf = "", []
+    heading, buf = "", list[str]()
     for line in text.splitlines():
         if line.startswith("## "):
             if buf:
@@ -380,7 +416,7 @@ def index_documents(settings: Settings, db: Database, embedder: Embedder) -> dic
         if not meta_match:
             raise ValueError(f"{path.name}: missing front matter")
         meta = dict(line.split(": ", 1) for line in meta_match.group(1).splitlines() if ": " in line)
-        docs.append((meta, text[meta_match.end():], hashlib.sha256(text.encode()).hexdigest()))
+        docs.append((meta, text[meta_match.end() :], hashlib.sha256(text.encode()).hexdigest()))
     index_version = "idx-" + hashlib.sha256("".join(d[2] for d in docs).encode()).hexdigest()[:8]
     with db.tx() as conn:
         row = conn.execute("SELECT max(index_version) AS v, count(*) AS n FROM document_chunk").fetchone()
@@ -406,7 +442,15 @@ def index_documents(settings: Settings, db: Database, embedder: Embedder) -> dic
                 """INSERT INTO document_chunk (chunk_id, doc_id, ordinal, heading, body, language, index_version,
                                                embedding)
                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
-                (f"{meta['id']}#c{ordinal}@v1", meta["id"], ordinal, heading, chunk, meta["language"],
-                 index_version, np.asarray(vec, dtype=np.float32)),
+                (
+                    f"{meta['id']}#c{ordinal}@v1",
+                    meta["id"],
+                    ordinal,
+                    heading,
+                    chunk,
+                    meta["language"],
+                    index_version,
+                    np.asarray(vec, dtype=np.float32),
+                ),
             )
     return {"status": "indexed", "index_version": index_version, "chunks": len(rows), "documents": len(docs)}

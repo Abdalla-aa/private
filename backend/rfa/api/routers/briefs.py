@@ -23,15 +23,25 @@ def _brief_id(value: str) -> str:
 
 
 @router.get("/briefs", response_model=c.BriefList)
-def list_briefs(principal: User, ctx: Ctx, unit_id: str | None = None,
-                status: Annotated[Literal["draft", "approved", "rejected"] | None, Query()] = None) -> dict[str, object]:
+def list_briefs(
+    principal: User,
+    ctx: Ctx,
+    unit_id: str | None = None,
+    status: Annotated[Literal["draft", "approved", "rejected"] | None, Query()] = None,
+) -> dict[str, object]:
     return {"items": briefs.list_briefs(ctx, principal, unit_id, status)}
 
 
 @router.post("/briefs", status_code=201, response_model=c.BriefOut)
 def create_brief(body: c.BriefCreate, principal: Writer, ctx: Ctx, rid: RequestId) -> dict[str, object]:
-    brief_id = briefs.create(ctx, principal, unit_id=body.unit_id, title=body.title,
-                             source_job_id=str(body.source_job_id) if body.source_job_id else None, request_id=rid)
+    brief_id = briefs.create(
+        ctx,
+        principal,
+        unit_id=body.unit_id,
+        title=body.title,
+        source_job_id=str(body.source_job_id) if body.source_job_id else None,
+        request_id=rid,
+    )
     return briefs.get(ctx, principal, brief_id)
 
 
@@ -41,8 +51,14 @@ def get_brief(brief_id: str, principal: User, ctx: Ctx) -> dict[str, object]:
 
 
 @router.patch("/briefs/{brief_id}", response_model=c.BriefOut)
-def edit_brief(brief_id: str, body: c.BriefPatch, principal: Writer, ctx: Ctx, rid: RequestId,
-               if_match: Annotated[str | None, Header()] = None) -> dict[str, object]:
+def edit_brief(
+    brief_id: str,
+    body: c.BriefPatch,
+    principal: Writer,
+    ctx: Ctx,
+    rid: RequestId,
+    if_match: Annotated[str | None, Header()] = None,
+) -> dict[str, object]:
     expected = int(if_match.strip('"')) if if_match and if_match.strip('"').isdigit() else None
     briefs.edit(ctx, principal, _brief_id(brief_id), body.body_markdown, expected, rid)
     return briefs.get(ctx, principal, _brief_id(brief_id))
@@ -56,8 +72,15 @@ def autosave(brief_id: str, body: c.BriefAutosave, principal: Writer, ctx: Ctx) 
 
 @router.post("/briefs/{brief_id}/transitions", response_model=c.TransitionOut)
 def transition(brief_id: str, body: c.TransitionIn, principal: Writer, ctx: Ctx, rid: RequestId) -> dict[str, object]:
-    return briefs.transition(ctx, principal, _brief_id(brief_id), action=body.action, revision_no=body.revision_no,
-                             reason=body.reason, request_id=rid)
+    return briefs.transition(
+        ctx,
+        principal,
+        _brief_id(brief_id),
+        action=body.action,
+        revision_no=body.revision_no,
+        reason=body.reason,
+        request_id=rid,
+    )
 
 
 @router.get("/briefs/{brief_id}/revisions/{revision_no}/evidence", response_model=list[c.FrozenEvidence])
