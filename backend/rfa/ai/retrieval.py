@@ -1,0 +1,113 @@
+"""Hybrid retrieval (D.2.3): exact vector scan over the unit's current cards, HNSW over public documents,
+full text in the question's language plus identifiers, fused with Reciprocal Rank Fusion (k = 60)."""
+
+from __future__ import annotations
+
+import re
+import time
+from dataclasses import dataclass, field
+from typing import Any
+
+from rfa.ai.embed import Embedder, EmbeddingUnavailable
+from rfa.ai.prompt import EvidenceItem
+from rfa.db import Conn
+from rfa.repositories import evidence as evidence_repo
+
+RRF_K = 60
+TOP_K = 5
+_ID_TOKENS = re.compile(r"\b(U\d{2}|DOC-[A-Z]{3}-\d{3}|RDY|BDG|MNT|PER|MNT-\d+)\b", re.IGNORECASE)
+
+
+@dataclass
+class Retrieval:
+    items: list[EvidenceItem]
+    degraded: bool
+    legs: dict[str, int] = field(default_factory=dict)
+    timings_ms: dict[str, int] = field(default_factory=dict)
+
+
+def ids_query(question: str) -> str:
+    tokens = sorted({t.lower() for t in _ID_TOKENS.findall(question)})
+    return " | ".join(re.sub(r"[^a-z0-9-]", "", t) for t in tokens if t)
+
+
+def rrf(rankings: list[list[str]], k: int = RRF_K) -> list[str]:
+    """Reciprocal Rank Fusion: score(d) = sum over lists of 1 / (k + rank)."""
+    scores: dict[str, float] = {}
+    for ranking in rankings:
+        for rank, key in enumerate(ranking, start=1):
+            scores[key] = scores.get(key, 0.0) + 1.0 / (k + rank)
+    return sorted(scores, key=lambda key: (-scores[key], key))
+
+
+def _card_item(row: dict[str, Any], unit_id: str, language: str) -> EvidenceItem:
+    month = row["reporting_month"]
+    return EvidenceItem(
+        evidence_id=row["evidence_id"], unit_id=unit_id, kind="record", source=row["source"],
+        body=row["body_ar"] if language == "ar" else row["body_en"],
+        reporting_month=f"{month.year:04d}-{month.month:02d}" if month else None,
+    )
+
+
+def _chunk_item(row: dict[str, Any]) -> EvidenceItem:
+    return EvidenceItem(evidence_id=row["chunk_id"], unit_id=None, kind="document", source="document",
+                        body=f"{row['heading']}: {row['body']}")
+
+
+def retrieve(conn: Conn, embedder: Embedder, *, unit_id: str, snapshot: str, language: str, question: str,
+             seconds_left: float) -> Retrieval:
+    """Return up to five ranked items, at least one record card whenever any record leg found one."""
+    timings: dict[str, int] = {}
+    t0 = time.perf_counter()
+    vector: list[float] | None = None
+    degraded = False
+    for attempt in (1, 2):
+        try:
+            vector = embedder.embed([question], timeout_s=min(3.0, max(0.5, seconds_left)))[0]
+            break
+        except EmbeddingUnavailable:
+            if attempt == 2 or seconds_left - (time.perf_counter() - t0) < 10:
+                degraded = True
+                break
+    timings["embed"] = round((time.perf_counter() - t0) * 1000)
+
+    t1 = time.perf_counter()
+    items: dict[str, EvidenceItem] = {}
+    leg_a: list[str] = []
+    leg_b: list[str] = []
+    if vector is not None:
+        for row in evidence_repo.cards_by_vector(conn, unit_id=unit_id, snapshot=snapshot, language=language,
+                                                 vector=vector):
+            items[row["evidence_id"]] = _card_item(row, unit_id, language)
+            leg_a.append(row["evidence_id"])
+        for row in evidence_repo.chunks_by_vector(conn, vector=vector):
+            if row["language"] == language:
+                items[row["chunk_id"]] = _chunk_item(row)
+                leg_b.append(row["chunk_id"])
+    ids = ids_query(question)
+    text_rows: list[tuple[float, str]] = []
+    for row in evidence_repo.cards_by_text(conn, unit_id=unit_id, snapshot=snapshot, language=language,
+                                           query=question, ids_query=ids):
+        items[row["evidence_id"]] = _card_item(row, unit_id, language)
+        text_rows.append((float(row["rank"]), row["evidence_id"]))
+    for row in evidence_repo.chunks_by_text(conn, language=language, query=question, ids_query=ids):
+        if row["language"] == language:
+            items[row["chunk_id"]] = _chunk_item(row)
+            text_rows.append((float(row["rank"]), row["chunk_id"]))
+    leg_c = [key for _, key in sorted(text_rows, key=lambda t: -t[0])]
+    timings["search"] = round((time.perf_counter() - t1) * 1000)
+
+    fused = rrf([leg_a, leg_b, leg_c])
+    top = [items[key] for key in fused[:TOP_K]]
+    record_hits = [items[key] for key in fused if items[key].kind == "record"]
+    if record_hits and not any(it.kind == "record" for it in top):
+        top = [*top[: TOP_K - 1], record_hits[0]]
+    if not record_hits:
+        # Keyword-only retrieval found no card: show the unit's latest card per source so the answer can still
+        # cite current figures (the result is flagged as degraded when embeddings failed).
+        latest = [_card_item(r, unit_id, language)
+                  for r in evidence_repo.latest_cards(conn, unit_id=unit_id, snapshot=snapshot)]
+        top = (latest + top)[:TOP_K]
+    return Retrieval(items=top, degraded=degraded,
+                     legs={"vector_cards": len(leg_a), "vector_documents": len(leg_b), "text": len(leg_c)},
+                     timings_ms=timings)
