@@ -1,8 +1,0 @@
-fastapi==0.162.0
-pydantic==2.13.5
-uvicorn==0.54.0
-numpy==2.5.3
-pandas==3.0.5
-statsmodels==0.15.0
-prometheus-client==0.26.0
-rfa-contracts
