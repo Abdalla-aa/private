@@ -13,6 +13,7 @@ failure and prints one line per check.
 from __future__ import annotations
 
 import argparse
+import ssl
 import sys
 import time
 from pathlib import Path
@@ -45,7 +46,7 @@ def read_accounts(path: Path) -> dict[str, str]:
 
 
 class Session:
-    def __init__(self, base: str, verify: bool | str) -> None:
+    def __init__(self, base: str, verify: ssl.SSLContext | bool) -> None:
         self.http = httpx.Client(base_url=base, verify=verify, timeout=20)
         self.csrf = ""
 
@@ -72,7 +73,7 @@ def wait_for_job(s: Session, job_id: str, timeout_s: float = 60) -> dict:
     raise SmokeError(f"job {job_id} did not finish in {timeout_s} s")
 
 
-def run(base: str, accounts: dict[str, str], verify: bool | str, unit: str) -> None:
+def run(base: str, accounts: dict[str, str], verify: ssl.SSLContext | bool, unit: str) -> None:
     # TLS and headers
     root = httpx.get(base + "/", verify=verify, timeout=10)
     check("edge serves the web app over TLS", root.status_code == 200 and '<div id="root">' in root.text)
@@ -164,7 +165,7 @@ def main() -> int:
     )
     parser.add_argument("--unit", default="U01")
     args = parser.parse_args()
-    verify: bool | str = False if args.ca == "insecure" else args.ca
+    verify: ssl.SSLContext | bool = False if args.ca == "insecure" else ssl.create_default_context(cafile=args.ca)
     try:
         run(args.base_url.rstrip("/"), read_accounts(Path(args.accounts)), verify, args.unit)
     except (SmokeError, httpx.HTTPError, KeyError) as exc:

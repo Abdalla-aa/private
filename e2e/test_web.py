@@ -13,7 +13,6 @@ from pathlib import Path
 from playwright.sync_api import Page, expect
 
 ROOT = Path(__file__).resolve().parents[1]
-AXE = ROOT / "frontend" / "node_modules" / "axe-core" / "axe.min.js"
 
 
 def wait_job(api_session, job_id: str, timeout_s: float = 60) -> dict:  # type: ignore[no-untyped-def]
@@ -368,14 +367,14 @@ def test_nfr03_cookie_flags_csrf_and_headers(page: Page, context, base_url: str,
 
 
 # ------------------------------------------------------------------ accessibility (axe-core, WCAG 2.1 A/AA rules)
-def test_accessibility_has_no_serious_violations(browser, base_url: str, accounts) -> None:  # type: ignore[no-untyped-def]
+def test_accessibility_has_no_serious_violations(browser, base_url: str, accounts, axe_script) -> None:  # type: ignore[no-untyped-def]
     ctx = browser.new_context(ignore_https_errors=True, bypass_csp=True, viewport={"width": 1440, "height": 900})
     page = ctx.new_page()
     report = {}
     try:
 
         def audit(name: str) -> None:
-            page.add_script_tag(path=str(AXE))
+            page.add_script_tag(path=str(axe_script))
             violations = page.evaluate(
                 """async () => (await axe.run(document, {runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']}))
                     .violations.map(v => ({id: v.id, impact: v.impact, nodes: v.nodes.length, help: v.help}))"""
