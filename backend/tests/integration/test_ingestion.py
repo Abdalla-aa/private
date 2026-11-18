@@ -93,19 +93,20 @@ def test_every_vector_records_its_embedding_model(seeded, superuser_conn):
         assert set(models) == {HashingEmbedder.name}, table
 
 
-def test_a_model_change_makes_the_next_run_embed_again(seeded):
+def test_a_model_change_is_detected_for_the_next_run(seeded):
+    """The check behind both re-embedding paths: the next ingestion run and the scheduler's start-up."""
     from rfa.ai.embed import HashingEmbedder
     from rfa.config import get_settings
     from rfa.db import Database
-    from rfa.ingestion.pipeline import IngestionPipeline
+    from rfa.ingestion.pipeline import current_snapshot_needs_embedding
 
     settings = get_settings()
     db = Database(settings.dsn("ingest"), name="ingest-model-check", max_size=1)
     db.open()
     try:
         with db.tx() as conn:
-            assert not IngestionPipeline(settings, db, HashingEmbedder())._current_cards_from_another_model(conn)
-            assert IngestionPipeline(settings, db, _OtherModel())._current_cards_from_another_model(conn)
+            assert not current_snapshot_needs_embedding(conn, HashingEmbedder.name)
+            assert current_snapshot_needs_embedding(conn, _OtherModel.name)
     finally:
         db.close()
 
@@ -135,3 +136,34 @@ def test_retrieval_compares_only_vectors_of_the_model_in_use(seeded):
     assert other.legs["vector_cards"] == 0 and other.legs["vector_documents"] == 0
     assert other.degraded  # keywords and recency only, until the next ingestion re-embeds the cards
     assert other.items and all(item.unit_id in ("U01", None) for item in other.items)
+
+
+def test_only_one_ingestion_runs_at_a_time(seeded):
+    from rfa.ai.embed import HashingEmbedder
+    from rfa.config import get_settings
+    from rfa.db import Database
+    from rfa.scheduler import jobs
+
+    settings = get_settings()
+    holder = Database(settings.dsn("ingest"), name="lock-holder", max_size=1)
+    db = Database(settings.dsn("ingest"), name="lock-test", max_size=2)
+    holder.open()
+    db.open()
+    deps = jobs.SchedulerDeps(
+        settings=settings,
+        ingest_db=db,
+        retention_db=None,
+        scheduler_db=None,
+        embedder=HashingEmbedder(),
+        forecast_client=None,
+    )
+    try:
+        with holder.advisory_lock(jobs.INGEST_LOCK_KEY) as taken:
+            assert taken
+            out = jobs.ingest(deps)  # returns before touching anything
+            assert out["ingest"] == {"status": "skipped", "message": "another ingestion is running"}
+        with db.advisory_lock(jobs.INGEST_LOCK_KEY) as taken_again:
+            assert taken_again  # released when the holder's block ended
+    finally:
+        holder.close()
+        db.close()

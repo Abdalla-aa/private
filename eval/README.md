@@ -66,7 +66,7 @@ be re-measured with `bge-m3`.
 
 **Running the model evaluation.** On a machine with Ollama (the GPU host, or a laptop as in validation V3b), start
 the stack with `RFA_LLM_MODE=ollama` and `RFA_EMBED_MODE=ollama`, re-embed the cards and documents with `bge-m3`
-(`rfa ingest`; the embedding model is recorded with every vector, so a model change is detected), and run the same
+(the scheduler does this when it restarts with the new model, or run `make reembed`), and run the same
 command with `--out assistant_eval_qwen`. Human relevance ratings (15 answers per language, gate >= 4/5) are
 recorded separately; the harness does not score relevance.
 

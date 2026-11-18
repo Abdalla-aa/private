@@ -44,6 +44,9 @@ seed: ## generate the synthetic exports, ingest them, create the probe account
 	$(TOOLS) rfa ingest
 	$(TOOLS) rfa create-probe-user
 
+reembed: ## embed the current snapshot again after changing RFA_EMBED_MODE or RFA_EMBED_MODEL (the scheduler also does at start-up)
+	$(TOOLS) rfa ingest
+
 demo-users: ## create the demo accounts; passwords go to secrets/demo-accounts.txt (not in prod)
 	@umask 077; $(TOOLS) rfa seed-demo --out /tmp/demo-accounts.txt | grep -E '^(analyst|leader|admin)' > secrets/demo-accounts.txt
 	@awk '{printf "  %-10s %s\n", $$1, $$2}' secrets/demo-accounts.txt; echo "(passwords in secrets/demo-accounts.txt)"

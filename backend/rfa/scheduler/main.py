@@ -1,6 +1,7 @@
 """The ``scheduler`` container: APScheduler with ingestion (02:00, retried 02:30 and 03:00), purge (03:30),
 reaper (every 30 s), probe (every 60 s) and a calibration check (every 10 min). Ingestion also runs at start-up when
-no snapshot exists yet, so a fresh stack becomes usable without waiting for the night."""
+no snapshot exists yet, so a fresh stack becomes usable without waiting for the night, and when the embedding model
+changed since the current snapshot, so a model switch needs only a restart."""
 
 from __future__ import annotations
 
@@ -17,6 +18,7 @@ from rfa.ai.factory import make_embedder
 from rfa.config import get_settings
 from rfa.db import Database
 from rfa.forecasting.client import ForecastServiceClient
+from rfa.ingestion.pipeline import current_snapshot_needs_embedding
 from rfa.logs import configure_logging
 from rfa.scheduler import jobs
 
@@ -96,10 +98,15 @@ def main() -> None:
 
 
 def _startup_ingest(deps: jobs.SchedulerDeps) -> None:
+    """Ingest now when there is no snapshot yet, or when the embedding model changed since the current one."""
     with deps.ingest_db.tx() as conn:
         has_snapshot = conn.execute("SELECT 1 FROM data_snapshot WHERE is_current").fetchone() is not None
+        stale = has_snapshot and current_snapshot_needs_embedding(conn, deps.embedder.name)
     if not has_snapshot:
         log.info("no snapshot yet: running the first ingestion now")
+        jobs.ingest(deps)
+    elif stale:
+        log.info("embedding model changed: embedding the current snapshot again", extra={"model": deps.embedder.name})
         jobs.ingest(deps)
     else:
         jobs.ensure_calibrated(deps)

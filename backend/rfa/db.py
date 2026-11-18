@@ -61,6 +61,27 @@ class Database:
         except psycopg.OperationalError as exc:
             raise DatabaseUnavailable(str(exc)) from exc
 
+    @contextmanager
+    def advisory_lock(self, key: int) -> Iterator[bool]:
+        """Try to take a session-level advisory lock for the whole block; yields whether it was taken.
+
+        The lock lives on its own pooled connection, so the block may run as many transactions as it needs. It is
+        released when the block ends, or by PostgreSQL if the process dies; nobody waits for it.
+        """
+        try:
+            with self.pool.connection() as conn:
+                row = conn.execute("SELECT pg_try_advisory_lock(%s) AS taken", (key,)).fetchone()
+                conn.commit()  # end the implicit transaction; a session-level lock outlives it
+                taken = bool(row and row["taken"])
+                try:
+                    yield taken
+                finally:
+                    if taken:
+                        conn.execute("SELECT pg_advisory_unlock(%s)", (key,))
+                        conn.commit()
+        except PoolTimeout as exc:
+            raise DatabaseUnavailable(f"no {self.name} database connection available") from exc
+
     def ping(self) -> bool:
         """Whether the database answers a trivial query."""
         try:

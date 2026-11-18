@@ -22,6 +22,9 @@ from rfa.services.forecasting import ForecastingService
 
 log = logging.getLogger(__name__)
 PROBE_UNIT = "U99"
+# One ingestion at a time: the nightly runs, the start-up run and `rfa ingest` all take this advisory lock, because
+# two runs would share the staging table and the document index.
+INGEST_LOCK_KEY = 0x52464149
 
 
 @dataclass
@@ -37,7 +40,19 @@ class SchedulerDeps:
 
 
 def ingest(deps: SchedulerDeps, *, force: bool = False) -> dict[str, Any]:
-    """Ingest new exports; on publish, index documents, calibrate the snapshot and pre-warm the forecast cache."""
+    """Index documents and ingest new exports; on publish, calibrate the snapshot and pre-warm the forecast cache.
+
+    Returns at once with status ``skipped`` when another ingestion holds the lock.
+    """
+    with deps.ingest_db.advisory_lock(INGEST_LOCK_KEY) as taken:
+        if not taken:
+            log.info("ingestion skipped: another run is in progress")
+            return {"ingest": {"status": "skipped", "message": "another ingestion is running"}, "documents": {}}
+        return _ingest_locked(deps, force=force)
+
+
+def _ingest_locked(deps: SchedulerDeps, *, force: bool) -> dict[str, Any]:
+    """The ingestion run itself, while holding the ingestion lock."""
     s = deps.settings
     docs = index_documents(s, deps.ingest_db, deps.embedder)
     report = IngestionPipeline(s, deps.ingest_db, deps.embedder).run(force=force)

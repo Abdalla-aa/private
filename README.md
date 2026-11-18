@@ -64,9 +64,9 @@ pgvector 0.6.0 from Ubuntu instead of nginx 1.30 and pgvector 0.8; nothing in RF
 
 **With an NVIDIA GPU:** set `RFA_LLM_MODE=ollama` and `RFA_EMBED_MODE=ollama` in `.env`, then
 `docker compose --profile gpu up -d` and `make pull-models`. Embeddings change from the hashing stand-in to
-`bge-m3`. Every stored vector records its model, so the next scheduled ingestion re-embeds the cards and
-documents by itself; until then answers use keyword and recency retrieval and are flagged as degraded. To
-re-embed at once: `docker compose --profile tools run --rm tools rfa ingest`.
+`bge-m3`. Every stored vector records its model, so the scheduler re-embeds the cards and documents when it
+starts with a new model (a few minutes; until then answers use keyword and recency retrieval and are flagged as
+degraded). `make reembed` does the same on demand.
 
 ## What is real and what is simulated
 

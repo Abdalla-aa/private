@@ -87,6 +87,18 @@ def card_version(previous: tuple[int, str, str] | None, content_sha256: str, emb
     return version + 1, True
 
 
+def current_snapshot_needs_embedding(conn: Conn, embed_model: str) -> bool:
+    """True when cards of the current snapshot carry vectors from another embedding model than ``embed_model``."""
+    row = conn.execute(
+        """SELECT EXISTS (SELECT 1 FROM data_snapshot d
+                            JOIN snapshot_evidence s ON s.snapshot_version = d.snapshot_version
+                            JOIN evidence_item e ON e.evidence_id = s.evidence_id
+                           WHERE d.is_current AND e.embed_model <> %s) AS stale""",
+        (embed_model,),
+    ).fetchone()
+    return bool(row and row["stale"])
+
+
 def document_index_version(document_shas: list[str], embed_model: str) -> str:
     """The document index version: it changes when any document or the embedding model changes."""
     return "idx-" + hashlib.sha256("\n".join([embed_model, *document_shas]).encode()).hexdigest()[:8]
@@ -120,17 +132,6 @@ class IngestionPipeline:
         ).fetchone()
         return row is not None
 
-    def _current_cards_from_another_model(self, conn: Conn) -> bool:
-        """True when cards of the current snapshot carry vectors from another embedding model than the one in use."""
-        row = conn.execute(
-            """SELECT EXISTS (SELECT 1 FROM data_snapshot d
-                                JOIN snapshot_evidence s ON s.snapshot_version = d.snapshot_version
-                                JOIN evidence_item e ON e.evidence_id = s.evidence_id
-                               WHERE d.is_current AND e.embed_model <> %s) AS stale""",
-            (self.embedder.name,),
-        ).fetchone()
-        return bool(row and row["stale"])
-
     # ------------------------------------------------------------------ the whole run
     def run(self, *, request_id: str = "scheduler", force: bool = False) -> IngestReport:
         """Validate, stage and publish the four source exports as one new snapshot.
@@ -149,7 +150,7 @@ class IngestionPipeline:
         with self.db.tx() as conn:
             unchanged = all(self._already_ingested(conn, s, shas[s]) for s in SOURCES)
             if unchanged and not force:
-                if not self._current_cards_from_another_model(conn):
+                if not current_snapshot_needs_embedding(conn, self.embedder.name):
                     return IngestReport(status="skipped", message="no new exports")
                 log.info("embedding model changed: embedding the current exports again", extra={"model": self.embedder.name})
             aliases = self._aliases(conn)

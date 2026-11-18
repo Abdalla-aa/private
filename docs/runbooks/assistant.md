@@ -11,6 +11,6 @@
 
 **Mock or real model?** `GET /api/v1/auth/me` returns `llm_mode`. In `mock` mode every answer is labelled
 "Template answer from the mock model (no AI)". To use Ollama: set `RFA_LLM_MODE=ollama` and
-`RFA_EMBED_MODE=ollama`, start the `gpu` profile, `make pull-models`, then re-embed with
-`docker compose --profile tools run --rm tools rfa ingest` (the next scheduled ingestion would do it too: every
-vector records its embedding model, and vectors of another model are never compared with the question's).
+`RFA_EMBED_MODE=ollama`, start the `gpu` profile and `make pull-models`. When the scheduler restarts with the new
+model it re-embeds the current snapshot (every vector records its embedding model, and vectors of another model
+are never compared with the question's); `make reembed` does the same on demand.
