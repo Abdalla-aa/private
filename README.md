@@ -192,6 +192,7 @@ e2e/         Playwright browser tests
 eval/        forecast and assistant evaluations, load test, results and evidence
 scripts/     secrets, smoke test, network and egress checks, secret scan, native dev stack
 docs/        architecture of the implemented system, traceability, runbooks, AI-usage declaration
+.github/     CI workflow, Dependabot configuration, pull request template
 ```
 
 ## Documentation
@@ -203,5 +204,7 @@ docs/        architecture of the implemented system, traceability, runbooks, AI-
 - [Operations runbooks](docs/runbooks/)
 - [Contribution and AI-usage declaration](docs/ai-usage-and-contributions.md)
 - [Demonstration script](docs/demo-script.md)
+- [Contributing guide](CONTRIBUTING.md): workflow, checks, code conventions, dependency updates, AI-assisted changes
+- [Changelog](CHANGELOG.md)
 
 Author: Abdalla Alhammadi. Source code is released for assessment; all data is synthetic.

@@ -1,0 +1,57 @@
+# Changelog
+
+All notable changes to RFA. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
+versions follow [Semantic Versioning](https://semver.org/). The requirement IDs are those of the proposal; their
+status and evidence are in [docs/traceability.md](docs/traceability.md).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-11-18
+
+The implementation deliverable: the proposal's functional requirements except the FR-08 stretch goal, on the
+architecture of document v1.2, with the deviations listed in the traceability matrix.
+
+### Added
+
+- Sign-in with analyst, leader, admin and probe roles, unit assignments and forced change of administrator-set
+  passwords (FR-01).
+- Daily, idempotent ingestion of the four synthetic sources with validation, quarantine and a quality report
+  (FR-02), and a reproducible synthetic data generator.
+- Current and historical readiness per permitted unit (FR-03); 3-, 6- and 12-month forecasts with a calibrated
+  80 % interval and provenance from a separate forecast service (`auto-cv-v2`: ETS or seasonal naive, chosen by
+  rolling-origin validation) (FR-04); threshold flags computed at read time (FR-05).
+- The assistant: asynchronous English and Arabic questions answered only from authorised evidence, or "insufficient
+  evidence", with admission control, hybrid retrieval, a versioned prompt, a JSON answer schema and eight
+  automatic checks before anything is shown; queued jobs can be cancelled (FR-06).
+- Briefs with revisions, optimistic concurrency, and second-analyst approval for AI-assisted briefs (FR-07).
+- Wrong-answer reports and their triage into sanitised regression cases (FR-09); administration of accounts, unit
+  permissions, thresholds and the assistant kill switch, with audit metadata (FR-10); deletion of one's own
+  questions and results that survives a restore (FR-11).
+- Web app in English and Arabic with right-to-left layout, built with React and TypeScript.
+- Docker Compose deployment: TLS edge, internal-only networks, per-service database roles, forced row-level
+  security, health checks, optional GPU and monitoring profiles, backup and restore drill.
+- Tests and evaluation: unit, integration, failure-injection, browser end-to-end and load tests; forecast
+  validation replay and a run-once final test; assistant evaluation; results in `eval/results/`.
+- Documentation: README, architecture, generated API reference, traceability matrix, testing evidence, runbooks,
+  demonstration script, AI-usage and contribution declaration, contributing guide.
+- Engineering practice: CI for lint, types, tests, audit and the full stack; pre-commit hooks; Dependabot; CI
+  actions pinned to commit SHAs; docstring rules enforced by ruff.
+
+### Fixed
+
+- `make install` no longer runs `uv sync --frozen` in `contracts/`, which has no lockfile of its own and failed on
+  a fresh clone; the shared package is installed by each service, and it now declares a pydantic version range
+  instead of an exact pin, so the services' lockfiles decide the version.
+
+### Known limitations
+
+- The default model is a labelled mock (`MockChat`, `HashingEmbedder`): answers are templates filled from the
+  retrieved evidence, and the web app says so. The Ollama adapters for Qwen2.5-7B-Instruct and bge-m3 are
+  implemented and tested against a simulated Ollama HTTP API, but have not been evaluated on GPU hardware for
+  this release.
+- FR-08 (budget sensitivity) is not implemented; it was a stretch goal.
+- The availability measurement (NFR-02), the beta usability study (NFR-08), the host firewall rules (NFR-11) and
+  alert delivery to a real mail relay (NFR-12) need the lab host and its users.
+
+[Unreleased]: ../../compare/v1.0.0...HEAD
+[1.0.0]: ../../releases/tag/v1.0.0
