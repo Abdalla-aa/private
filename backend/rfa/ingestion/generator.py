@@ -82,6 +82,11 @@ def _aliases(n_units: int) -> dict[str, dict[str, str]]:
 
 
 def generate(seed: int = 20261006, n_units: int = 50, *, with_defects: bool = True) -> Dataset:
+    """The synthetic dataset: four monthly exports for ``n_units`` units in three regimes, plus the probe unit.
+
+    Two random streams keep readiness identical to validation experiment V1: ``rng`` draws only readiness, in the
+    same call order as V1, and ``aux`` draws everything else. Changing the order of draws changes every result.
+    """
     rng = np.random.default_rng(seed)  # V1 stream: readiness only, identical call order
     aux = np.random.default_rng(seed + 1)  # independent stream for the other three sources
     regimes = ["stable"] * 17 + ["seasonal"] * 17 + ["shock"] * 16
@@ -90,86 +95,99 @@ def generate(seed: int = 20261006, n_units: int = 50, *, with_defects: bool = Tr
     by_unit_alias = {s: {v: k for k, v in m.items()} for s, m in aliases.items()}
     rows: dict[str, list[dict[str, str]]] = {s: [] for s in SOURCES}
     regime_map: dict[str, str] = {}
-
     for u, regime in enumerate(regimes, start=1):
         unit_id = f"U{u:02d}"
         regime_map[unit_id] = regime
-        # ---- readiness: exactly the V1 generator
-        assigned = int(rng.integers(40, 201))
-        base = rng.uniform(0.72, 0.90)
-        trend = rng.uniform(-0.0006, 0.0006)
-        amp = rng.uniform(0.04, 0.08) if regime == "seasonal" else rng.uniform(0.0, 0.01)
-        phase = rng.uniform(0, 2 * np.pi)
-        shock_m = int(rng.integers(20, 56)) if regime == "shock" else -1
-        shock_d = rng.uniform(0.10, 0.25)
-        ready_series: list[int] = []
-        for m in range(N_MONTHS):
-            p = base + trend * m + amp * np.sin(2 * np.pi * m / 12 + phase)
-            if shock_m >= 0 and m >= shock_m:
-                p -= shock_d * max(0.0, 1 - (m - shock_m) / 6)
-            p = float(np.clip(p, 0.05, 0.99))
-            ready_series.append(int(rng.binomial(assigned, p)))
-
-        # ---- supporting sources (linked to readiness)
-        planned_base = float(aux.uniform(0.8, 3.5)) * 1_000_000
-        authorised = int(aux.integers(80, 400))
-        fill = float(aux.uniform(0.86, 0.98))
-        for m in range(N_MONTHS):
-            label = month_label(m)
-            ready = ready_series[m]
-            pct = ready / assigned
-            rows["readiness"].append(
-                {
-                    "unit": unit_id,
-                    "month": label,
-                    "ready_assets": str(ready),
-                    "assigned_assets": str(assigned),
-                    "record_id": f"RDY-{unit_id}-{label}",
-                }
-            )
-            month_of_year = (START_MONTH - 1 + m) % 12
-            planned = planned_base * (1.25 if month_of_year in (10, 11) else 1.0)
-            execution = float(np.clip(aux.normal(0.93, 0.04) - 0.6 * max(0.0, 0.85 - pct), 0.55, 1.08))
-            rows["budget"].append(
-                {
-                    "cost_centre": by_unit_alias["budget"][unit_id],
-                    "period": label,
-                    "planned_aed": f"{planned:.2f}",
-                    "actual_aed": f"{planned * execution:.2f}",
-                    "currency": "AED",
-                    "record_id": f"BDG-{unit_id}-{label}",
-                }
-            )
-            open_wo = int(max(0, aux.normal(assigned * (1 - pct) * 0.9, 2.5)))
-            closed_wo = int(max(0, aux.normal(assigned * 0.12, 3)))
-            backlog = float(max(0.0, aux.normal(4 + 40 * (1 - pct), 2.0)))
-            rows["maintenance"].append(
-                {
-                    "depot_code": by_unit_alias["maintenance"][unit_id],
-                    "month": label,
-                    "open_work_orders": str(open_wo),
-                    "closed_work_orders": str(closed_wo),
-                    "backlog_days": f"{backlog:.1f}",
-                    "record_id": f"MNT-{unit_id}-{label}",
-                }
-            )
-            assigned_staff = int(min(authorised, round(authorised * float(np.clip(aux.normal(fill, 0.015), 0.7, 1.0)))))
-            trained = round(assigned_staff * float(np.clip(aux.normal(0.88, 0.04), 0.6, 1.0)))
-            rows["personnel"].append(
-                {
-                    "hr_unit": by_unit_alias["personnel"][unit_id],
-                    "month": label,
-                    "authorised": str(authorised),
-                    "assigned": str(assigned_staff),
-                    "trained": str(trained),
-                    "record_id": f"PER-{unit_id}-{label}",
-                }
-            )
-
+        assigned, ready_series = _readiness_series(rng, regime)
+        _unit_rows(rows, aux, unit_id, by_unit_alias, assigned, ready_series)
     _add_probe_unit(rows, aux)
     if with_defects:
         _inject_defects(rows, aux)
     return Dataset(rows=rows, aliases=aliases, regimes=regime_map, seed=seed)
+
+
+def _readiness_series(rng: np.random.Generator, regime: str) -> tuple[int, list[int]]:
+    """Assigned assets and 60 months of ready assets for one unit: exactly the V1 generator, draw for draw."""
+    assigned = int(rng.integers(40, 201))
+    base = rng.uniform(0.72, 0.90)
+    trend = rng.uniform(-0.0006, 0.0006)
+    amp = rng.uniform(0.04, 0.08) if regime == "seasonal" else rng.uniform(0.0, 0.01)
+    phase = rng.uniform(0, 2 * np.pi)
+    shock_m = int(rng.integers(20, 56)) if regime == "shock" else -1
+    shock_d = rng.uniform(0.10, 0.25)
+    ready_series: list[int] = []
+    for m in range(N_MONTHS):
+        p = base + trend * m + amp * np.sin(2 * np.pi * m / 12 + phase)
+        if shock_m >= 0 and m >= shock_m:
+            p -= shock_d * max(0.0, 1 - (m - shock_m) / 6)
+        p = float(np.clip(p, 0.05, 0.99))
+        ready_series.append(int(rng.binomial(assigned, p)))
+    return assigned, ready_series
+
+
+def _unit_rows(
+    rows: dict[str, list[dict[str, str]]],
+    aux: np.random.Generator,
+    unit_id: str,
+    by_unit_alias: dict[str, dict[str, str]],
+    assigned: int,
+    ready_series: list[int],
+) -> None:
+    """Append one unit's monthly rows for all four sources; budget, maintenance and staffing follow readiness."""
+    planned_base = float(aux.uniform(0.8, 3.5)) * 1_000_000
+    authorised = int(aux.integers(80, 400))
+    fill = float(aux.uniform(0.86, 0.98))
+    for m in range(N_MONTHS):
+        label = month_label(m)
+        ready = ready_series[m]
+        pct = ready / assigned
+        rows["readiness"].append(
+            {
+                "unit": unit_id,
+                "month": label,
+                "ready_assets": str(ready),
+                "assigned_assets": str(assigned),
+                "record_id": f"RDY-{unit_id}-{label}",
+            }
+        )
+        month_of_year = (START_MONTH - 1 + m) % 12
+        planned = planned_base * (1.25 if month_of_year in (10, 11) else 1.0)
+        execution = float(np.clip(aux.normal(0.93, 0.04) - 0.6 * max(0.0, 0.85 - pct), 0.55, 1.08))
+        rows["budget"].append(
+            {
+                "cost_centre": by_unit_alias["budget"][unit_id],
+                "period": label,
+                "planned_aed": f"{planned:.2f}",
+                "actual_aed": f"{planned * execution:.2f}",
+                "currency": "AED",
+                "record_id": f"BDG-{unit_id}-{label}",
+            }
+        )
+        open_wo = int(max(0, aux.normal(assigned * (1 - pct) * 0.9, 2.5)))
+        closed_wo = int(max(0, aux.normal(assigned * 0.12, 3)))
+        backlog = float(max(0.0, aux.normal(4 + 40 * (1 - pct), 2.0)))
+        rows["maintenance"].append(
+            {
+                "depot_code": by_unit_alias["maintenance"][unit_id],
+                "month": label,
+                "open_work_orders": str(open_wo),
+                "closed_work_orders": str(closed_wo),
+                "backlog_days": f"{backlog:.1f}",
+                "record_id": f"MNT-{unit_id}-{label}",
+            }
+        )
+        assigned_staff = int(min(authorised, round(authorised * float(np.clip(aux.normal(fill, 0.015), 0.7, 1.0)))))
+        trained = round(assigned_staff * float(np.clip(aux.normal(0.88, 0.04), 0.6, 1.0)))
+        rows["personnel"].append(
+            {
+                "hr_unit": by_unit_alias["personnel"][unit_id],
+                "month": label,
+                "authorised": str(authorised),
+                "assigned": str(assigned_staff),
+                "trained": str(trained),
+                "record_id": f"PER-{unit_id}-{label}",
+            }
+        )
 
 
 def _add_probe_unit(rows: dict[str, list[dict[str, str]]], aux: np.random.Generator) -> None:

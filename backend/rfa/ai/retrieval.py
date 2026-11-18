@@ -15,7 +15,7 @@ import re
 import time
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Any
+from typing import Any, NamedTuple
 
 from rfa.ai.embed import Embedder, EmbeddingUnavailable
 from rfa.ai.prompt import EvidenceItem
@@ -88,71 +88,43 @@ def _chunk_item(row: dict[str, Any]) -> EvidenceItem:
     )
 
 
+class _Scope(NamedTuple):
+    """The job's unit, snapshot and answer language: every retrieval leg is filtered by them."""
+
+    unit_id: str
+    snapshot: str
+    language: str
+
+
 def retrieve(
     conn: Conn, embedder: Embedder, *, unit_id: str, snapshot: str, language: str, question: str, seconds_left: float
 ) -> Retrieval:
-    """Return up to five ranked items, at least one record card whenever any record leg found one."""
+    """Return up to five ranked items, at least one record card whenever any record leg found one.
+
+    Policy r2 fuses four ranked lists by reciprocal-rank fusion: card vectors, document vectors, any-word full text
+    and the latest card per source. All are filtered to the job's unit; a question that names no period searches the
+    last 12 months. If embedding fails twice, retrieval continues on keywords alone and is flagged as degraded.
+    """
     timings: dict[str, int] = {}
     t0 = time.perf_counter()
-    vector: list[float] | None = None
-    degraded = False
-    for attempt in (1, 2):
-        try:
-            vector = embedder.embed([question], timeout_s=min(3.0, max(0.5, seconds_left)))[0]
-            break
-        except EmbeddingUnavailable:
-            if attempt == 2 or seconds_left - (time.perf_counter() - t0) < 10:
-                degraded = True
-                break
+    vector, degraded = _embed_question(embedder, question, seconds_left)
     timings["embed"] = round((time.perf_counter() - t0) * 1000)
 
     t1 = time.perf_counter()
     items: dict[str, EvidenceItem] = {}
-    leg_a: list[str] = []
-    leg_b: list[str] = []
     since = None
     if not names_a_period(question):
         since = window_start(evidence_repo.latest_month(conn, unit_id=unit_id, snapshot=snapshot))
-    if vector is not None:
-        for row in evidence_repo.cards_by_vector(
-            conn, unit_id=unit_id, snapshot=snapshot, language=language, vector=vector, since=since
-        ):
-            items[row["evidence_id"]] = _card_item(row, unit_id, language)
-            leg_a.append(row["evidence_id"])
-        for row in evidence_repo.chunks_by_vector(conn, vector=vector):
-            if row["language"] == language:
-                items[row["chunk_id"]] = _chunk_item(row)
-                leg_b.append(row["chunk_id"])
-    ids = ids_query(question)
-    text_rows: list[tuple[float, str]] = []
-    for row in evidence_repo.cards_by_text(
-        conn, unit_id=unit_id, snapshot=snapshot, language=language, query=question, ids_query=ids, since=since
-    ):
-        items[row["evidence_id"]] = _card_item(row, unit_id, language)
-        text_rows.append((float(row["rank"]), row["evidence_id"]))
-    for row in evidence_repo.chunks_by_text(conn, language=language, query=question, ids_query=ids):
-        if row["language"] == language:
-            items[row["chunk_id"]] = _chunk_item(row)
-            text_rows.append((float(row["rank"]), row["chunk_id"]))
-    leg_c = [key for _, key in sorted(text_rows, key=lambda t: -t[0])]
+    where = _Scope(unit_id, snapshot, language)
+    leg_a, leg_b = _vector_legs(conn, where, vector, since, items) if vector is not None else ([], [])
+    leg_c = _text_leg(conn, where, question, since, items)
     leg_d: list[str] = []
     for row in evidence_repo.latest_cards_ranked(conn, unit_id=unit_id, snapshot=snapshot, language=language, vector=vector):
         items[row["evidence_id"]] = _card_item(row, unit_id, language)
         leg_d.append(row["evidence_id"])
     timings["search"] = round((time.perf_counter() - t1) * 1000)
 
-    fused = rrf([leg_a, leg_b, leg_c, leg_d])
-    top = [items[key] for key in fused[:TOP_K]]
-    record_hits = [items[key] for key in fused if items[key].kind == "record"]
-    if record_hits and not any(it.kind == "record" for it in top):
-        top = [*top[: TOP_K - 1], record_hits[0]]
-    if not record_hits:
-        # Keyword-only retrieval found no card: show the unit's latest card per source so the answer can still
-        # cite current figures (the result is flagged as degraded when embeddings failed).
-        latest = [
-            _card_item(r, unit_id, language) for r in evidence_repo.latest_cards(conn, unit_id=unit_id, snapshot=snapshot)
-        ]
-        top = (latest + top)[:TOP_K]
+    top = _select_top(conn, rrf([leg_a, leg_b, leg_c, leg_d]), items, where)
     return Retrieval(
         items=top,
         degraded=degraded,
@@ -165,3 +137,72 @@ def retrieve(
         },
         timings_ms=timings,
     )
+
+
+def _embed_question(embedder: Embedder, question: str, seconds_left: float) -> tuple[list[float] | None, bool]:
+    """The question's embedding, retried once; (None, True) when the embedder is unavailable."""
+    t0 = time.perf_counter()
+    for attempt in (1, 2):
+        try:
+            return embedder.embed([question], timeout_s=min(3.0, max(0.5, seconds_left)))[0], False
+        except EmbeddingUnavailable:
+            if attempt == 2 or seconds_left - (time.perf_counter() - t0) < 10:
+                break
+    return None, True
+
+
+def _vector_legs(
+    conn: Conn, where: _Scope, vector: list[float], since: date | None, items: dict[str, EvidenceItem]
+) -> tuple[list[str], list[str]]:
+    """Legs A and B: the unit's cards and the documents nearest to the question vector."""
+    leg_a: list[str] = []
+    leg_b: list[str] = []
+    for row in evidence_repo.cards_by_vector(
+        conn, unit_id=where.unit_id, snapshot=where.snapshot, language=where.language, vector=vector, since=since
+    ):
+        items[row["evidence_id"]] = _card_item(row, where.unit_id, where.language)
+        leg_a.append(row["evidence_id"])
+    for row in evidence_repo.chunks_by_vector(conn, vector=vector):
+        if row["language"] == where.language:
+            items[row["chunk_id"]] = _chunk_item(row)
+            leg_b.append(row["chunk_id"])
+    return leg_a, leg_b
+
+
+def _text_leg(conn: Conn, where: _Scope, question: str, since: date | None, items: dict[str, EvidenceItem]) -> list[str]:
+    """Leg C: any-word full-text matches over cards and documents, ranked by ts_rank."""
+    ids = ids_query(question)
+    text_rows: list[tuple[float, str]] = []
+    for row in evidence_repo.cards_by_text(
+        conn,
+        unit_id=where.unit_id,
+        snapshot=where.snapshot,
+        language=where.language,
+        query=question,
+        ids_query=ids,
+        since=since,
+    ):
+        items[row["evidence_id"]] = _card_item(row, where.unit_id, where.language)
+        text_rows.append((float(row["rank"]), row["evidence_id"]))
+    for row in evidence_repo.chunks_by_text(conn, language=where.language, query=question, ids_query=ids):
+        if row["language"] == where.language:
+            items[row["chunk_id"]] = _chunk_item(row)
+            text_rows.append((float(row["rank"]), row["chunk_id"]))
+    return [key for _, key in sorted(text_rows, key=lambda t: -t[0])]
+
+
+def _select_top(conn: Conn, fused: list[str], items: dict[str, EvidenceItem], where: _Scope) -> list[EvidenceItem]:
+    """The top five fused items, keeping at least one record card when any leg found one."""
+    top = [items[key] for key in fused[:TOP_K]]
+    record_hits = [items[key] for key in fused if items[key].kind == "record"]
+    if record_hits and not any(it.kind == "record" for it in top):
+        top = [*top[: TOP_K - 1], record_hits[0]]
+    if not record_hits:
+        # Keyword-only retrieval found no card: show the unit's latest card per source so the answer can still
+        # cite current figures (the result is flagged as degraded when embeddings failed).
+        latest = [
+            _card_item(r, where.unit_id, where.language)
+            for r in evidence_repo.latest_cards(conn, unit_id=where.unit_id, snapshot=where.snapshot)
+        ]
+        top = (latest + top)[:TOP_K]
+    return top

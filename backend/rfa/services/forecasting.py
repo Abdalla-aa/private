@@ -14,11 +14,11 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
 
-from rfa_contracts import CalibrationRow, ForecastRequest, SeriesPoint
+from rfa_contracts import CalibrationRow, ForecastRequest, ForecastResponse, SeriesPoint
 
 from rfa.ai.cards import forecast_card_id, forecast_values, render_forecast_card
 from rfa.config import Settings
-from rfa.db import Database
+from rfa.db import Conn, Database
 from rfa.errors import ProblemError, not_found
 from rfa.forecasting.client import (
     ForecastServiceClient,
@@ -109,7 +109,22 @@ class ForecastResult:
         )
 
 
+@dataclass
+class _UnitSeries:
+    """What every forecast for a unit needs from the current snapshot."""
+
+    unit_id: str
+    version: str
+    series: list[dict[str, Any]]
+    threshold: float
+    as_of_date: date
+    as_of: str
+    last_actual: float
+
+
 class ForecastingService:
+    """Serves forecasts from the cache, the forecast service or the labelled fallback (FR-04)."""
+
     def __init__(self, settings: Settings, client: ForecastServiceClient) -> None:
         self.settings = settings
         self.client = client
@@ -117,71 +132,101 @@ class ForecastingService:
     def get(
         self, db: Database, scope: list[str] | None, unit_id: str, *, timeout_s: float | None = None, use_cache: bool = True
     ) -> ForecastResult:
-        s = self.settings
-        with db.tx(scope) as conn:
-            snap = data_repo.current_snapshot(conn)
-            if snap is None:
-                raise ProblemError(503, "db_unavailable", "no published data snapshot yet")
-            version = snap["snapshot_version"]
-            series = data_repo.readiness_series(conn, unit_id, version)
-            if not series:
-                raise not_found("unit_not_found", "unit")
-            threshold = data_repo.effective_threshold(conn, unit_id, s.default_threshold_pct)
-            as_of_date: date = series[-1]["reporting_month"]
-            as_of = _ym(as_of_date)
-            last_actual = float(series[-1]["readiness_pct"])
-            if use_cache:
-                cached = data_repo.cached_forecast(conn, unit_id, as_of_date, version, s.forecast_policy, s.manifest_id)
-                if cached is not None:
-                    return ForecastResult(
-                        unit_id=unit_id,
-                        as_of=as_of,
-                        snapshot_version=version,
-                        policy=cached["policy_version"],
-                        manifest_id=cached["manifest_id"],
-                        model_used=cached["model_used"],
-                        model_spec=cached["model_spec"],
-                        band_method=cached["band_method"],
-                        quantiles=cached["quantiles"],
-                        history_months=cached["history_months"],
-                        short_history=cached["short_history"],
-                        fallback=cached["fallback"],
-                        clipped=cached["clipped"],
-                        run_id=str(cached["id"]),
-                        cache="hit",
-                        last_actual=last_actual,
-                        threshold=threshold,
-                        duration_ms=cached["duration_ms"],
-                        cv_mae=cached["cv_mae"] or {},
-                    )
-            calibration = data_repo.calibration_rows(conn, version, s.forecast_policy)
+        """The unit's forecast for the current snapshot.
 
-        values = [float(r["readiness_pct"]) for r in series]
+        Served from the cache when possible; otherwise from the forecast service within ``timeout_s``, or as the
+        labelled seasonal-naive fallback when the service is unavailable. Fallbacks are never cached.
+        """
+        with db.tx(scope) as conn:
+            unit = self._unit_series(conn, unit_id)
+            if use_cache and (hit := self._from_cache(conn, unit)) is not None:
+                return hit
+            calibration = data_repo.calibration_rows(conn, unit.version, self.settings.forecast_policy)
+        values = [float(r["readiness_pct"]) for r in unit.series]
         if len(values) < 24:
             raise ProblemError(422, "insufficient_history", f"{len(values)} months; at least 24 are required")
         started = time.perf_counter()
-        fallback = False
-        response = None
-        if len(calibration) == 12:
-            request = ForecastRequest(
-                request_id=uuid.uuid4().hex[:16],
-                unit_id=unit_id,
-                as_of=as_of,
-                horizon=12,
-                policy="auto-cv-v2",
-                snapshot_version=version,
-                series=[SeriesPoint(month=_ym(r["reporting_month"]), value=float(r["readiness_pct"])) for r in series[-240:]],
-                calibration=[CalibrationRow(h=r["h"], q10=r["q10"], q90=r["q90"]) for r in calibration],
-            )
-            try:
-                response = self.client.forecast(request, timeout_s=timeout_s or s.forecast_timeout_s)
-            except ForecastUnavailable as exc:
-                log.warning("forecast service unavailable; using fallback", extra={"reason": str(exc)})
-            except InsufficientHistory as exc:
-                raise ProblemError(422, "insufficient_history", str(exc)) from exc
-        else:
-            log.warning("no calibration rows for snapshot; using fallback", extra={"snapshot": version})
+        response = self._call_service(unit, calibration, timeout_s)
+        result = self._result(unit, values, response, started)
+        if not result.fallback:
+            with db.tx(scope) as conn:
+                result.run_id = data_repo.store_forecast(
+                    conn, self._cache_row(unit, result), self.settings.forecast_cache_ttl_h
+                )
+        return result
+
+    def _unit_series(self, conn: Conn, unit_id: str) -> _UnitSeries:
+        """The unit's readiness history and effective threshold in the current snapshot."""
+        snap = data_repo.current_snapshot(conn)
+        if snap is None:
+            raise ProblemError(503, "db_unavailable", "no published data snapshot yet")
+        version = snap["snapshot_version"]
+        series = data_repo.readiness_series(conn, unit_id, version)
+        if not series:
+            raise not_found("unit_not_found", "unit")
+        threshold = data_repo.effective_threshold(conn, unit_id, self.settings.default_threshold_pct)
+        as_of_date: date = series[-1]["reporting_month"]
+        return _UnitSeries(unit_id, version, series, threshold, as_of_date, _ym(as_of_date), float(series[-1]["readiness_pct"]))
+
+    def _from_cache(self, conn: Conn, unit: _UnitSeries) -> ForecastResult | None:
+        """The cached forecast for this unit, snapshot, policy and release, if there is one."""
+        s = self.settings
+        cached = data_repo.cached_forecast(conn, unit.unit_id, unit.as_of_date, unit.version, s.forecast_policy, s.manifest_id)
+        if cached is None:
+            return None
+        return ForecastResult(
+            unit_id=unit.unit_id,
+            as_of=unit.as_of,
+            snapshot_version=unit.version,
+            policy=cached["policy_version"],
+            manifest_id=cached["manifest_id"],
+            model_used=cached["model_used"],
+            model_spec=cached["model_spec"],
+            band_method=cached["band_method"],
+            quantiles=cached["quantiles"],
+            history_months=cached["history_months"],
+            short_history=cached["short_history"],
+            fallback=cached["fallback"],
+            clipped=cached["clipped"],
+            run_id=str(cached["id"]),
+            cache="hit",
+            last_actual=unit.last_actual,
+            threshold=unit.threshold,
+            duration_ms=cached["duration_ms"],
+            cv_mae=cached["cv_mae"] or {},
+        )
+
+    def _call_service(
+        self, unit: _UnitSeries, calibration: list[dict[str, Any]], timeout_s: float | None
+    ) -> ForecastResponse | None:
+        """Ask the forecast service; None means use the fallback (service unavailable or snapshot not calibrated)."""
+        if len(calibration) != 12:
+            log.warning("no calibration rows for snapshot; using fallback", extra={"snapshot": unit.version})
+            return None
+        request = ForecastRequest(
+            request_id=uuid.uuid4().hex[:16],
+            unit_id=unit.unit_id,
+            as_of=unit.as_of,
+            horizon=12,
+            policy="auto-cv-v2",
+            snapshot_version=unit.version,
+            series=[SeriesPoint(month=_ym(r["reporting_month"]), value=float(r["readiness_pct"])) for r in unit.series[-240:]],
+            calibration=[CalibrationRow(h=r["h"], q10=r["q10"], q90=r["q90"]) for r in calibration],
+        )
+        try:
+            return self.client.forecast(request, timeout_s=timeout_s or self.settings.forecast_timeout_s)
+        except ForecastUnavailable as exc:
+            log.warning("forecast service unavailable; using fallback", extra={"reason": str(exc)})
+            return None
+        except InsufficientHistory as exc:
+            raise ProblemError(422, "insufficient_history", str(exc)) from exc
+
+    def _result(
+        self, unit: _UnitSeries, values: list[float], response: ForecastResponse | None, started: float
+    ) -> ForecastResult:
+        """A fresh (cache-miss) result from the service response, or the seasonal-naive fallback."""
         if response is not None:
+            fallback = False
             quantiles = response.quantiles.model_dump()
             model_used, model_spec, band = response.model_used, response.model_spec, response.band_method
             short, clipped, cv_mae = response.short_history, response.clipped, response.cv_mae
@@ -190,13 +235,12 @@ class ForecastingService:
             quantiles = seasonal_naive_fallback(values)
             model_used, model_spec, band = "seasonal_naive", "SNAIVE(12) fallback", "seasonal_differences"
             short, clipped, cv_mae = len(values) < 36, False, {}
-        duration_ms = round((time.perf_counter() - started) * 1000)
-        result = ForecastResult(
-            unit_id=unit_id,
-            as_of=as_of,
-            snapshot_version=version,
-            policy=s.forecast_policy,
-            manifest_id=s.manifest_id,
+        return ForecastResult(
+            unit_id=unit.unit_id,
+            as_of=unit.as_of,
+            snapshot_version=unit.version,
+            policy=self.settings.forecast_policy,
+            manifest_id=self.settings.manifest_id,
             model_used=model_used,
             model_spec=model_spec,
             band_method=band,
@@ -207,32 +251,28 @@ class ForecastingService:
             clipped=clipped,
             run_id=uuid.uuid4().hex,
             cache="miss",
-            last_actual=last_actual,
-            threshold=threshold,
-            duration_ms=duration_ms,
+            last_actual=unit.last_actual,
+            threshold=unit.threshold,
+            duration_ms=round((time.perf_counter() - started) * 1000),
             cv_mae=cv_mae,
         )
-        if not fallback:
-            with db.tx(scope) as conn:
-                result.run_id = data_repo.store_forecast(
-                    conn,
-                    {
-                        "unit_id": unit_id,
-                        "as_of": as_of_date,
-                        "snapshot_version": version,
-                        "policy_version": s.forecast_policy,
-                        "manifest_id": s.manifest_id,
-                        "model_used": model_used,
-                        "model_spec": model_spec,
-                        "band_method": band,
-                        "quantiles": quantiles,
-                        "history_months": len(values),
-                        "short_history": short,
-                        "fallback": False,
-                        "clipped": clipped,
-                        "cv_mae": cv_mae,
-                        "duration_ms": duration_ms,
-                    },
-                    s.forecast_cache_ttl_h,
-                )
-        return result
+
+    def _cache_row(self, unit: _UnitSeries, result: ForecastResult) -> dict[str, Any]:
+        """The cache entry for a successful service forecast."""
+        return {
+            "unit_id": unit.unit_id,
+            "as_of": unit.as_of_date,
+            "snapshot_version": unit.version,
+            "policy_version": self.settings.forecast_policy,
+            "manifest_id": self.settings.manifest_id,
+            "model_used": result.model_used,
+            "model_spec": result.model_spec,
+            "band_method": result.band_method,
+            "quantiles": result.quantiles,
+            "history_months": result.history_months,
+            "short_history": result.short_history,
+            "fallback": False,
+            "clipped": result.clipped,
+            "cv_mae": result.cv_mae,
+            "duration_ms": result.duration_ms,
+        }

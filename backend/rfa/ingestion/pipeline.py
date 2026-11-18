@@ -98,6 +98,11 @@ class IngestionPipeline:
 
     # ------------------------------------------------------------------ the whole run
     def run(self, *, request_id: str = "scheduler", force: bool = False) -> IngestReport:
+        """Validate, stage and publish the four source exports as one new snapshot.
+
+        Idempotent per file: exports whose SHA-256 is already published are skipped unless ``force`` is set. Nothing
+        is published when a source's quarantine rate exceeds 5% or the embedding model is unavailable.
+        """
         timings: dict[str, float] = {}
         t0 = time.perf_counter()
         files_by_source = self.discover()
@@ -108,11 +113,58 @@ class IngestionPipeline:
         with self.db.tx() as conn:
             if not force and all(self._already_ingested(conn, s, shas[s]) for s in SOURCES):
                 return IngestReport(status="skipped", message="no new exports")
-            alias_rows = conn.execute("SELECT source, alias, unit_id FROM unit_alias").fetchall()
-        aliases: dict[str, dict[str, str]] = defaultdict(dict)
-        for r in alias_rows:
-            aliases[r["source"]][r["alias"]] = r["unit_id"]
+            aliases = self._aliases(conn)
 
+        outcomes, run_ids = self._validate_and_quarantine(files_by_source, shas, aliases)
+        timings["validate"] = round(time.perf_counter() - t0, 2)
+        rows_report = {
+            s: {"total": o.total, "accepted": len(o.accepted), "quarantined": len(o.quarantined)} for s, o in outcomes.items()
+        }
+        too_dirty = [s for s, o in outcomes.items() if o.quarantine_rate > MAX_QUARANTINE_RATE]
+        if too_dirty:
+            self._mark_runs(run_ids, "failed", f"quarantine rate above 5% in {', '.join(too_dirty)}")
+            return IngestReport(
+                status="failed",
+                rows=rows_report,
+                message=f"critical-field failures in {', '.join(too_dirty)}; nothing published",
+            )
+
+        t1 = time.perf_counter()
+        card_ids, new_cards = self._version_cards(self._render_cards(outcomes))
+        try:
+            self._stage(new_cards)
+        except EmbeddingUnavailable as exc:
+            self._mark_runs(run_ids, "failed", f"embedding unavailable: {exc}")
+            return IngestReport(
+                status="failed", rows=rows_report, message="embedding model unavailable; previous snapshot stays live"
+            )
+        timings["cards_and_embeddings"] = round(time.perf_counter() - t1, 2)
+
+        t2 = time.perf_counter()
+        version_label = self._publish(outcomes, shas, card_ids, run_ids, request_id, cards_new=len(new_cards))
+        timings["publish"] = round(time.perf_counter() - t2, 2)
+        log.info("snapshot published", extra={"snapshot": version_label, "cards_new": len(new_cards)})
+        return IngestReport(
+            status="published",
+            snapshot_version=version_label,
+            rows=rows_report,
+            cards_new=len(new_cards),
+            cards_total=len(card_ids),
+            timings_s=timings,
+        )
+
+    # ------------------------------------------------------------------ run steps
+    def _aliases(self, conn: Conn) -> dict[str, dict[str, str]]:
+        """Source-specific unit aliases, by source then alias."""
+        aliases: dict[str, dict[str, str]] = defaultdict(dict)
+        for r in conn.execute("SELECT source, alias, unit_id FROM unit_alias").fetchall():
+            aliases[r["source"]][r["alias"]] = r["unit_id"]
+        return aliases
+
+    def _validate_and_quarantine(
+        self, files_by_source: dict[str, Path], shas: dict[str, str], aliases: dict[str, dict[str, str]]
+    ) -> tuple[dict[str, ValidationOutcome], dict[str, str]]:
+        """Validate each export, record its ingestion run and quarantine the rejected rows with their reason codes."""
         outcomes: dict[str, ValidationOutcome] = {}
         run_ids: dict[str, str] = {}
         with self.db.tx() as conn:
@@ -137,21 +189,10 @@ class IngestionPipeline:
                 ) as copy:
                     for number, reason, raw in outcome.quarantined:
                         copy.write_row((run_ids[source], number, reason, json.dumps(raw)))
-        timings["validate"] = round(time.perf_counter() - t0, 2)
-        rows_report = {
-            s: {"total": o.total, "accepted": len(o.accepted), "quarantined": len(o.quarantined)} for s, o in outcomes.items()
-        }
-        too_dirty = [s for s, o in outcomes.items() if o.quarantine_rate > MAX_QUARANTINE_RATE]
-        if too_dirty:
-            self._mark_runs(run_ids, "failed", f"quarantine rate above 5% in {', '.join(too_dirty)}")
-            return IngestReport(
-                status="failed",
-                rows=rows_report,
-                message=f"critical-field failures in {', '.join(too_dirty)}; nothing published",
-            )
+        return outcomes, run_ids
 
-        # ------------------------------------------------------------------ cards and staging
-        t1 = time.perf_counter()
+    def _render_cards(self, outcomes: dict[str, ValidationOutcome]) -> list[Card]:
+        """Bilingual evidence cards for every unit, source and month, in month order."""
         cards: list[Card] = []
         by_unit: dict[str, dict[str, list[dict[str, Any]]]] = defaultdict(lambda: defaultdict(list))
         for source, outcome in outcomes.items():
@@ -161,6 +202,13 @@ class IngestionPipeline:
             for source, rows in sources.items():
                 rows.sort(key=lambda r: r["month"])
                 cards.extend(render_cards(unit_id, source, rows))
+        return cards
+
+    def _version_cards(self, cards: list[Card]) -> tuple[list[tuple[str, Card]], list[tuple[str, int, Card]]]:
+        """Give each card a versioned id: unchanged content keeps its version, changed content gets the next one.
+
+        Returns every card's id for the new snapshot, and the cards that are new or changed and must be embedded.
+        """
         with self.db.tx() as conn:
             existing = {
                 r["base"]: (r["version"], r["content_sha256"])
@@ -183,17 +231,19 @@ class IngestionPipeline:
                 continue
             new_cards.append((f"{card.base_id}@v{version}", version, card))
             card_ids.append((f"{card.base_id}@v{version}", card))
-        try:
-            self._stage(new_cards)
-        except EmbeddingUnavailable as exc:
-            self._mark_runs(run_ids, "failed", f"embedding unavailable: {exc}")
-            return IngestReport(
-                status="failed", rows=rows_report, message="embedding model unavailable; previous snapshot stays live"
-            )
-        timings["cards_and_embeddings"] = round(time.perf_counter() - t1, 2)
+        return card_ids, new_cards
 
-        # ------------------------------------------------------------------ publish (one transaction)
-        t2 = time.perf_counter()
+    def _publish(
+        self,
+        outcomes: dict[str, ValidationOutcome],
+        shas: dict[str, str],
+        card_ids: list[tuple[str, Card]],
+        run_ids: dict[str, str],
+        request_id: str,
+        *,
+        cards_new: int,
+    ) -> str:
+        """Publish the snapshot, its monthly data and its evidence in one transaction; returns the snapshot label."""
         readiness_months = [r["month"] for r in outcomes["readiness"].accepted if r["unit_id"] != PROBE_UNIT]
         as_of = max(readiness_months)
         quality = self._quality(outcomes, as_of)
@@ -235,18 +285,9 @@ class IngestionPipeline:
                 object_id=version_label,
                 request_id=request_id,
                 manifest_id=self.settings.manifest_id,
-                details={"cards_new": len(new_cards), "cards_total": len(card_ids), "as_of": as_of},
+                details={"cards_new": cards_new, "cards_total": len(card_ids), "as_of": as_of},
             )
-        timings["publish"] = round(time.perf_counter() - t2, 2)
-        log.info("snapshot published", extra={"snapshot": version_label, "cards_new": len(new_cards)})
-        return IngestReport(
-            status="published",
-            snapshot_version=version_label,
-            rows=rows_report,
-            cards_new=len(new_cards),
-            cards_total=len(card_ids),
-            timings_s=timings,
-        )
+        return version_label
 
     # ------------------------------------------------------------------ helpers
     def _mark_runs(self, run_ids: dict[str, str], status: str, message: str) -> None:

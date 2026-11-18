@@ -54,6 +54,7 @@ def build_context(settings: Settings) -> AppContext:
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
+    """Build the API: logging, lifespan, request context, problem-document errors, routers and health endpoints."""
     settings = settings or get_settings()
     configure_logging(settings.log_level)
 
@@ -72,11 +73,29 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(
         title="RFA API",
         version=__version__,
+        description=API_DESCRIPTION,
         lifespan=lifespan,
         docs_url="/api/docs" if docs else None,
         redoc_url=None,
         openapi_url="/api/openapi.json" if docs else None,
     )
+    _add_request_context(app)
+    _add_error_handlers(app)
+    for router in (auth.router, units.router, assistant.router, briefs.router, admin.router):
+        app.include_router(router, prefix="/api/v1")
+    _add_operational_routes(app, settings)
+    return app
+
+
+API_DESCRIPTION = (
+    "HTTP API of RFA (interfaces I1-I13 in the architecture). Authentication is an opaque session cookie; every "
+    "state-changing request must send the session's CSRF token in `X-CSRF-Token`. Errors are RFC 9457 problem "
+    "documents with a stable `code`. Unit-scoped data is filtered by row-level security as well as by these checks."
+)
+
+
+def _add_request_context(app: FastAPI) -> None:
+    """Request id, latency metric and the security headers every API response carries."""
 
     @app.middleware("http")
     async def request_context(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
@@ -91,6 +110,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         return response
+
+
+def _add_error_handlers(app: FastAPI) -> None:
+    """Map every error to a problem document; unexpected errors are logged and never leak details."""
 
     @app.exception_handler(ProblemError)
     async def problem_handler(_: Request, exc: ProblemError) -> JSONResponse:
@@ -119,8 +142,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         log.exception("unhandled error")
         return _problem(500, "internal_error", "unexpected error; the request id identifies it in the logs")
 
-    for router in (auth.router, units.router, assistant.router, briefs.router, admin.router):
-        app.include_router(router, prefix="/api/v1")
+
+def _add_operational_routes(app: FastAPI, settings: Settings) -> None:
+    """Liveness, readiness (I13) and Prometheus metrics; not part of the public API schema."""
 
     @app.get("/health/live", include_in_schema=False)
     def live() -> dict[str, str]:
@@ -150,5 +174,3 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         ctx: AppContext = request.app.state.ctx
         HASH_ACTIVE.set(ctx.hasher.active)
         return PlainTextResponse(generate_latest().decode(), media_type=CONTENT_TYPE_LATEST)
-
-    return app

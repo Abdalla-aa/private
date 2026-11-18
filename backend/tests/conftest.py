@@ -157,7 +157,7 @@ def forecast_url(pg_database: dict[str, str]) -> Iterator[str]:
         stderr=sys.stderr,
     )
     url = f"http://127.0.0.1:{port}"
-    for _ in range(100):
+    for _ in range(300):  # up to ~30 s: a cold start imports statsmodels, pandas and NumPy
         try:
             if httpx.get(url + "/health", timeout=0.5).status_code == 200:
                 break
