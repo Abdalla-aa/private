@@ -93,11 +93,12 @@ def _chunk_item(row: dict[str, Any]) -> EvidenceItem:
 
 
 class _Scope(NamedTuple):
-    """The job's unit, snapshot and answer language: every retrieval leg is filtered by them."""
+    """The job's unit, snapshot and answer language, which filter every leg, and the question's embedding model."""
 
     unit_id: str
     snapshot: str
     language: str
+    embed_model: str
 
 
 def retrieve(
@@ -107,7 +108,8 @@ def retrieve(
 
     Policy r2 fuses four ranked lists by reciprocal-rank fusion: card vectors, document vectors, any-word full text
     and the latest card per source. All are filtered to the job's unit; a question that names no period searches the
-    last 12 months. If embedding fails twice, retrieval continues on keywords alone and is flagged as degraded.
+    last 12 months. If embedding fails twice, retrieval continues on keywords alone and is flagged as degraded; the
+    same flag is set when the unit's cards were embedded by another model than the question (before re-ingestion).
     """
     timings: dict[str, int] = {}
     t0 = time.perf_counter()
@@ -119,14 +121,20 @@ def retrieve(
     since = None
     if not names_a_period(question):
         since = window_start(evidence_repo.latest_month(conn, unit_id=unit_id, snapshot=snapshot))
-    where = _Scope(unit_id, snapshot, language)
+    where = _Scope(unit_id, snapshot, language, embedder.name)
     leg_a, leg_b = _vector_legs(conn, where, vector, since, items) if vector is not None else ([], [])
     leg_c = _text_leg(conn, where, question, since, items)
     leg_d: list[str] = []
-    for row in evidence_repo.latest_cards_ranked(conn, unit_id=unit_id, snapshot=snapshot, language=language, vector=vector):
+    for row in evidence_repo.latest_cards_ranked(
+        conn, unit_id=unit_id, snapshot=snapshot, language=language, vector=vector, embed_model=embedder.name
+    ):
         items[row["evidence_id"]] = _card_item(row, unit_id, language)
         leg_d.append(row["evidence_id"])
     timings["search"] = round((time.perf_counter() - t1) * 1000)
+    if vector is not None and leg_d and not leg_a:
+        # The unit has cards, but none with vectors from this embedding model: the model was changed and the next
+        # ingestion has not re-embedded them yet. Keywords and recency still work; say that retrieval was degraded.
+        degraded = True
 
     top = _select_top(conn, rrf([leg_a, leg_b, leg_c, leg_d]), items, where)
     return Retrieval(
@@ -162,11 +170,17 @@ def _vector_legs(
     leg_a: list[str] = []
     leg_b: list[str] = []
     for row in evidence_repo.cards_by_vector(
-        conn, unit_id=where.unit_id, snapshot=where.snapshot, language=where.language, vector=vector, since=since
+        conn,
+        unit_id=where.unit_id,
+        snapshot=where.snapshot,
+        language=where.language,
+        vector=vector,
+        embed_model=where.embed_model,
+        since=since,
     ):
         items[row["evidence_id"]] = _card_item(row, where.unit_id, where.language)
         leg_a.append(row["evidence_id"])
-    for row in evidence_repo.chunks_by_vector(conn, vector=vector):
+    for row in evidence_repo.chunks_by_vector(conn, vector=vector, embed_model=where.embed_model):
         if row["language"] == where.language:
             items[row["chunk_id"]] = _chunk_item(row)
             leg_b.append(row["chunk_id"])

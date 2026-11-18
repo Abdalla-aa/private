@@ -71,3 +71,67 @@ def test_calibration_and_prewarm(seeded, superuser_conn):
     assert rows == 12
     warm = seeded["prewarm"]
     assert warm == {**warm, "units": 9, "ok": 9, "error": 0, "fallback": 0}  # 8 units + U99
+
+
+class _OtherModel:
+    """The hashing stand-in under another model's name: same vectors, but not comparable by the rules."""
+
+    name = "other-model"
+    is_mock = True
+
+    def embed(self, texts: list[str], timeout_s: float = 0.0) -> list[list[float]]:
+        from rfa.ai.embed import HashingEmbedder
+
+        return HashingEmbedder().embed(texts, timeout_s)
+
+
+def test_every_vector_records_its_embedding_model(seeded, superuser_conn):
+    from rfa.ai.embed import HashingEmbedder
+
+    for table in ("evidence_item", "document_chunk"):
+        models = dict(superuser_conn.execute(f"SELECT embed_model, count(*) FROM {table} GROUP BY 1").fetchall())
+        assert set(models) == {HashingEmbedder.name}, table
+
+
+def test_a_model_change_makes_the_next_run_embed_again(seeded):
+    from rfa.ai.embed import HashingEmbedder
+    from rfa.config import get_settings
+    from rfa.db import Database
+    from rfa.ingestion.pipeline import IngestionPipeline
+
+    settings = get_settings()
+    db = Database(settings.dsn("ingest"), name="ingest-model-check", max_size=1)
+    db.open()
+    try:
+        with db.tx() as conn:
+            assert not IngestionPipeline(settings, db, HashingEmbedder())._current_cards_from_another_model(conn)
+            assert IngestionPipeline(settings, db, _OtherModel())._current_cards_from_another_model(conn)
+    finally:
+        db.close()
+
+
+def test_retrieval_compares_only_vectors_of_the_model_in_use(seeded):
+    """As the worker, under RLS: vectors from another model are never compared, and the result says so."""
+    from rfa.ai.embed import HashingEmbedder
+    from rfa.ai.retrieval import retrieve
+    from rfa.config import get_settings
+    from rfa.db import Database
+
+    settings = get_settings()
+    db = Database(settings.dsn("worker"), name="worker-retrieval", max_size=1)
+    db.open()
+    question = "How has readiness changed over the last months?"
+    try:
+        with db.tx(["U01"]) as conn:
+            same = retrieve(
+                conn, HashingEmbedder(), unit_id="U01", snapshot="synth-v1", language="en", question=question, seconds_left=30
+            )
+            other = retrieve(
+                conn, _OtherModel(), unit_id="U01", snapshot="synth-v1", language="en", question=question, seconds_left=30
+            )
+    finally:
+        db.close()
+    assert same.legs["vector_cards"] > 0 and same.legs["vector_documents"] > 0 and not same.degraded
+    assert other.legs["vector_cards"] == 0 and other.legs["vector_documents"] == 0
+    assert other.degraded  # keywords and recency only, until the next ingestion re-embeds the cards
+    assert other.items and all(item.unit_id in ("U01", None) for item in other.items)

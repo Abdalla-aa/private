@@ -8,7 +8,7 @@ from rfa.ai.retrieval import ids_query, rrf
 from rfa.ai.validator import numbers
 from rfa.forecasting.client import InsufficientHistory, compute_flags, seasonal_naive_fallback
 from rfa.ingestion.generator import generate, month_label
-from rfa.ingestion.pipeline import _psi, chunk_document
+from rfa.ingestion.pipeline import _psi, card_version, chunk_document, document_index_version
 from rfa.ingestion.validation import validate_rows
 
 
@@ -138,3 +138,19 @@ def test_rrf_and_identifier_query():
     assert fused[:2] == ["a", "c"]
     assert ids_query("Backlog at U12 per DOC-PLN-004 and MNT data") == "doc-pln-004 | mnt | u12"
     assert ids_query("no identifiers here") == ""
+
+
+def test_card_versions_pair_one_text_with_one_models_vectors():
+    assert card_version(None, "sha-a", "bge-m3") == (1, True)  # new card
+    assert card_version((3, "sha-a", "bge-m3"), "sha-a", "bge-m3") == (3, False)  # unchanged: keep, no embedding
+    assert card_version((3, "sha-a", "bge-m3"), "sha-b", "bge-m3") == (4, True)  # new text
+    assert card_version((3, "sha-a", "hashing-1024 (mock)"), "sha-a", "bge-m3") == (4, True)  # other model's vectors
+    assert card_version((3, "sha-a", "unrecorded"), "sha-a", "bge-m3") == (4, True)  # written before migration 0003
+
+
+def test_document_index_version_covers_documents_and_model():
+    base = document_index_version(["d1", "d2"], "bge-m3")
+    assert base.startswith("idx-") and len(base) == 12
+    assert document_index_version(["d1", "d2"], "bge-m3") == base
+    assert document_index_version(["d1", "d3"], "bge-m3") != base
+    assert document_index_version(["d1", "d2"], "hashing-1024 (mock)") != base

@@ -39,6 +39,11 @@ architecture of document v1.2, with the deviations listed in the traceability ma
 
 ### Fixed
 
+- Switching the embedding model (the hashing stand-in to `bge-m3`) did not re-embed anything: card versions and
+  the document index version depended on the text only, so `rfa ingest --force` kept the old vectors and question
+  vectors were compared with another model's. Every vector now records its model (migration 0003); a model
+  change gives cards a new version and the documents a new index version at the next ingestion, and until then
+  retrieval skips the other model's vectors and flags the answer as degraded.
 - `make install` no longer runs `uv sync --frozen` in `contracts/`, which has no lockfile of its own and failed on
   a fresh clone; the shared package is installed by each service, and it now declares a pydantic version range
   instead of an exact pin, so the services' lockfiles decide the version.

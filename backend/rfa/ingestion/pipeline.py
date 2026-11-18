@@ -72,6 +72,26 @@ def _psi(reference: list[float], current: list[float], bins: int = 10) -> float:
     return round(float(np.sum((cur_hist - ref_hist) * np.log(cur_hist / ref_hist))), 4)
 
 
+def card_version(previous: tuple[int, str, str] | None, content_sha256: str, embed_model: str) -> tuple[int, bool]:
+    """The version a card gets, and whether it must be embedded.
+
+    ``previous`` is the newest stored (version, content hash, embedding model) of the same card. Unchanged text with
+    vectors from the model in use keeps its version; new text, or vectors from another model, get the next version, so
+    every stored version pairs one text with one model's vectors and older snapshots keep theirs.
+    """
+    if previous is None:
+        return 1, True
+    version, sha, model = previous
+    if sha == content_sha256 and model == embed_model:
+        return version, False
+    return version + 1, True
+
+
+def document_index_version(document_shas: list[str], embed_model: str) -> str:
+    """The document index version: it changes when any document or the embedding model changes."""
+    return "idx-" + hashlib.sha256("\n".join([embed_model, *document_shas]).encode()).hexdigest()[:8]
+
+
 class IngestionPipeline:
     """Validates, quarantines, versions and publishes the four exports as snapshots (FR-02)."""
 
@@ -100,12 +120,24 @@ class IngestionPipeline:
         ).fetchone()
         return row is not None
 
+    def _current_cards_from_another_model(self, conn: Conn) -> bool:
+        """True when cards of the current snapshot carry vectors from another embedding model than the one in use."""
+        row = conn.execute(
+            """SELECT EXISTS (SELECT 1 FROM data_snapshot d
+                                JOIN snapshot_evidence s ON s.snapshot_version = d.snapshot_version
+                                JOIN evidence_item e ON e.evidence_id = s.evidence_id
+                               WHERE d.is_current AND e.embed_model <> %s) AS stale""",
+            (self.embedder.name,),
+        ).fetchone()
+        return bool(row and row["stale"])
+
     # ------------------------------------------------------------------ the whole run
     def run(self, *, request_id: str = "scheduler", force: bool = False) -> IngestReport:
         """Validate, stage and publish the four source exports as one new snapshot.
 
-        Idempotent per file: exports whose SHA-256 is already published are skipped unless ``force`` is set. Nothing
-        is published when a source's quarantine rate exceeds 5% or the embedding model is unavailable.
+        Idempotent per file: exports whose SHA-256 is already published are skipped unless ``force`` is set, or the
+        current snapshot's cards were embedded by another model than the one in use (then they are embedded again).
+        Nothing is published when a source's quarantine rate exceeds 5% or the embedding model is unavailable.
         """
         timings: dict[str, float] = {}
         t0 = time.perf_counter()
@@ -115,8 +147,11 @@ class IngestionPipeline:
             return IngestReport(status="skipped", message=f"no export yet for: {', '.join(missing)}")
         shas = {s: _sha256_file(p) for s, p in files_by_source.items()}
         with self.db.tx() as conn:
-            if not force and all(self._already_ingested(conn, s, shas[s]) for s in SOURCES):
-                return IngestReport(status="skipped", message="no new exports")
+            unchanged = all(self._already_ingested(conn, s, shas[s]) for s in SOURCES)
+            if unchanged and not force:
+                if not self._current_cards_from_another_model(conn):
+                    return IngestReport(status="skipped", message="no new exports")
+                log.info("embedding model changed: embedding the current exports again", extra={"model": self.embedder.name})
             aliases = self._aliases(conn)
 
         outcomes, run_ids = self._validate_and_quarantine(files_by_source, shas, aliases)
@@ -209,32 +244,28 @@ class IngestionPipeline:
         return cards
 
     def _version_cards(self, cards: list[Card]) -> tuple[list[tuple[str, Card]], list[tuple[str, int, Card]]]:
-        """Give each card a versioned id: unchanged content keeps its version, changed content gets the next one.
+        """Give each card a versioned id (see ``card_version``).
 
-        Returns every card's id for the new snapshot, and the cards that are new or changed and must be embedded.
+        Returns every card's id for the new snapshot, and the cards that are new, changed or embedded by another
+        model, which must be embedded now.
         """
         with self.db.tx() as conn:
             existing = {
-                r["base"]: (r["version"], r["content_sha256"])
+                r["base"]: (r["version"], r["content_sha256"], r["embed_model"])
                 for r in conn.execute(
                     """SELECT DISTINCT ON (split_part(evidence_id, '@', 1)) split_part(evidence_id, '@', 1) AS base,
-                              version, content_sha256
+                              version, content_sha256, embed_model
                          FROM evidence_item ORDER BY split_part(evidence_id, '@', 1), version DESC"""
                 ).fetchall()
             }
         card_ids: list[tuple[str, Card]] = []
         new_cards: list[tuple[str, int, Card]] = []
         for card in cards:
-            prev = existing.get(card.base_id)
-            if prev is None:
-                version = 1
-            elif prev[1] != card.content_sha256:
-                version = prev[0] + 1
-            else:
-                card_ids.append((f"{card.base_id}@v{prev[0]}", card))
-                continue
-            new_cards.append((f"{card.base_id}@v{version}", version, card))
-            card_ids.append((f"{card.base_id}@v{version}", card))
+            version, must_embed = card_version(existing.get(card.base_id), card.content_sha256, self.embedder.name)
+            card_id = f"{card.base_id}@v{version}"
+            card_ids.append((card_id, card))
+            if must_embed:
+                new_cards.append((card_id, version, card))
         return card_ids, new_cards
 
     def _publish(
@@ -263,9 +294,9 @@ class IngestionPipeline:
             self._copy_monthly(conn, outcomes, version_label)
             conn.execute(
                 """INSERT INTO evidence_item (evidence_id, unit_id, source, reporting_month, version, content_sha256,
-                                              body_en, body_ar, emb_en, emb_ar)
+                                              body_en, body_ar, emb_en, emb_ar, embed_model)
                    SELECT evidence_id, unit_id, source, reporting_month, version, content_sha256, body_en, body_ar,
-                          emb_en, emb_ar FROM evidence_item_staging
+                          emb_en, emb_ar, embed_model FROM evidence_item_staging
                    ON CONFLICT (evidence_id) DO NOTHING"""
             )
             with conn.cursor().copy("COPY snapshot_evidence (snapshot_version, evidence_id, unit_id) FROM STDIN") as cp:
@@ -302,7 +333,7 @@ class IngestionPipeline:
             )
 
     def _stage(self, new_cards: list[tuple[str, int, Card]]) -> None:
-        """Embed new or changed cards (both languages) and write them to staging; raises before any publish."""
+        """Embed new or changed cards (both languages) and stage them with the model's name; raises before any publish."""
         with self.db.tx() as conn:
             conn.execute("DELETE FROM evidence_item_staging")
         batch = 256
@@ -317,11 +348,11 @@ class IngestionPipeline:
                     conn.cursor() as cur,
                     cur.copy(
                         """COPY evidence_item_staging (evidence_id, unit_id, source, reporting_month, version,
-                                                   content_sha256, body_en, body_ar, emb_en, emb_ar)
+                                                   content_sha256, body_en, body_ar, emb_en, emb_ar, embed_model)
                        FROM STDIN WITH (FORMAT BINARY)"""
                     ) as copy,
                 ):
-                    copy.set_types(["text", "text", "text", "date", "int4", "text", "text", "text", "vector", "vector"])
+                    copy.set_types(["text", "text", "text", "date", "int4", "text", "text", "text", "vector", "vector", "text"])
                     for (evidence_id, version, card), v_en, v_ar in zip(chunk, en, ar, strict=True):
                         copy.write_row(
                             (
@@ -335,6 +366,7 @@ class IngestionPipeline:
                                 card.body_ar,
                                 np.asarray(v_en, dtype=np.float32),
                                 np.asarray(v_ar, dtype=np.float32),
+                                self.embedder.name,
                             )
                         )
 
@@ -452,7 +484,7 @@ def chunk_document(doc_id: str, text: str, target: int = 300, maximum: int = 350
 
 
 def index_documents(settings: Settings, db: Database, embedder: Embedder) -> dict[str, Any]:
-    """(Re)build the document index when the document set changed; returns a small report."""
+    """(Re)build the document index when the document set or the embedding model changed; returns a small report."""
     folder = _documents_dir(settings)
     docs = []
     for path in sorted(folder.glob("*.md")):
@@ -462,7 +494,7 @@ def index_documents(settings: Settings, db: Database, embedder: Embedder) -> dic
             raise ValueError(f"{path.name}: missing front matter")
         meta = dict(line.split(": ", 1) for line in meta_match.group(1).splitlines() if ": " in line)
         docs.append((meta, text[meta_match.end() :], hashlib.sha256(text.encode()).hexdigest()))
-    index_version = "idx-" + hashlib.sha256("".join(d[2] for d in docs).encode()).hexdigest()[:8]
+    index_version = document_index_version([d[2] for d in docs], embedder.name)
     with db.tx() as conn:
         row = conn.execute("SELECT max(index_version) AS v, count(*) AS n FROM document_chunk").fetchone()
         if row and row["v"] == index_version:
@@ -485,8 +517,8 @@ def index_documents(settings: Settings, db: Database, embedder: Embedder) -> dic
         for (meta, _, ordinal, heading, chunk), vec in zip(rows, vectors, strict=True):
             conn.execute(
                 """INSERT INTO document_chunk (chunk_id, doc_id, ordinal, heading, body, language, index_version,
-                                               embedding)
-                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
+                                               embedding, embed_model)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
                 (
                     f"{meta['id']}#c{ordinal}@v1",
                     meta["id"],
@@ -496,6 +528,7 @@ def index_documents(settings: Settings, db: Database, embedder: Embedder) -> dic
                     meta["language"],
                     index_version,
                     np.asarray(vec, dtype=np.float32),
+                    embedder.name,
                 ),
             )
     return {"status": "indexed", "index_version": index_version, "chunks": len(rows), "documents": len(docs)}

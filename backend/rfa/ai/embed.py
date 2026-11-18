@@ -2,7 +2,10 @@
 
 The hashing embedder is NOT semantic: it hashes normalised word unigrams and bigrams into 1,024 dimensions. It
 exists so that the full pipeline (vector columns, exact and HNSW search, rank fusion) runs and is testable on
-machines without a model. Every result produced with it records ``embed_model = hashing-1024 (mock)``.
+machines without a model.
+
+Every stored vector records the ``name`` of the embedder that produced it (``bge-m3``, or ``hashing-1024 (mock)``
+for the stand-in), and retrieval compares only vectors of the model in use: two models' vectors are not comparable.
 """
 
 from __future__ import annotations
