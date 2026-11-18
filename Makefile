@@ -86,7 +86,7 @@ dev-down: ## stop the native stack
 	scripts/dev-stack.sh down
 
 # ------------------------------------------------------------------ quality gates
-.PHONY: test test-backend test-forecast test-web lint audit e2e load eval
+.PHONY: test test-backend test-forecast test-web lint audit e2e load eval api-docs
 test: test-forecast test-backend test-web ## all unit and integration tests
 
 test-backend: ## backend unit + integration tests with coverage (integration needs PostgreSQL)
@@ -102,6 +102,9 @@ lint: ## ruff, mypy (strict), import-linter, tsc, eslint, prettier
 	cd backend && uv run --frozen ruff check rfa tests && uv run --frozen ruff format --check rfa tests && uv run --frozen mypy rfa && uv run --frozen lint-imports
 	cd forecast && uv run --frozen ruff check rfa_forecast tests && uv run --frozen ruff format --check rfa_forecast tests && uv run --frozen mypy rfa_forecast
 	cd frontend && pnpm exec tsc --noEmit && pnpm exec eslint src && pnpm exec prettier --check src
+
+api-docs: ## regenerate docs/api.md and docs/api/openapi.json from the code
+	backend/.venv/bin/python scripts/api_docs.py
 
 audit: ## dependency vulnerability audit and secret scan
 	cd backend && uv run --frozen pip-audit --progress-spinner off

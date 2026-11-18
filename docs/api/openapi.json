@@ -1,0 +1,3881 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "RFA API",
+    "description": "HTTP API of RFA (interfaces I1-I13 in the architecture). Authentication is an opaque session cookie; every state-changing request must send the session's CSRF token in `X-CSRF-Token`. Errors are RFC 9457 problem documents with a stable `code`. Unit-scoped data is filtered by row-level security as well as by these checks.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Login",
+        "description": "Sign in. Sets the session cookie and returns the CSRF token for later state-changing requests.\n\nA wrong password and an unknown user get the same 401; when all password-hashing slots are busy the answer is 429.",
+        "operationId": "login_api_v1_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Logout",
+        "description": "Sign out: revokes the session at once and clears the cookie.",
+        "operationId": "logout_api_v1_auth_logout_post",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Me",
+        "description": "The signed-in user: role, permitted units, whether the assistant is enabled and which model mode runs.",
+        "operationId": "me_api_v1_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/password": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Change Password",
+        "description": "Change the caller's password; required at first sign-in for administrator-set passwords.",
+        "operationId": "change_password_api_v1_auth_password_post",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordChangeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/units": {
+      "get": {
+        "tags": [
+          "units"
+        ],
+        "summary": "List Units",
+        "description": "The units the caller may see.",
+        "operationId": "list_units_api_v1_units_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UnitOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Units Api V1 Units Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/units/{unit_id}/readiness": {
+      "get": {
+        "tags": [
+          "units"
+        ],
+        "summary": "Unit Readiness",
+        "description": "Monthly readiness history for a unit, with the data quality of the current snapshot (FR-03).",
+        "operationId": "unit_readiness_api_v1_units__unit_id__readiness_get",
+        "parameters": [
+          {
+            "name": "unit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Unit Id"
+            }
+          },
+          {
+            "name": "months",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 240,
+              "minimum": 1,
+              "default": 60,
+              "title": "Months"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/units/{unit_id}/context": {
+      "get": {
+        "tags": [
+          "units"
+        ],
+        "summary": "Unit Context",
+        "description": "Budget, maintenance and personnel context series for a unit. Analysts and leaders.",
+        "operationId": "unit_context_api_v1_units__unit_id__context_get",
+        "parameters": [
+          {
+            "name": "unit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Unit Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitContextOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/units/{unit_id}/forecast": {
+      "get": {
+        "tags": [
+          "units"
+        ],
+        "summary": "Unit Forecast",
+        "description": "Forecast for 3, 6 or 12 months with the 80% interval, threshold flags and provenance (FR-04, FR-05).\n\nServed from the cache when possible; the labelled seasonal-naive fallback is returned when the forecast service is\nunavailable.",
+        "operationId": "unit_forecast_api_v1_units__unit_id__forecast_get",
+        "parameters": [
+          {
+            "name": "unit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Unit Id"
+            }
+          },
+          {
+            "name": "horizon",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "3, 6 or 12 months",
+              "default": 6,
+              "title": "Horizon"
+            },
+            "description": "3, 6 or 12 months"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assistant/jobs": {
+      "post": {
+        "tags": [
+          "assistant"
+        ],
+        "summary": "Submit",
+        "description": "Ask a question about a permitted unit (FR-06). Returns 202 with the queued job, or 429/503 with Retry-After.\n\nAn Idempotency-Key makes the request safe to repeat: the same body replays the original response, a different body\nis refused. Analysts only.",
+        "operationId": "submit_api_v1_assistant_jobs_post",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobAccepted"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "assistant"
+        ],
+        "summary": "My Jobs",
+        "description": "The caller's recent questions, newest first, with their status.",
+        "operationId": "my_jobs_api_v1_assistant_jobs_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/JobSummary"
+                  },
+                  "title": "Response My Jobs Api V1 Assistant Jobs Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assistant/jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "assistant"
+        ],
+        "summary": "Get Job",
+        "description": "One of the caller's jobs; once succeeded, the labelled answer, its evidence and the check results.",
+        "operationId": "get_job_api_v1_assistant_jobs__job_id__get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assistant/jobs/{job_id}/cancel": {
+      "post": {
+        "tags": [
+          "assistant"
+        ],
+        "summary": "Cancel",
+        "description": "Cancel one of the caller's queued jobs; a running job finishes within its deadline instead (409).",
+        "operationId": "cancel_api_v1_assistant_jobs__job_id__cancel_post",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Cancel Api V1 Assistant Jobs  Job Id  Cancel Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/briefs": {
+      "get": {
+        "tags": [
+          "briefs"
+        ],
+        "summary": "List Briefs",
+        "description": "Briefs the caller may see, filterable by unit and status; leaders see approved briefs only.",
+        "operationId": "list_briefs_api_v1_briefs_get",
+        "parameters": [
+          {
+            "name": "unit_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Unit Id"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "approved",
+                    "rejected"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BriefList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "briefs"
+        ],
+        "summary": "Create Brief",
+        "description": "Create a draft brief for a unit, optionally from an assistant answer whose evidence it freezes.",
+        "operationId": "create_brief_api_v1_briefs_post",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BriefCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BriefOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/briefs/{brief_id}": {
+      "get": {
+        "tags": [
+          "briefs"
+        ],
+        "summary": "Get Brief",
+        "description": "A brief with its current revision, history and the caller's allowed actions.",
+        "operationId": "get_brief_api_v1_briefs__brief_id__get",
+        "parameters": [
+          {
+            "name": "brief_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Brief Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BriefOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "briefs"
+        ],
+        "summary": "Edit Brief",
+        "description": "Save a new revision. Send the current revision number in If-Match; a stale or missing one gets 409.",
+        "operationId": "edit_brief_api_v1_briefs__brief_id__patch",
+        "parameters": [
+          {
+            "name": "brief_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Brief Id"
+            }
+          },
+          {
+            "name": "if-match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BriefPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BriefOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/briefs/{brief_id}/autosave": {
+      "put": {
+        "tags": [
+          "briefs"
+        ],
+        "summary": "Autosave",
+        "description": "Store an unsaved draft of the caller's edit without creating a revision.",
+        "operationId": "autosave_api_v1_briefs__brief_id__autosave_put",
+        "parameters": [
+          {
+            "name": "brief_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Brief Id"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BriefAutosave"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/briefs/{brief_id}/transitions": {
+      "post": {
+        "tags": [
+          "briefs"
+        ],
+        "summary": "Transition",
+        "description": "Approve or reject a submitted revision (FR-07).\n\nApproval of an AI-assisted brief by anyone who wrote a revision since it became AI-assisted is refused by the\nservice and, independently, by the database trigger ``rfa_four_eyes`` (RF001).",
+        "operationId": "transition_api_v1_briefs__brief_id__transitions_post",
+        "parameters": [
+          {
+            "name": "brief_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Brief Id"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransitionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransitionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/briefs/{brief_id}/revisions/{revision_no}/evidence": {
+      "get": {
+        "tags": [
+          "briefs"
+        ],
+        "summary": "Revision Evidence",
+        "description": "The evidence frozen into one revision, exactly as it was when the revision was saved.",
+        "operationId": "revision_evidence_api_v1_briefs__brief_id__revisions__revision_no__evidence_get",
+        "parameters": [
+          {
+            "name": "brief_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Brief Id"
+            }
+          },
+          {
+            "name": "revision_no",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Revision No"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FrozenEvidence"
+                  },
+                  "title": "Response Revision Evidence Api V1 Briefs  Brief Id  Revisions  Revision No  Evidence Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evidence/{evidence_id}": {
+      "get": {
+        "tags": [
+          "briefs"
+        ],
+        "summary": "Evidence",
+        "description": "One evidence item the caller may see, for the citation drawer.",
+        "operationId": "evidence_api_v1_evidence__evidence_id__get",
+        "parameters": [
+          {
+            "name": "evidence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Evidence Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Users",
+        "description": "List all accounts with their roles, unit assignments and status. Administrator only.",
+        "operationId": "list_users_api_v1_admin_users_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserOut"
+                  },
+                  "title": "Response List Users Api V1 Admin Users Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Create User",
+        "description": "Create an account with an initial password that must be changed at first sign-in. Administrator only.",
+        "operationId": "create_user_api_v1_admin_users_post",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users/{user_id}": {
+      "patch": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Update User",
+        "description": "Change an account's role or active flag. Administrator only.",
+        "operationId": "update_user_api_v1_admin_users__user_id__patch",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users/{user_id}/assignments": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Set Assignments",
+        "description": "Replace the units an account may see; takes effect on its next request. Administrator only.",
+        "operationId": "set_assignments_api_v1_admin_users__user_id__assignments_put",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignmentIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/audit": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Audit",
+        "description": "Audit metadata (actor pseudonym, action, object, time), filterable; never question text. Administrator only.",
+        "operationId": "audit_api_v1_admin_audit_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "object_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Object Type"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuditOut"
+                  },
+                  "title": "Response Audit Api V1 Admin Audit Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/thresholds": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Thresholds",
+        "description": "The readiness threshold in force for every unit, with the default. Administrator only.",
+        "operationId": "thresholds_api_v1_admin_thresholds_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ThresholdOut"
+                  },
+                  "title": "Response Thresholds Api V1 Admin Thresholds Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Set Threshold",
+        "description": "Set one unit's threshold, or the default when no unit is given; flags follow at the next read. Administrator only.",
+        "operationId": "set_threshold_api_v1_admin_thresholds_put",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThresholdIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThresholdOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/quality": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Quality",
+        "description": "Data-quality and distribution report for the current snapshot, per source. Administrator only.",
+        "operationId": "quality_api_v1_admin_quality_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Quality Api V1 Admin Quality Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/feedback": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Feedback",
+        "description": "Reported problems with answers, optionally filtered by triage status. Administrator only.",
+        "operationId": "list_feedback_api_v1_admin_feedback_get",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "new",
+                    "triaged",
+                    "regression_case",
+                    "dismissed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FeedbackItem"
+                  },
+                  "title": "Response List Feedback Api V1 Admin Feedback Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/feedback/{feedback_id}": {
+      "patch": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Triage",
+        "description": "Triage a report: mark it triaged or dismissed, or make it a sanitised regression case. Administrator only.",
+        "operationId": "triage_api_v1_admin_feedback__feedback_id__patch",
+        "parameters": [
+          {
+            "name": "feedback_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Feedback Id"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackTriage"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackItem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/feedback": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Submit Feedback",
+        "description": "Report a problem with an answer or a brief (FR-09). Analysts and leaders.",
+        "operationId": "submit_feedback_api_v1_feedback_post",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/deletion-requests": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Delete My Data",
+        "description": "Delete the caller's questions and results now (FR-11); refused while one of their jobs runs.",
+        "operationId": "delete_my_data_api_v1_me_deletion_requests_post",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeletionRequestIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionRequestOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "My Deletion Requests",
+        "description": "The caller's past deletion requests and what each removed.",
+        "operationId": "my_deletion_requests_api_v1_me_deletion_requests_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeletionRequestOut"
+                  },
+                  "title": "Response My Deletion Requests Api V1 Me Deletion Requests Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnswerOut": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "rfa.answer.v3",
+            "title": "Schema Version"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ar"
+            ],
+            "title": "Language"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "answered",
+              "insufficient_evidence",
+              "clarification_needed"
+            ],
+            "title": "Status"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimOut"
+            },
+            "type": "array",
+            "title": "Claims",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "language",
+          "label",
+          "status",
+          "summary"
+        ],
+        "title": "AnswerOut",
+        "description": "A checked answer with its label (the mock is labelled 'no AI'), status, summary and claims."
+      },
+      "AssignmentIn": {
+        "properties": {
+          "unit_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^U\\d{2}$"
+            },
+            "type": "array",
+            "maxItems": 60,
+            "title": "Unit Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit_ids"
+        ],
+        "title": "AssignmentIn",
+        "description": "The complete set of units an account may see."
+      },
+      "AuditOut": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "actor_ref": {
+            "type": "string",
+            "title": "Actor Ref"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "object_type": {
+            "type": "string",
+            "title": "Object Type"
+          },
+          "object_id": {
+            "type": "string",
+            "title": "Object Id"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^U\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "manifest_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manifest Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "at",
+          "actor_ref",
+          "action",
+          "object_type",
+          "object_id",
+          "request_id"
+        ],
+        "title": "AuditOut",
+        "description": "One audit entry: time, pseudonymous actor, action and object."
+      },
+      "BriefAutosave": {
+        "properties": {
+          "body_markdown": {
+            "type": "string",
+            "maxLength": 20000,
+            "title": "Body Markdown"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "body_markdown"
+        ],
+        "title": "BriefAutosave",
+        "description": "An unsaved draft body."
+      },
+      "BriefCreate": {
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "pattern": "^U\\d{2}$",
+            "title": "Unit Id"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 3,
+            "title": "Title"
+          },
+          "source_job_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Job Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit_id",
+          "title"
+        ],
+        "title": "BriefCreate",
+        "description": "A new draft brief, optionally from an assistant job whose evidence it freezes."
+      },
+      "BriefList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BriefSummary"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "BriefList",
+        "description": "Briefs the caller may see."
+      },
+      "BriefOut": {
+        "properties": {
+          "brief_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Brief Id"
+          },
+          "unit_id": {
+            "type": "string",
+            "pattern": "^U\\d{2}$",
+            "title": "Unit Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "approved",
+              "rejected"
+            ],
+            "title": "Status"
+          },
+          "ai_sourced": {
+            "type": "boolean",
+            "title": "Ai Sourced"
+          },
+          "revision_no": {
+            "type": "integer",
+            "title": "Revision No"
+          },
+          "current_revision_no": {
+            "type": "integer",
+            "title": "Current Revision No"
+          },
+          "body_markdown": {
+            "type": "string",
+            "title": "Body Markdown"
+          },
+          "autosave_body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Autosave Body"
+          },
+          "source_job_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Job Id"
+          },
+          "created_by": {
+            "type": "string",
+            "title": "Created By"
+          },
+          "frozen_evidence": {
+            "items": {
+              "$ref": "#/components/schemas/FrozenEvidence"
+            },
+            "type": "array",
+            "title": "Frozen Evidence",
+            "default": []
+          },
+          "revisions": {
+            "items": {
+              "$ref": "#/components/schemas/RevisionInfo"
+            },
+            "type": "array",
+            "title": "Revisions",
+            "default": []
+          },
+          "can_approve": {
+            "type": "boolean",
+            "title": "Can Approve",
+            "default": false
+          },
+          "approval_blocked_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Blocked Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "brief_id",
+          "unit_id",
+          "title",
+          "status",
+          "ai_sourced",
+          "revision_no",
+          "current_revision_no",
+          "body_markdown",
+          "created_by"
+        ],
+        "title": "BriefOut",
+        "description": "A brief with its current revision, history and the caller's allowed actions."
+      },
+      "BriefPatch": {
+        "properties": {
+          "body_markdown": {
+            "type": "string",
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Body Markdown"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "body_markdown"
+        ],
+        "title": "BriefPatch",
+        "description": "A new revision's Markdown body."
+      },
+      "BriefSummary": {
+        "properties": {
+          "brief_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Brief Id"
+          },
+          "unit_id": {
+            "type": "string",
+            "pattern": "^U\\d{2}$",
+            "title": "Unit Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "approved",
+              "rejected"
+            ],
+            "title": "Status"
+          },
+          "ai_sourced": {
+            "type": "boolean",
+            "title": "Ai Sourced"
+          },
+          "current_revision_no": {
+            "type": "integer",
+            "title": "Current Revision No"
+          },
+          "last_approved_revision_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Approved Revision No"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "brief_id",
+          "unit_id",
+          "title",
+          "status",
+          "ai_sourced",
+          "current_revision_no",
+          "updated_at"
+        ],
+        "title": "BriefSummary",
+        "description": "One line of the brief list."
+      },
+      "Checks": {
+        "properties": {
+          "passed": {
+            "type": "integer",
+            "maximum": 8.0,
+            "minimum": 0.0,
+            "title": "Passed"
+          },
+          "failed_check": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failed Check"
+          },
+          "retrieval_degraded": {
+            "type": "boolean",
+            "title": "Retrieval Degraded"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "passed",
+          "retrieval_degraded"
+        ],
+        "title": "Checks",
+        "description": "How many of the eight output checks passed, the first failing one, and whether retrieval was degraded."
+      },
+      "ClaimOut": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^(EV-[A-Z]{3}-U\\d{2}-\\d{4}-\\d{2}@v\\d+|FC-U\\d{2}-\\d{4}-\\d{2}@[0-9a-f]{8}|DOC-[A-Z]{3}-\\d{3}#c\\d+@v\\d+)$"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Evidence Ids"
+          },
+          "refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Refs"
+          },
+          "forecast_values": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastValue"
+            },
+            "type": "array",
+            "title": "Forecast Values",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text",
+          "evidence_ids",
+          "refs"
+        ],
+        "title": "ClaimOut",
+        "description": "One statement of an answer with the full ids of the evidence that supports it."
+      },
+      "ContextPoint": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "Month"
+          },
+          "budget_execution_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Execution Pct"
+          },
+          "open_work_orders": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open Work Orders"
+          },
+          "staffing_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staffing Pct"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "month"
+        ],
+        "title": "ContextPoint",
+        "description": "One month of supporting figures: budget execution, maintenance backlog and staffing."
+      },
+      "DeletionRequestIn": {
+        "properties": {
+          "scope": {
+            "type": "string",
+            "const": "my_questions_and_results",
+            "title": "Scope",
+            "default": "my_questions_and_results"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "DeletionRequestIn",
+        "description": "A request to delete the caller's questions and results."
+      },
+      "DeletionRequestOut": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "status": {
+            "type": "string",
+            "const": "done",
+            "title": "Status",
+            "default": "done"
+          },
+          "deleted": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Deleted"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "deleted",
+          "at"
+        ],
+        "title": "DeletionRequestOut",
+        "description": "A completed deletion and what it removed."
+      },
+      "EvidenceOut": {
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "title": "Evidence Id"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^U\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "reporting_month": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reporting Month"
+          },
+          "body_en": {
+            "type": "string",
+            "title": "Body En"
+          },
+          "body_ar": {
+            "type": "string",
+            "title": "Body Ar"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "evidence_id",
+          "source",
+          "body_en",
+          "body_ar"
+        ],
+        "title": "EvidenceOut",
+        "description": "One evidence item for the citation drawer."
+      },
+      "EvidenceRef": {
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "pattern": "^(EV-[A-Z]{3}-U\\d{2}-\\d{4}-\\d{2}@v\\d+|FC-U\\d{2}-\\d{4}-\\d{2}@[0-9a-f]{8}|DOC-[A-Z]{3}-\\d{3}#c\\d+@v\\d+)$",
+            "title": "Evidence Id"
+          },
+          "alias": {
+            "type": "string",
+            "title": "Alias"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "reporting_month": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reporting Month"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "evidence_id",
+          "alias",
+          "source",
+          "body"
+        ],
+        "title": "EvidenceRef",
+        "description": "One piece of evidence shown to the model, under its alias."
+      },
+      "FeedbackIn": {
+        "properties": {
+          "target_type": {
+            "type": "string",
+            "enum": [
+              "job",
+              "brief_revision"
+            ],
+            "title": "Target Type"
+          },
+          "target_id": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Target Id"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "wrong_fact",
+              "wrong_citation",
+              "wrong_language",
+              "unhelpful",
+              "other"
+            ],
+            "title": "Category"
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Comment",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "target_type",
+          "target_id",
+          "category"
+        ],
+        "title": "FeedbackIn",
+        "description": "A problem report about a job or a brief revision."
+      },
+      "FeedbackItem": {
+        "properties": {
+          "feedback_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Feedback Id"
+          },
+          "unit_id": {
+            "type": "string",
+            "pattern": "^U\\d{2}$",
+            "title": "Unit Id"
+          },
+          "target_type": {
+            "type": "string",
+            "title": "Target Type"
+          },
+          "target_id": {
+            "type": "string",
+            "title": "Target Id"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "comment": {
+            "type": "string",
+            "title": "Comment"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "triage_status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "triaged",
+              "regression_case",
+              "dismissed"
+            ],
+            "title": "Triage Status"
+          },
+          "triage_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Triage Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "feedback_id",
+          "unit_id",
+          "target_type",
+          "target_id",
+          "category",
+          "comment",
+          "created_at",
+          "triage_status"
+        ],
+        "title": "FeedbackItem",
+        "description": "A problem report as the administrator sees it."
+      },
+      "FeedbackOut": {
+        "properties": {
+          "feedback_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Feedback Id"
+          },
+          "triage_status": {
+            "type": "string",
+            "const": "new",
+            "title": "Triage Status",
+            "default": "new"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "feedback_id"
+        ],
+        "title": "FeedbackOut",
+        "description": "A stored problem report."
+      },
+      "FeedbackTriage": {
+        "properties": {
+          "triage_status": {
+            "type": "string",
+            "enum": [
+              "triaged",
+              "regression_case",
+              "dismissed"
+            ],
+            "title": "Triage Status"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "triage_status"
+        ],
+        "title": "FeedbackTriage",
+        "description": "A triage decision on a report."
+      },
+      "ForecastOut": {
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "pattern": "^U\\d{2}$",
+            "title": "Unit Id"
+          },
+          "as_of": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "As Of"
+          },
+          "horizon": {
+            "type": "integer",
+            "enum": [
+              3,
+              6,
+              12
+            ],
+            "title": "Horizon"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastPoint"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "last_actual": {
+            "type": "number",
+            "title": "Last Actual"
+          },
+          "threshold": {
+            "type": "number",
+            "title": "Threshold"
+          },
+          "flags": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "lower_bound_below_threshold",
+                "interval_below_threshold",
+                "large_movement"
+              ]
+            },
+            "type": "array",
+            "title": "Flags"
+          },
+          "model_used": {
+            "type": "string",
+            "enum": [
+              "ets",
+              "seasonal_naive"
+            ],
+            "title": "Model Used"
+          },
+          "model_spec": {
+            "type": "string",
+            "title": "Model Spec"
+          },
+          "policy": {
+            "type": "string",
+            "title": "Policy"
+          },
+          "band_method": {
+            "type": "string",
+            "title": "Band Method"
+          },
+          "history_months": {
+            "type": "integer",
+            "title": "History Months"
+          },
+          "short_history": {
+            "type": "boolean",
+            "title": "Short History"
+          },
+          "fallback": {
+            "type": "boolean",
+            "title": "Fallback"
+          },
+          "clipped": {
+            "type": "boolean",
+            "title": "Clipped"
+          },
+          "snapshot_version": {
+            "type": "string",
+            "title": "Snapshot Version"
+          },
+          "release_manifest_id": {
+            "type": "string",
+            "title": "Release Manifest Id"
+          },
+          "forecast_card_id": {
+            "type": "string",
+            "pattern": "^(EV-[A-Z]{3}-U\\d{2}-\\d{4}-\\d{2}@v\\d+|FC-U\\d{2}-\\d{4}-\\d{2}@[0-9a-f]{8}|DOC-[A-Z]{3}-\\d{3}#c\\d+@v\\d+)$",
+            "title": "Forecast Card Id"
+          },
+          "cache": {
+            "type": "string",
+            "enum": [
+              "hit",
+              "miss"
+            ],
+            "title": "Cache"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit_id",
+          "as_of",
+          "horizon",
+          "points",
+          "last_actual",
+          "threshold",
+          "flags",
+          "model_used",
+          "model_spec",
+          "policy",
+          "band_method",
+          "history_months",
+          "short_history",
+          "fallback",
+          "clipped",
+          "snapshot_version",
+          "release_manifest_id",
+          "forecast_card_id",
+          "cache"
+        ],
+        "title": "ForecastOut",
+        "description": "A forecast view for one horizon with its interval, threshold flags and provenance."
+      },
+      "ForecastPoint": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "Month"
+          },
+          "p10": {
+            "type": "number",
+            "title": "P10"
+          },
+          "p50": {
+            "type": "number",
+            "title": "P50"
+          },
+          "p90": {
+            "type": "number",
+            "title": "P90"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "month",
+          "p10",
+          "p50",
+          "p90"
+        ],
+        "title": "ForecastPoint",
+        "description": "One forecast month: the 10th, 50th and 90th percentiles."
+      },
+      "ForecastSummary": {
+        "properties": {
+          "horizon": {
+            "type": "integer",
+            "enum": [
+              3,
+              6,
+              12
+            ],
+            "title": "Horizon"
+          },
+          "p10": {
+            "type": "number",
+            "title": "P10"
+          },
+          "p50": {
+            "type": "number",
+            "title": "P50"
+          },
+          "p90": {
+            "type": "number",
+            "title": "P90"
+          },
+          "threshold": {
+            "type": "number",
+            "title": "Threshold"
+          },
+          "flags": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "lower_bound_below_threshold",
+                "interval_below_threshold",
+                "large_movement"
+              ]
+            },
+            "type": "array",
+            "title": "Flags"
+          },
+          "fallback": {
+            "type": "boolean",
+            "title": "Fallback"
+          },
+          "policy": {
+            "type": "string",
+            "title": "Policy"
+          },
+          "forecast_card_id": {
+            "type": "string",
+            "pattern": "^(EV-[A-Z]{3}-U\\d{2}-\\d{4}-\\d{2}@v\\d+|FC-U\\d{2}-\\d{4}-\\d{2}@[0-9a-f]{8}|DOC-[A-Z]{3}-\\d{3}#c\\d+@v\\d+)$",
+            "title": "Forecast Card Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "horizon",
+          "p10",
+          "p50",
+          "p90",
+          "threshold",
+          "flags",
+          "fallback",
+          "policy",
+          "forecast_card_id"
+        ],
+        "title": "ForecastSummary",
+        "description": "The forecast facts an answer was given, at the job's horizon."
+      },
+      "ForecastValue": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "p10_h3",
+              "p50_h3",
+              "p90_h3",
+              "p10_h6",
+              "p50_h6",
+              "p90_h6",
+              "p10_h12",
+              "p50_h12",
+              "p90_h12"
+            ],
+            "title": "Name"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "value"
+        ],
+        "title": "ForecastValue",
+        "description": "A forecast value quoted in an answer."
+      },
+      "FrozenEvidence": {
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "title": "Evidence Id"
+          },
+          "alias": {
+            "type": "string",
+            "title": "Alias"
+          },
+          "body_en": {
+            "type": "string",
+            "title": "Body En"
+          },
+          "body_ar": {
+            "type": "string",
+            "title": "Body Ar"
+          },
+          "snapshot_version": {
+            "type": "string",
+            "title": "Snapshot Version"
+          },
+          "frozen_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Frozen At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "evidence_id",
+          "alias",
+          "body_en",
+          "body_ar",
+          "snapshot_version",
+          "frozen_at"
+        ],
+        "title": "FrozenEvidence",
+        "description": "Evidence frozen into a revision, in both languages."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "JobAccepted": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "status": {
+            "type": "string",
+            "const": "queued",
+            "title": "Status",
+            "default": "queued"
+          },
+          "queue_position": {
+            "type": "integer",
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Queue Position"
+          },
+          "deadline_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Deadline At"
+          },
+          "replayed": {
+            "type": "boolean",
+            "title": "Replayed",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "job_id",
+          "queue_position",
+          "deadline_at"
+        ],
+        "title": "JobAccepted",
+        "description": "A queued job: its id, place in the queue and deadline."
+      },
+      "JobIn": {
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "pattern": "^U\\d{2}$",
+            "title": "Unit Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "answer",
+              "brief"
+            ],
+            "title": "Kind",
+            "default": "answer"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ar"
+            ],
+            "title": "Language"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Question"
+          },
+          "horizon_months": {
+            "type": "integer",
+            "enum": [
+              3,
+              6,
+              12
+            ],
+            "title": "Horizon Months",
+            "default": 6
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit_id",
+          "language",
+          "question"
+        ],
+        "title": "JobIn",
+        "description": "A question to the assistant about one unit, in English or Arabic (at most 1,000 characters)."
+      },
+      "JobOut": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "unit_id": {
+            "type": "string",
+            "pattern": "^U\\d{2}$",
+            "title": "Unit Id"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ar"
+            ],
+            "title": "Language"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "forbidden",
+                  "deadline_exceeded",
+                  "llm_unavailable",
+                  "invalid_output",
+                  "worker_interrupted"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnswerOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "forecast": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ForecastSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceRef"
+            },
+            "type": "array",
+            "title": "Evidence",
+            "default": []
+          },
+          "checks": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Checks"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "snapshot_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Version"
+          },
+          "index_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Index Version"
+          },
+          "release_manifest_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Manifest Id"
+          },
+          "timing_ms": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Timing Ms",
+            "default": {}
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "job_id",
+          "unit_id",
+          "language",
+          "status",
+          "question",
+          "created_at"
+        ],
+        "title": "JobOut",
+        "description": "A job and, once it succeeded, its answer, evidence, checks, model and timings."
+      },
+      "JobSummary": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "unit_id": {
+            "type": "string",
+            "pattern": "^U\\d{2}$",
+            "title": "Unit Id"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ar"
+            ],
+            "title": "Language"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "job_id",
+          "unit_id",
+          "language",
+          "status",
+          "question",
+          "created_at"
+        ],
+        "title": "JobSummary",
+        "description": "One line of the caller's question history."
+      },
+      "LoginIn": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "LoginIn",
+        "description": "Sign-in request."
+      },
+      "LoginOut": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true,
+            "title": "Ok",
+            "default": true
+          },
+          "csrf_token": {
+            "type": "string",
+            "title": "Csrf Token"
+          },
+          "must_change_password": {
+            "type": "boolean",
+            "title": "Must Change Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "csrf_token",
+          "must_change_password"
+        ],
+        "title": "LoginOut",
+        "description": "Sign-in response: the CSRF token for later state-changing requests, and whether the password must change."
+      },
+      "Me": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "analyst",
+              "leader",
+              "admin",
+              "probe"
+            ],
+            "title": "Role"
+          },
+          "units": {
+            "items": {
+              "type": "string",
+              "pattern": "^U\\d{2}$"
+            },
+            "type": "array",
+            "title": "Units"
+          },
+          "csrf_token": {
+            "type": "string",
+            "title": "Csrf Token"
+          },
+          "must_change_password": {
+            "type": "boolean",
+            "title": "Must Change Password"
+          },
+          "session_expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Session Expires At"
+          },
+          "idle_timeout_s": {
+            "type": "integer",
+            "title": "Idle Timeout S"
+          },
+          "llm_mode": {
+            "type": "string",
+            "enum": [
+              "ollama",
+              "mock"
+            ],
+            "title": "Llm Mode"
+          },
+          "assistant_enabled": {
+            "type": "boolean",
+            "title": "Assistant Enabled"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "user_id",
+          "username",
+          "role",
+          "units",
+          "csrf_token",
+          "must_change_password",
+          "session_expires_at",
+          "idle_timeout_s",
+          "llm_mode",
+          "assistant_enabled"
+        ],
+        "title": "Me",
+        "description": "The signed-in user, their units, and the assistant's availability and model mode."
+      },
+      "PasswordChangeIn": {
+        "properties": {
+          "current_password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Current Password"
+          },
+          "new_password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 12,
+            "title": "New Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "current_password",
+          "new_password"
+        ],
+        "title": "PasswordChangeIn",
+        "description": "Password change: the current password and a new one that meets the policy (at least 12 characters)."
+      },
+      "ReadinessOut": {
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "pattern": "^U\\d{2}$",
+            "title": "Unit Id"
+          },
+          "snapshot_version": {
+            "type": "string",
+            "title": "Snapshot Version"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale"
+          },
+          "as_of": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "As Of"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/ReadinessPoint"
+            },
+            "type": "array",
+            "title": "Series"
+          },
+          "quality": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SourceQuality"
+            },
+            "type": "object",
+            "title": "Quality"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit_id",
+          "snapshot_version",
+          "stale",
+          "as_of",
+          "series",
+          "quality"
+        ],
+        "title": "ReadinessOut",
+        "description": "A unit's readiness history with the snapshot it comes from and per-source quality."
+      },
+      "ReadinessPoint": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "Month"
+          },
+          "ready_assets": {
+            "type": "integer",
+            "title": "Ready Assets"
+          },
+          "assigned_assets": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Assigned Assets"
+          },
+          "readiness_pct": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Readiness Pct"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "month",
+          "ready_assets",
+          "assigned_assets",
+          "readiness_pct"
+        ],
+        "title": "ReadinessPoint",
+        "description": "One month of readiness: ready and assigned assets."
+      },
+      "RevisionInfo": {
+        "properties": {
+          "revision_no": {
+            "type": "integer",
+            "title": "Revision No"
+          },
+          "created_by": {
+            "type": "string",
+            "title": "Created By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "ai_sourced": {
+            "type": "boolean",
+            "title": "Ai Sourced"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "approve",
+                  "reject"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "revision_no",
+          "created_by",
+          "created_at",
+          "ai_sourced"
+        ],
+        "title": "RevisionInfo",
+        "description": "One revision in a brief's history: author, time and review decision."
+      },
+      "SourceQuality": {
+        "properties": {
+          "completeness": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Completeness"
+          },
+          "freshness_days": {
+            "type": "integer",
+            "title": "Freshness Days"
+          },
+          "quarantined_rows": {
+            "type": "integer",
+            "title": "Quarantined Rows"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "completeness",
+          "freshness_days",
+          "quarantined_rows"
+        ],
+        "title": "SourceQuality",
+        "description": "Quality of one source in the current snapshot: completeness, freshness and quarantined rows."
+      },
+      "ThresholdIn": {
+        "properties": {
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^U\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "threshold_pct": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Threshold Pct"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "threshold_pct"
+        ],
+        "title": "ThresholdIn",
+        "description": "A new threshold for one unit, or the default when ``unit_id`` is absent."
+      },
+      "ThresholdOut": {
+        "properties": {
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^U\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "threshold_pct": {
+            "type": "number",
+            "title": "Threshold Pct"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Valid From"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "threshold_pct",
+          "valid_from"
+        ],
+        "title": "ThresholdOut",
+        "description": "A threshold in force and when it took effect."
+      },
+      "TransitionIn": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "reject"
+            ],
+            "title": "Action"
+          },
+          "revision_no": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision No"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action",
+          "revision_no"
+        ],
+        "title": "TransitionIn",
+        "description": "A review decision on one revision: approve or reject, with an optional reason."
+      },
+      "TransitionOut": {
+        "properties": {
+          "brief_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Brief Id"
+          },
+          "revision_no": {
+            "type": "integer",
+            "title": "Revision No"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "reject"
+            ],
+            "title": "Action"
+          },
+          "approver": {
+            "type": "string",
+            "title": "Approver"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "brief_id",
+          "revision_no",
+          "action",
+          "approver",
+          "at"
+        ],
+        "title": "TransitionOut",
+        "description": "The recorded review decision."
+      },
+      "UnitContextOut": {
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "pattern": "^U\\d{2}$",
+            "title": "Unit Id"
+          },
+          "snapshot_version": {
+            "type": "string",
+            "title": "Snapshot Version"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/ContextPoint"
+            },
+            "type": "array",
+            "title": "Series"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit_id",
+          "snapshot_version",
+          "series"
+        ],
+        "title": "UnitContextOut",
+        "description": "Latest values from the three supporting sources (budget, maintenance, personnel)."
+      },
+      "UnitOut": {
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "pattern": "^U\\d{2}$",
+            "title": "Unit Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit_id",
+          "name"
+        ],
+        "title": "UnitOut",
+        "description": "A unit the caller may see."
+      },
+      "UserIn": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "pattern": "^[a-z0-9_.-]{3,64}$",
+            "title": "Username"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "analyst",
+              "leader",
+              "admin"
+            ],
+            "title": "Role"
+          },
+          "initial_password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 12,
+            "title": "Initial Password"
+          },
+          "units": {
+            "items": {
+              "type": "string",
+              "pattern": "^U\\d{2}$"
+            },
+            "type": "array",
+            "maxItems": 60,
+            "title": "Units",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "username",
+          "role",
+          "initial_password"
+        ],
+        "title": "UserIn",
+        "description": "A new account: username, role, initial password and units."
+      },
+      "UserOut": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "analyst",
+              "leader",
+              "admin",
+              "probe"
+            ],
+            "title": "Role"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "must_change_password": {
+            "type": "boolean",
+            "title": "Must Change Password"
+          },
+          "units": {
+            "items": {
+              "type": "string",
+              "pattern": "^U\\d{2}$"
+            },
+            "type": "array",
+            "title": "Units"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "user_id",
+          "username",
+          "role",
+          "is_active",
+          "must_change_password",
+          "units"
+        ],
+        "title": "UserOut",
+        "description": "An account as the administrator sees it."
+      },
+      "UserPatch": {
+        "properties": {
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "analyst",
+                  "leader",
+                  "admin"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "UserPatch",
+        "description": "A change to an account's role or active flag."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

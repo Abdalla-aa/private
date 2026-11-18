@@ -106,7 +106,9 @@ uv run rfa admin triage --feedback-id <id> --status regression_case --note "cita
 uv run rfa admin audit
 ```
 
-The API is documented at `/api/docs` when `RFA_ENV` is not `prod`. Example:
+The full API reference, with every endpoint and error code, is [docs/api.md](docs/api.md); the OpenAPI document is
+[docs/api/openapi.json](docs/api/openapi.json), and both are generated from the code (`make api-docs`, checked by a
+test). A running stack also serves it at `/api/docs` when `RFA_ENV` is not `prod`. Example:
 
 ```bash
 curl -sk -c jar -H 'Content-Type: application/json' \
@@ -195,6 +197,7 @@ docs/        architecture of the implemented system, traceability, runbooks, AI-
 ## Documentation
 
 - [Implemented architecture and diagram](docs/architecture.md)
+- [API reference](docs/api.md) (generated from the code)
 - [Proposal-to-implementation traceability matrix](docs/traceability.md)
 - [Testing and evaluation evidence](docs/testing.md) and [evaluation guide](eval/README.md)
 - [Operations runbooks](docs/runbooks/)
