@@ -209,6 +209,7 @@ fi
 if [ -n "$(git status --porcelain)" ]; then
   echo "note: the working tree has uncommitted changes; they are recorded in environment.txt"
 fi
+[ -d secrets ] || step secrets yes make secrets  # also needed by Compose to read the stack definition
 existing=$(docker ps -a -q --filter label=com.docker.compose.project=rfa | wc -l | tr -d ' ')
 volumes=$(docker volume ls -q --filter label=com.docker.compose.project=rfa | wc -l | tr -d ' ')
 if [ "$existing" -gt 0 ] || [ "$volumes" -gt 0 ]; then
@@ -226,7 +227,6 @@ echo "ok: tools, Docker ($((mem / 1073741824)) GiB), disk, port $PORT"
 
 # ------------------------------------------------------------------ phase A: as shipped
 say "Phase A: official base images, labelled mock model"
-[ -d secrets ] || step secrets yes make secrets
 python_env() { (cd backend && uv sync --frozen); }
 step python-env yes python_env
 step build yes make build
