@@ -83,7 +83,14 @@ against its source's rules (11 reason codes), quarantines invalid rows, fails th
 is quarantined, loads accepted rows with binary `COPY` into staging, builds bilingual evidence cards with their
 embeddings, and publishes the snapshot in one transaction. Calibration and cache pre-warm follow. The quality
 report (completeness, freshness, quarantine reasons, distribution against a reference window with PSI as a
-diagnostic) is shown to the administrator.
+diagnostic) is shown to the administrator. One ingestion runs at a time (a PostgreSQL advisory lock shared by the
+nightly runs, the start-up run and `rfa ingest`).
+
+**Embedding provenance.** Every stored vector records the model that produced it (`embed_model`, migration 0003).
+A card version pairs one text with one model's vectors, and the document index version covers the model, so a
+change of `RFA_EMBED_MODE` or `RFA_EMBED_MODEL` re-embeds the current snapshot when the scheduler restarts.
+Retrieval compares only vectors of the question's model; until the re-embedding is done it falls back to keywords
+and recency and flags the answer's retrieval as degraded.
 
 **Privacy (FR-11).** A deletion request removes the user's jobs, results and raw outputs through a
 `SECURITY DEFINER` function and appends the request to a deletion log kept outside the database (on the backup
@@ -127,4 +134,5 @@ failed ingestion, missing backups and disk space.
 | Delivery pipeline | Eight stages incl. GPU evaluation, staging and signed-tag deploys | GitHub Actions workflow with four jobs (lint/unit, integration, security, stack + E2E) | Staging, GPU runners and signed releases need the lab host; the workflow has not run on GitHub yet. |
 | Host operations | Clevis disk unlock, systemd units, encrypted backups to the lab NAS, DOCKER-USER rules | Egress rules script and runbooks; the rest is documented, not automated | Needs the physical lab host. |
 | One-off container | Not in F.2 | `tools` profile service for CLI tasks | Keeps setup commands off the long-running containers' networks and secrets. |
+| Embedding provenance | Not specified | `embed_model` on every stored vector; re-embedding on a model change; retrieval filtered by model | Found while preparing the real-model run: without it, switching from the hashing stand-in to `bge-m3` kept the old vectors and compared two models' vector spaces. |
 | Retrieval (D.2.3) | Three legs (card vectors, document vectors, full text) fused with RRF | Policy r2: the same three legs plus a recency leg (latest card per source), a 12-month window for questions that name no period, and any-word full text | The evaluation measured recall@5 of 8% (English) and 0% (Arabic) with the three design legs; r2 reaches 96% and 75% on the same frozen cases ([eval/README.md](../eval/README.md)). Measured on the set that motivated the change, so a fresh set should confirm it. |

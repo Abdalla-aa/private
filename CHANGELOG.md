@@ -34,8 +34,11 @@ architecture of document v1.2, with the deviations listed in the traceability ma
   validation replay and a run-once final test; assistant evaluation; results in `eval/results/`.
 - Documentation: README, architecture, generated API reference, traceability matrix, testing evidence, runbooks,
   demonstration script, AI-usage and contribution declaration, contributing guide.
-- Engineering practice: CI for lint, types, tests, audit and the full stack; pre-commit hooks; Dependabot; CI
-  actions pinned to commit SHAs; docstring rules enforced by ruff.
+- Engineering practice: CI for lint, types, tests, audit, shell scripts and the full stack; pre-commit hooks;
+  Dependabot; CI actions pinned to commit SHAs; docstring rules enforced by ruff; no `type: ignore` left.
+- `make verify-mac` (`scripts/verify_on_mac.sh`): on a Mac with Docker Desktop and Ollama, builds from the official
+  base images, runs every stack check, then evaluates Qwen2.5-7B and bge-m3, and packs the results after a secret
+  check. `make reembed` re-embeds the current snapshot on demand.
 
 ### Fixed
 
@@ -47,6 +50,13 @@ architecture of document v1.2, with the deviations listed in the traceability ma
 - `make install` no longer runs `uv sync --frozen` in `contracts/`, which has no lockfile of its own and failed on
   a fresh clone; the shared package is installed by each service, and it now declares a pydantic version range
   instead of an exact pin, so the services' lockfiles decide the version.
+- `make eval` ran the forecast evaluation in the backend environment and the assistant evaluation with secrets
+  paths relative to the wrong directory; both now run as documented.
+- Ingestion runs could overlap (nightly, start-up and `rfa ingest`) and share the staging table; an advisory lock
+  now admits one at a time.
+- The accessibility test needed the web app's `node_modules`; it now fetches axe-core at the lockfile's version
+  and checks its integrity hash, so CI's stack job and the verification script run it without Node.
+- A failing browser test printed the demo passwords in its report; passwords are now hidden in every report.
 
 ### Known limitations
 

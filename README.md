@@ -141,15 +141,15 @@ service), `probe_password` (availability probe) and `certs/tls.crt|tls.key`.
 
 | Command | What runs | Latest result |
 | --- | --- | --- |
-| `make test-backend` | 202 backend unit and integration tests (needs PostgreSQL 16 + pgvector; integration tests skip without it) | all pass, 86% coverage |
+| `make test-backend` | 211 backend unit and integration tests (needs PostgreSQL 16 + pgvector; integration tests skip without it) | all pass, 86% coverage |
 | `make test-forecast` | 23 forecast-service tests | all pass |
 | `make test-web` | 59 web-app tests (Vitest, Testing Library) | all pass, 80% line coverage |
-| `make lint` | ruff, mypy (strict), import-linter layer rules, tsc, eslint, prettier | clean |
+| `make lint` | ruff (including docstring rules), mypy (strict, no `type: ignore`), import-linter layer rules, tsc, eslint, prettier; CI adds shellcheck | clean |
 | `make e2e` | 18 browser tests through the edge (Playwright), incl. axe-core WCAG 2.1 AA audits | all pass, 0 accessibility violations |
 | `make smoke` | 23 end-to-end checks through TLS | pass |
 | `make load` | NFR-01d mixed workload (20 clients, >= 10 min, >= 100 jobs) and a brief burst | see [load results](eval/results/load_test.md) |
 | `make eval` | forecast evaluation (final test, run once) and the 100-case assistant evaluation | see [eval/README.md](eval/README.md) |
-| `make audit` | pip-audit, pnpm audit, secret scan | no known vulnerabilities, no secrets |
+| `make audit` | pip-audit for both Python services, pnpm audit, secret scan | no known vulnerabilities, no secrets |
 | Clean clone (NFR-07) | the quick start above, timed on a fresh clone | 2 min 59 s to a passing smoke test ([record](eval/results/clean-clone.txt)) |
 | `scripts/demo/record.py` | records the captioned demonstration against a running stack (`compose.py` renders it) | `rfa-demo.mp4`, 6 min 20 s |
 | `make verify-mac` | on a Mac with Docker Desktop and Ollama: everything above that needs a stack, then the real-model evaluation | see below |

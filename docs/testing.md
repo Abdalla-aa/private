@@ -8,10 +8,10 @@ without container-registry access, Docker 29.9.2, PostgreSQL 16 with pgvector). 
 
 | Layer | Tooling | What it proves | Count | Result |
 | --- | --- | --- | --- | --- |
-| Unit (backend) | pytest | Output checks (29 validator cases), prompt budget, admission arithmetic, password policy and tokens, data logic, retrieval policy, model adapters against a mocked Ollama API, log hygiene | 46 functions, 112 cases | pass |
+| Unit (backend) | pytest | Output checks (29 validator cases), prompt budget, admission arithmetic, password policy and tokens, data logic, card versioning by text and embedding model, retrieval policy, model adapters against a mocked Ollama API, log hygiene, API reference matches the code | 49 functions, 117 cases | pass |
 | Unit (forecast) | pytest | Model selection, calibration, interval ordering and clipping, series validation, the HTTP contract | 23 | pass |
 | Unit and component (web) | Vitest, Testing Library, jsdom | API client (CSRF, problem documents, session end), routing and deep links, flags and fallback labels, assistant flow with polling, cancel and feedback, four-eyes screens, Markdown sanitising, English/Arabic key parity and plurals | 59 | pass, 80% line coverage |
-| Integration (backend) | pytest against a throw-away PostgreSQL database, the real forecast service and the real worker pipeline | Schema and RLS, sign-in and sessions, ingestion and quarantine, forecasts and fallback, assistant jobs end to end, briefs and the four-eyes trigger, admin, privacy and restore, failure injection | 76 functions, 90 cases | pass |
+| Integration (backend) | pytest against a throw-away PostgreSQL database, the real forecast service and the real worker pipeline | Schema and RLS, sign-in and sessions, ingestion and quarantine, embedding-model provenance and the single-ingestion lock, forecasts and fallback, assistant jobs end to end, briefs and the four-eyes trigger, admin, privacy and restore, failure injection | 80 functions, 94 cases | pass |
 | Failure injection | part of the integration suite | Model unreachable (breaker opens), generation timeout, expired deadline, invalid JSON (raw output kept 7 days), invented number, citation of an unshown alias, embedding outage (keyword-only retrieval), forecast service down, crashed worker (reaper), probe failure | 12 | pass |
 | End to end (browser) | Playwright through the TLS edge | Every functional requirement except the stretch FR-08, the mirrored Arabic layout, cookie, CSRF and CSP protections, and automated WCAG 2.1 AA audits | 18 | pass, 0 accessibility violations |
 | Smoke | `scripts/smoke.py` through TLS | The deployment works: headers, sign-in, data, forecast, English and Arabic answers, four-eyes, leader view, audit, probe, sign-out | 23 checks | pass |
@@ -51,6 +51,12 @@ Compose stack and the smoke test exercise instead.
 | Monitoring bring-up | Probe gauges are exported by every process, so the probe alerts fired from the API's zero values | Alert expressions select `job="scheduler"` |
 | Restore rehearsal | Restoring with `pg_restore --no-owner` handed the `SECURITY DEFINER` functions to `rfa_migrator`; the worker could not claim jobs and re-applied deletions removed nothing | `deploy/host/restore.sh` restores with owners preserved and verifies them; rehearsal passes (`restore-drill.txt`) |
 | E2E suite (CLI test) | The audit-pseudonym check in the test itself was too narrow (`anonymous`, `system:*` are valid actors) | Test corrected; the audit data was right |
+| CI workflow review before its first run | `make install` ran `uv sync --frozen` in `contracts/`, which has no lockfile, so installing failed on a fresh clone | The services install the shared package themselves; it declares a pydantic range, the services' lockfiles pin it |
+| Running `make eval` as documented | The forecast evaluation ran in the backend environment (no pandas) and the assistant evaluation resolved secrets from the wrong directory | Each runs in its own environment; scripts resolve default paths from the repository root |
+| Review before the real-model run | Switching the embedder to `bge-m3` re-embedded nothing: card versions and the document index version depended on the text only, so question vectors were compared with the hashing stand-in's | Migration 0003 records each vector's model; a model change re-embeds at the scheduler's start-up; retrieval compares only vectors of the model in use and flags a mismatch as degraded |
+| Same review | The nightly ingestion, the start-up ingestion and `rfa ingest` could overlap and share the staging table | An advisory lock admits one ingestion at a time; the second returns `skipped` |
+| Dry run of `scripts/verify_on_mac.sh` from a fresh clone | The accessibility test needed `frontend/node_modules`, which CI's stack job and the script do not install | axe-core is fetched from the npm registry at the lockfile's version and checked against its integrity hash |
+| Same dry run (the script's secret check refused to pack) | A failing browser test printed the demo passwords: pytest shows fixture values in reports and JUnit XML | Passwords are a string type with a hidden repr; checked with deliberately failing comparisons |
 | Assistant evaluation | The "same units, different owner" access case picked a job owned by the reading analyst (harness bug, reported as a failure) | The harness now records each job's owner |
 
 ## AI evaluation results
@@ -85,6 +91,8 @@ make e2e PORT=8443                            # browser tests (writes eval/resul
 make load PORT=8443                           # about 14 minutes
 make eval                                     # forecast (final test is recorded once) and assistant evaluations
 make audit check-networks egress-test PORT=8443
+make verify-mac                               # on a Mac with Docker Desktop and Ollama: all of the stack checks with
+                                              # the official images, then the real-model evaluation (about 1 hour)
 ```
 
 ## Clean-clone reproduction (NFR-07)

@@ -16,7 +16,7 @@ the author can attest to and must be checked before submission.
 | Architecture | Commissioned the architecture deliverable, reviewed its red-team findings and asked for the fixes | Drafted the architecture (v1.0-v1.2), ran the validation experiments V1-V5 |
 | Implementation | Directed the implementation phase from the brief; decides what is submitted | Wrote the code in this repository: backend, forecast service, web app, edge, Compose stack, scripts |
 | Testing | *(author to confirm: which tests were run personally)* | Wrote and ran the unit, integration, E2E, smoke, load and access tests and the evaluations |
-| Real-model evaluation | Runs the Ollama evaluation on own hardware (validation V3b and `eval/assistant_eval.py` against an Ollama stack) *(author to confirm when done)* | Prepared the scripts and instructions |
+| Real-model evaluation | Runs `make verify-mac` on own hardware (official images, then the 100-case evaluation against Qwen2.5-7B and bge-m3 through Ollama) *(author to confirm when done)* | Wrote `scripts/verify_on_mac.sh` and dry-ran its first phase from a fresh clone |
 | Documentation and report | Reviews, edits and owns the final text *(author to confirm)* | Drafted the README, the docs in `docs/`, the evaluation guide and the implementation report |
 | Demonstration and defence | Records the narration and presents the system *(author to confirm)* | Prepared the demonstration script and a captioned screen recording without narration (`rfa-demo.mp4`) |
 
@@ -25,7 +25,7 @@ the author can attest to and must be checked before submission.
 - All source code in `backend/`, `forecast/`, `contracts/`, `frontend/`, `edge/`, `deploy/`, `scripts/`, `e2e/` and
   `eval/`, and the Compose, Makefile and CI configuration.
 - The synthetic-data generator and the eight synthetic planning documents (all data is invented).
-- Test suites: 202 backend, 23 forecast-service, 59 web-app and 18 browser tests; the smoke test; the load test;
+- Test suites: 211 backend, 23 forecast-service, 59 web-app and 18 browser tests; the smoke test; the load test;
   the forecast and assistant evaluation harnesses and the frozen 100-case assistant set.
 - Documentation, diagrams, the implementation report draft (exported to Word and PDF) and the demonstration
   recording.
@@ -41,6 +41,11 @@ the author can attest to and must be checked before submission.
 - **Defects found and fixed during verification** are listed in `docs/testing.md`, including one the AI
   introduced (a reserved logging key that crashed the scheduler) and one design weakness the evaluation exposed
   (retrieval recall), with before-and-after results kept.
+- **A review round asked for by the author.** After the first complete version, the author asked for a strict
+  evaluation against the rubric and then for the gaps to be closed. That round re-ran everything from fresh clones
+  and found six defects that the earlier checks had missed (listed in `docs/testing.md`), among them an install
+  step that failed on a fresh clone, an embedding-model switch that silently kept the old vectors, and browser-test
+  reports that printed demo passwords. Each fix has a test or a re-run as evidence.
 - **Honest labelling of simulated parts.** No GPU or model registry was available, so the assistant runs on a
   deterministic mock model that every screen, answer and brief labels as "no AI". The report and README say which
   results depend on it.
@@ -66,7 +71,9 @@ other projects beyond the normal use of these libraries.
 - [ ] I have read the code and the report and can explain every component in the defence.
 - [ ] I ran `make up seed demo-users smoke` myself and saw it pass.
 - [ ] I recorded (or approved) the demonstration video narration.
-- [ ] I ran the real-model evaluation on Ollama, or the report says it was not run.
+- [ ] I ran `make verify-mac` (official images and the real-model evaluation) and kept its results archive, or
+      the report says it was not run.
+- [ ] CI ran green on GitHub for the submitted commit, or the report says it was not run.
 - [ ] I am responsible for the submitted work, including the parts the AI assistant wrote.
 
 Signed: ____________________   Date: ____________
