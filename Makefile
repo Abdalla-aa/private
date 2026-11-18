@@ -109,6 +109,7 @@ api-docs: ## regenerate docs/api.md and docs/api/openapi.json from the code
 
 audit: ## dependency vulnerability audit and secret scan
 	cd backend && uv run --frozen pip-audit --progress-spinner off
+	cd forecast && uv run --frozen pip-audit --progress-spinner off
 	cd frontend && pnpm audit --prod
 	$(PY) scripts/secret_scan.py
 

@@ -1,0 +1,63 @@
+# Checks that run before each commit (CONTRIBUTING.md). Install once per clone, after `make install`:
+#   uvx pre-commit install
+#   uvx pre-commit run --all-files     # check the whole repository
+# The local hooks call the tools pinned in each project's lockfile (uv run --frozen, pnpm exec), so they use the
+# same ruff, mypy, eslint and prettier versions as `make lint` and CI. A hook runs only when files under its
+# project are staged.
+minimum_pre_commit_version: "4.0.0"
+# Generated files and recorded evidence are left byte-for-byte as their tools wrote them.
+exclude: ^(docs/api/openapi\.json|docs/images/|eval/results/|eval/[^/]+\.json|data/|frontend/pnpm-lock\.yaml|(backend|forecast|contracts)/uv\.lock)
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # frozen: v6.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+
+  - repo: local
+    hooks:
+      - id: secret-scan
+        name: secret scan (scripts/secret_scan.py)
+        entry: backend/.venv/bin/python scripts/secret_scan.py
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: backend
+        name: backend ruff, mypy (strict) and import layers
+        entry: bash -c 'cd backend && uv run --frozen ruff check rfa tests && uv run --frozen ruff format --check rfa tests && uv run --frozen mypy rfa && uv run --frozen lint-imports'
+        language: system
+        files: ^(backend|contracts)/
+        pass_filenames: false
+      - id: api-reference
+        name: API reference matches the code
+        entry: backend/.venv/bin/python scripts/api_docs.py --check
+        language: system
+        files: ^(backend/rfa/|contracts/|scripts/api_docs\.py$|docs/api)
+        pass_filenames: false
+      - id: forecast
+        name: forecast service ruff and mypy (strict)
+        entry: bash -c 'cd forecast && uv run --frozen ruff check rfa_forecast tests && uv run --frozen ruff format --check rfa_forecast tests && uv run --frozen mypy rfa_forecast'
+        language: system
+        files: ^(forecast|contracts)/
+        pass_filenames: false
+      - id: web
+        name: web app tsc, eslint and prettier
+        entry: bash -c 'cd frontend && pnpm exec tsc --noEmit && pnpm exec eslint src && pnpm exec prettier --check src'
+        language: system
+        files: ^frontend/
+        pass_filenames: false
+      - id: top-level-python
+        name: ruff for scripts, eval and e2e
+        entry: bash -c 'backend/.venv/bin/ruff check scripts eval e2e && backend/.venv/bin/ruff format --check scripts eval e2e'
+        language: system
+        files: ^(scripts|eval|e2e)/.*\.py$
+        pass_filenames: false
