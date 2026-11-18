@@ -65,7 +65,7 @@ jobs:
         with:
           version: ${{ env.UV_VERSION }}
       - run: sudo apt-get install -y --no-install-recommends postgresql-client
-      - run: cd contracts && uv sync --frozen && cd ../forecast && uv sync --frozen && cd ../backend && uv sync --frozen
+      - run: cd forecast && uv sync --frozen && cd ../backend && uv sync --frozen
       - name: Backend tests with the coverage gate (NFR-06, >= 80%)
         run: cd backend && uv run --frozen pytest --cov=rfa --cov-report=term --cov-fail-under=80 --junitxml=../junit-backend.xml
       - uses: actions/upload-artifact@v4
@@ -102,7 +102,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           version: ${{ env.UV_VERSION }}
-      - run: cd contracts && uv sync --frozen && cd ../backend && uv sync --frozen
+      - run: cd backend && uv sync --frozen
       - run: make secrets
       - name: Build images from the official base images
         run: make build

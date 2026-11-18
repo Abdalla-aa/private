@@ -1820,7 +1820,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "pydantic", specifier = "==2.13.5" }]
+requires-dist = [{ name = "pydantic", specifier = ">=2.13.5,<3" }]
 
 [[package]]
 name = "rich"

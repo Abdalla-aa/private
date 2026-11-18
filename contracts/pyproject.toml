@@ -3,7 +3,8 @@ name = "rfa-contracts"
 version = "1.0.0"
 description = "Shared request/response models for the internal forecast interface (I4)"
 requires-python = ">=3.12"
-dependencies = ["pydantic==2.13.5"]
+# A range, not a pin: the services that use this package lock the exact version in their own uv.lock.
+dependencies = ["pydantic>=2.13.5,<3"]
 
 [build-system]
 requires = ["setuptools>=75"]

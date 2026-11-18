@@ -73,8 +73,7 @@ clean: ## stop the stack and delete its volumes (database, artifacts, backups)
 
 # ------------------------------------------------------------------ development without Docker
 .PHONY: dev-up dev-down install
-install: ## install Python and Node dependencies for development
-	cd contracts && uv sync --frozen
+install: ## install Python and Node dependencies for development (the shared contracts package comes with each service)
 	cd forecast && uv sync --frozen
 	cd backend && uv sync --frozen
 	cd frontend && pnpm install --frozen-lockfile

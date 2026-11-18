@@ -157,7 +157,7 @@ Integration tests create a throw-away database. Point them at a PostgreSQL super
 ## Development without Docker
 
 ```bash
-make install        # uv sync for contracts, forecast and backend; pnpm install for the web app
+make install        # uv sync for forecast and backend (each installs the shared contracts package); pnpm install for the web app
 make dev-up         # needs a local PostgreSQL 16 superuser with pgvector; starts forecast, api, worker and Vite
 ```
 
