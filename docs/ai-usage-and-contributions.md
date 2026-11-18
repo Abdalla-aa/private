@@ -25,7 +25,7 @@ the author can attest to and must be checked before submission.
 - All source code in `backend/`, `forecast/`, `contracts/`, `frontend/`, `edge/`, `deploy/`, `scripts/`, `e2e/` and
   `eval/`, and the Compose, Makefile and CI configuration.
 - The synthetic-data generator and the eight synthetic planning documents (all data is invented).
-- Test suites: 213 backend, 23 forecast-service, 59 web-app and 18 browser tests; the smoke test; the load test;
+- Test suites: 213 backend, 23 forecast-service, 64 web-app and 18 browser tests; the smoke test; the load test;
   the forecast and assistant evaluation harnesses and the frozen 100-case assistant set.
 - Documentation, diagrams, the implementation report draft (exported to Word and PDF) and the demonstration
   recording.

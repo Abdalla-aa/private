@@ -8,7 +8,7 @@ optional in the proposal and remains so. Evidence points to code, tests and resu
 
 | Proposal item | Status | Where it is | Evidence |
 | --- | --- | --- | --- |
-| Web interface: dashboard, forecast, assistant, briefs | Done | `frontend/` (React 19, TypeScript 6, Vite 8), served by `edge` | 59 Vitest tests; 18 Playwright tests (`e2e/test_web.py`); screenshots in `eval/results/e2e/` |
+| Web interface: dashboard, forecast, assistant, briefs | Done | `frontend/` (React 19, TypeScript 6, Vite 8), served by `edge` | 64 Vitest tests; 18 Playwright tests (`e2e/test_web.py`); screenshots in `eval/results/e2e/` |
 | Arabic interface with right-to-left layout | Done | `frontend/src/i18n/` (English and Arabic, Arabic plural forms), mirrored chart axis | `test_nfr08_arabic_layout_is_mirrored`; `i18n.test.ts` (key parity, script check) |
 | Backend API with roles; opaque sessions instead of the proposal's JWT | Done, changed (as in architecture ADR-07) | `backend/rfa/api`, `services/auth.py`, `security/` | `test_api_auth.py` (13 tests); E2E cookie and CSRF checks |
 | PostgreSQL with a vector index and row-level security | Done | `backend/rfa/sql/0001_schema.sql` (36 tables, forced RLS, HNSW) | `test_schema.py`, `test_rls_admin_privacy.py` |
@@ -58,7 +58,7 @@ optional in the proposal and remains so. Evidence points to code, tests and resu
 | NFR-03 | Argon2id (<= 4 at once), forced change, opaque sessions 30 min / 8 h, server checks plus RLS, no unresolved critical findings | Met | All controls implemented; pip-audit and pnpm audit clean; secret scan clean | `test_security.py`, `test_api_auth.py`, `security-checks.md` |
 | NFR-04 | No raw accounts, questions or answers outside the lab | Met in design | Synthetic data only; CI keeps only test reports; logs carry pseudonyms, never question text | `logs.py`, `test_audit_log_has_no_free_text`, `ci.yml` |
 | NFR-05 | Every forecast, result and approved revision stores manifest, snapshot and evidence versions | Met | `NOT NULL` columns; frozen evidence per revision | `test_schema.py`, `test_api_briefs.py` |
-| NFR-06 | All mandatory tests pass; >= 80% backend coverage | Met | 213 backend tests, 86% coverage; 23 forecast; 59 web; 18 E2E | `coverage-backend.json`, `e2e/junit.xml` |
+| NFR-06 | All mandatory tests pass; >= 80% backend coverage | Met | 213 backend tests, 86% coverage; 23 forecast; 64 web; 18 E2E | `coverage-backend.json`, `e2e/junit.xml` |
 | NFR-07 | Clean clone to passing smoke test in < 30 min | Met | 2 min 59 s from a fresh clone to 23/23 smoke checks, cold build cache, base images already present | `eval/results/clean-clone.txt`, `docs/testing.md` |
 | NFR-08 | >= 80% beta task success; full RTL rendering | RTL met; beta not run | Mirrored layout and chart, Arabic plurals, 0 axe violations in Arabic | E2E `test_nfr08_*`, `axe-report.json` |
 | NFR-09 | Memory within the 32 GB host plan | Met | Compose memory limits of the default profile sum to 6.5 GB (6.0 GB without the one-shot migrate) | `compose.yaml` |
