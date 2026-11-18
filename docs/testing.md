@@ -8,7 +8,7 @@ without container-registry access, Docker 29.9.2, PostgreSQL 16 with pgvector). 
 
 | Layer | Tooling | What it proves | Count | Result |
 | --- | --- | --- | --- | --- |
-| Unit (backend) | pytest | Output checks (29 validator cases), prompt budget, admission arithmetic, password policy and tokens, data logic, card versioning by text and embedding model, retrieval policy, model adapters against a mocked Ollama API, log hygiene, API reference matches the code | 49 functions, 117 cases | pass |
+| Unit (backend) | pytest | Output checks (29 validator cases), prompt budget, admission arithmetic, password policy and tokens, data logic, card versioning by text and embedding model, retrieval policy, model adapters against a mocked Ollama API, log hygiene, API reference matches the code, settings reach the containers | 51 functions, 119 cases | pass |
 | Unit (forecast) | pytest | Model selection, calibration, interval ordering and clipping, series validation, the HTTP contract | 23 | pass |
 | Unit and component (web) | Vitest, Testing Library, jsdom | API client (CSRF, problem documents, session end), routing and deep links, flags and fallback labels, assistant flow with polling, cancel and feedback, four-eyes screens, Markdown sanitising, English/Arabic key parity and plurals | 59 | pass, 80% line coverage |
 | Integration (backend) | pytest against a throw-away PostgreSQL database, the real forecast service and the real worker pipeline | Schema and RLS, sign-in and sessions, ingestion and quarantine, embedding-model provenance and the single-ingestion lock, forecasts and fallback, assistant jobs end to end, briefs and the four-eyes trigger, admin, privacy and restore, failure injection | 80 functions, 94 cases | pass |
@@ -57,6 +57,7 @@ Compose stack and the smoke test exercise instead.
 | Same review | The nightly ingestion, the start-up ingestion and `rfa ingest` could overlap and share the staging table | An advisory lock admits one ingestion at a time; the second returns `skipped` |
 | Dry run of `scripts/verify_on_mac.sh` from a fresh clone | The accessibility test needed `frontend/node_modules`, which CI's stack job and the script do not install | axe-core is fetched from the npm registry at the lockfile's version and checked against its integrity hash |
 | Same dry run (the script's secret check refused to pack) | A failing browser test printed the demo passwords: pytest shows fixture values in reports and JUnit XML | Passwords are a string type with a hidden repr; checked with deliberately failing comparisons |
+| Writing the defence guide (checking the kill-switch runbook) | `RFA_ASSISTANT_ENABLED` was read by the backend but never passed into the containers, so the documented kill switch did nothing under Compose | Compose passes it; a unit test checks that every setting in `.env.example` is interpolated by `compose.yaml`; switched off and on again on the running stack (503 `assistant_disabled`) |
 | Assistant evaluation | The "same units, different owner" access case picked a job owned by the reading analyst (harness bug, reported as a failure) | The harness now records each job's owner |
 
 ## AI evaluation results

@@ -57,6 +57,8 @@ architecture of document v1.2, with the deviations listed in the traceability ma
 - The accessibility test needed the web app's `node_modules`; it now fetches axe-core at the lockfile's version
   and checks its integrity hash, so CI's stack job and the verification script run it without Node.
 - A failing browser test printed the demo passwords in its report; passwords are now hidden in every report.
+- The assistant kill switch (`RFA_ASSISTANT_ENABLED`) was not passed into the containers, so switching it off in
+  `.env` did nothing; Compose now passes it, and a test checks every setting in `.env.example`.
 
 ### Known limitations
 

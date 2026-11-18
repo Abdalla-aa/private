@@ -22,7 +22,7 @@ present live.
 | 5:50 | Report a problem; terminal `rfa admin feedback`, `triage` | Feedback becomes a sanitised regression case. |
 | 6:20 | Delete my questions and answers | Deletion is immediate and is re-applied after any backup restore (show `eval/results/restore-drill.txt`). |
 | 6:50 | Admin data-quality page | Four sources, six injected defects quarantined with reasons, distribution check with PSI as a diagnostic. |
-| 7:20 | Terminal: `make smoke`, test counts, `eval/results` | 211 backend, 23 forecast, 59 web and 18 browser tests; load test with zero failures; what the mock does and does not prove. |
+| 7:20 | Terminal: `make smoke`, test counts, `eval/results` | 213 backend, 23 forecast, 59 web and 18 browser tests; load test with zero failures; what the mock does and does not prove. |
 | 7:50 | Close | Limitations: real-model evaluation needs the GPU host; host hardening is scripted but not exercised here. |
 
 ## Questions to prepare for the defence

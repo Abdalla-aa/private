@@ -25,7 +25,7 @@ the author can attest to and must be checked before submission.
 - All source code in `backend/`, `forecast/`, `contracts/`, `frontend/`, `edge/`, `deploy/`, `scripts/`, `e2e/` and
   `eval/`, and the Compose, Makefile and CI configuration.
 - The synthetic-data generator and the eight synthetic planning documents (all data is invented).
-- Test suites: 211 backend, 23 forecast-service, 59 web-app and 18 browser tests; the smoke test; the load test;
+- Test suites: 213 backend, 23 forecast-service, 59 web-app and 18 browser tests; the smoke test; the load test;
   the forecast and assistant evaluation harnesses and the frozen 100-case assistant set.
 - Documentation, diagrams, the implementation report draft (exported to Word and PDF) and the demonstration
   recording.
@@ -43,9 +43,10 @@ the author can attest to and must be checked before submission.
   (retrieval recall), with before-and-after results kept.
 - **A review round asked for by the author.** After the first complete version, the author asked for a strict
   evaluation against the rubric and then for the gaps to be closed. That round re-ran everything from fresh clones
-  and found six defects that the earlier checks had missed (listed in `docs/testing.md`), among them an install
+  and found seven defects that the earlier checks had missed (listed in `docs/testing.md`), among them an install
   step that failed on a fresh clone, an embedding-model switch that silently kept the old vectors, and browser-test
-  reports that printed demo passwords. Each fix has a test or a re-run as evidence.
+  reports that printed demo passwords, and a kill switch that never reached the containers. Each fix has a test or a
+  re-run as evidence.
 - **Honest labelling of simulated parts.** No GPU or model registry was available, so the assistant runs on a
   deterministic mock model that every screen, answer and brief labels as "no AI". The report and README say which
   results depend on it.

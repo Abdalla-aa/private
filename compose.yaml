@@ -41,6 +41,7 @@ x-backend: &backend
     RFA_LLM_MODEL: ${RFA_LLM_MODEL:-qwen2.5:7b-instruct-q4_K_M}
     RFA_EMBED_MODE: ${RFA_EMBED_MODE:-hashing}
     RFA_EMBED_MODEL: ${RFA_EMBED_MODEL:-bge-m3}
+    RFA_ASSISTANT_ENABLED: ${RFA_ASSISTANT_ENABLED:-true} # kill switch (D.2.6): false hides the assistant
     RFA_JOB_MAX_ACTIVE: ${RFA_JOB_MAX_ACTIVE:-2}
     RFA_JOB_MAX_WAITING: ${RFA_JOB_MAX_WAITING:-2}
     RFA_JOB_DEADLINE_S: ${RFA_JOB_DEADLINE_S:-45}

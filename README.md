@@ -130,6 +130,7 @@ variable ([backend/rfa/config.py](backend/rfa/config.py)). The most useful:
 | `RFA_MOCK_LLM_DELAY_S` | 0.8 | Simulated generation time of the mock model |
 | `RFA_JOB_MAX_ACTIVE` / `RFA_JOB_MAX_WAITING` | 2 / 2 | Assistant queue size (admission control) |
 | `RFA_JOB_DEADLINE_S` | 45 | Hard deadline per assistant job |
+| `RFA_ASSISTANT_ENABLED` | `true` | Kill switch: `false` hides the assistant; forecasts and briefs keep working |
 | `RFA_ENV` | `dev` | `prod` disables demo accounts and the API docs |
 
 Secrets are files in `./secrets` (created by `make secrets`, never committed): one password per database role
@@ -141,7 +142,7 @@ service), `probe_password` (availability probe) and `certs/tls.crt|tls.key`.
 
 | Command | What runs | Latest result |
 | --- | --- | --- |
-| `make test-backend` | 211 backend unit and integration tests (needs PostgreSQL 16 + pgvector; integration tests skip without it) | all pass, 86% coverage |
+| `make test-backend` | 213 backend unit and integration tests (needs PostgreSQL 16 + pgvector; integration tests skip without it) | all pass, 86% coverage |
 | `make test-forecast` | 23 forecast-service tests | all pass |
 | `make test-web` | 59 web-app tests (Vitest, Testing Library) | all pass, 80% line coverage |
 | `make lint` | ruff (including docstring rules), mypy (strict, no `type: ignore`), import-linter layer rules, tsc, eslint, prettier; CI adds shellcheck | clean |
