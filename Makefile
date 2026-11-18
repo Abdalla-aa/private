@@ -97,13 +97,15 @@ test-forecast: ## forecast service tests
 test-web: ## web app tests with coverage
 	cd frontend && pnpm exec vitest run --coverage
 
-lint: ## ruff, mypy (strict), import-linter, tsc, eslint, prettier
+lint: ## ruff, mypy (strict), import-linter, tsc, eslint, prettier for every package, plus ruff for scripts, eval and e2e
 	cd backend && uv run --frozen ruff check rfa tests && uv run --frozen ruff format --check rfa tests && uv run --frozen mypy rfa && uv run --frozen lint-imports
 	cd forecast && uv run --frozen ruff check rfa_forecast tests && uv run --frozen ruff format --check rfa_forecast tests && uv run --frozen mypy rfa_forecast
+	cd forecast && uv run --frozen ruff check ../contracts && uv run --frozen ruff format --check ../contracts
 	cd frontend && pnpm exec tsc --noEmit && pnpm exec eslint src && pnpm exec prettier --check src
+	backend/.venv/bin/ruff check scripts eval e2e && backend/.venv/bin/ruff format --check scripts eval e2e
 
 api-docs: ## regenerate docs/api.md and docs/api/openapi.json from the code
-	backend/.venv/bin/python scripts/api_docs.py
+	$(PY) scripts/api_docs.py
 
 audit: ## dependency vulnerability audit and secret scan
 	cd backend && uv run --frozen pip-audit --progress-spinner off

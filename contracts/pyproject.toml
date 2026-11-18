@@ -12,3 +12,11 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["rfa_contracts*"]
+
+# Linted by `make lint` with the forecast service's ruff (this package has no environment of its own).
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "BLE", "UP", "S", "SIM", "RUF", "D100", "D101", "D102", "D103", "D105", "D106"]

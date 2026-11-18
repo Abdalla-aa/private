@@ -54,11 +54,13 @@ line-length = 128
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "BLE", "UP", "S", "SIM", "RUF"]
+# D1xx: every public module, class, method and function has a docstring (packages and __init__ excepted:
+# the package and class docstrings cover them).
+select = ["E", "F", "W", "I", "B", "BLE", "UP", "S", "SIM", "RUF", "D100", "D101", "D102", "D103", "D105", "D106"]
 ignore = ["S101", "S311", "RUF001", "RUF002", "RUF003", "S608"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S105", "S106", "S107", "S108", "B017", "S603", "S607"]
+"tests/**" = ["S105", "S106", "S107", "S108", "B017", "S603", "S607", "D"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -70,7 +72,7 @@ exclude = ["tests/", "migrations/"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = [
-    "integration: needs a PostgreSQL 16 database with pgvector (RFA_TEST_DB_* settings)",
+    "integration: needs a PostgreSQL 16 database with pgvector (RFA_TEST_PG* settings, see tests/conftest.py)",
     "slow: takes more than a few seconds",
 ]
 addopts = "-ra"

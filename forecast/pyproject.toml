@@ -40,11 +40,12 @@ line-length = 120
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "BLE", "UP", "S", "SIM", "RUF"]
+# D1xx: every public module, class, method and function has a docstring (as in backend/).
+select = ["E", "F", "W", "I", "B", "BLE", "UP", "S", "SIM", "RUF", "D100", "D101", "D102", "D103", "D105", "D106"]
 ignore = ["S101"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["S105", "S106"]  # fixed fake tokens in tests are not secrets
+"tests/*" = ["S105", "S106", "D"]  # fixed fake tokens in tests are not secrets; tests need no docstrings
 
 [tool.mypy]
 python_version = "3.12"

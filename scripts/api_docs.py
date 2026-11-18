@@ -130,9 +130,7 @@ def render_markdown(spec: dict[str, Any]) -> str:
         "filtered again by PostgreSQL row-level security, so an unassigned unit and a missing one both answer 404.",
         "",
     ]
-    operations = [
-        (path, method, op) for path, methods in spec["paths"].items() for method, op in methods.items()
-    ]
+    operations = [(path, method, op) for path, methods in spec["paths"].items() for method, op in methods.items()]
     for title, prefixes in GROUPS:
         prefixes = (prefixes,) if isinstance(prefixes, str) else prefixes
         rows = [o for o in operations if o[0].startswith(prefixes)]
