@@ -16,7 +16,7 @@ from typing import Any
 import psycopg
 
 from rfa.db import Conn
-from rfa.errors import ProblemError, not_found
+from rfa.errors import ErrorCode, ProblemError, not_found
 from rfa.repositories import evidence as evidence_repo
 from rfa.repositories import jobs as job_repo
 from rfa.repositories import ops
@@ -39,7 +39,7 @@ class Admission:
     """The outcome of the admission rule for one submission."""
 
     admitted: bool
-    code: str | None = None
+    code: ErrorCode | None = None
     queue_position: int | None = None
     retry_after_s: int | None = None
 
@@ -149,13 +149,14 @@ def _admit(ctx: AppContext, conn: Conn, principal: Principal) -> Admission:
         breaker_retry_s=s.breaker_open_s,
     )
     if not decision.admitted:
-        status = 429 if decision.code == "user_job_limit" else 503
+        code: ErrorCode = decision.code or "assistant_busy"
+        status = 429 if code == "user_job_limit" else 503
         detail = {
             "user_job_limit": "you already have a question in progress",
             "assistant_busy": "the assistant is busy; retry shortly",
             "assistant_unavailable": "the assistant is unavailable; dashboards and forecasts still work",
-        }[decision.code or "assistant_busy"]
-        raise ProblemError(status, decision.code, detail, retry_after_s=decision.retry_after_s)  # type: ignore[arg-type]
+        }[code]
+        raise ProblemError(status, code, detail, retry_after_s=decision.retry_after_s)
     return decision
 
 

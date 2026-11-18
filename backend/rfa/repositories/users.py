@@ -94,7 +94,8 @@ def insert_session(conn: Conn, *, token_sha256: bytes, user_id: UUID | str, csrf
         (token_sha256, user_id, csrf_token, absolute_h),
     ).fetchone()
     assert row is not None
-    return row["absolute_expiry"]  # type: ignore[no-any-return]
+    expiry: datetime = row["absolute_expiry"]
+    return expiry
 
 
 def get_live_session(conn: Conn, token_sha256: bytes, idle_min: int) -> Row | None:

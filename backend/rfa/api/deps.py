@@ -19,7 +19,8 @@ PASSWORD_CHANGE_ALLOWED = {"/api/v1/auth/me", "/api/v1/auth/logout", "/api/v1/au
 
 def get_ctx(request: Request) -> AppContext:
     """The application context created at start-up."""
-    return request.app.state.ctx  # type: ignore[no-any-return]
+    ctx: AppContext = request.app.state.ctx
+    return ctx
 
 
 def request_id() -> str:

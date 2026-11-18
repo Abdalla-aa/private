@@ -65,7 +65,7 @@ ignore = ["S101", "S311", "RUF001", "RUF002", "RUF003", "S608"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-warn_unused_ignores = false
+warn_unused_ignores = true  # there are none; keep it that way
 ignore_missing_imports = true
 exclude = ["tests/", "migrations/"]
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 import logging
 import os
 import signal
+from collections.abc import Callable
 from pathlib import Path
 
 from apscheduler.schedulers.blocking import BlockingScheduler
@@ -42,7 +43,8 @@ def build_deps() -> jobs.SchedulerDeps:
     return deps
 
 
-def _safe(name: str, fn, *args, **kwargs):  # type: ignore[no-untyped-def]
+def _safe(name: str, fn: Callable[..., object], *args: object, **kwargs: object) -> object:
+    """Run one scheduled job; log and swallow its failure so the scheduler keeps running, and mark the tick."""
     try:
         return fn(*args, **kwargs)
     except Exception:

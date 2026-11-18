@@ -94,7 +94,8 @@ def answer_schema() -> dict[str, Any]:
             return [strip(v) for v in node]
         return node
 
-    return strip(AssistantOutput.model_json_schema())  # type: ignore[no-any-return]
+    schema: dict[str, Any] = strip(AssistantOutput.model_json_schema())
+    return schema
 
 
 @dataclass(frozen=True)
