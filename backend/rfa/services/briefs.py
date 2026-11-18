@@ -199,6 +199,7 @@ def get(ctx: AppContext, principal: Principal, brief_id: str) -> dict[str, Any]:
 
 
 def list_briefs(ctx: AppContext, principal: Principal, unit_id: str | None, status: str | None) -> list[dict[str, Any]]:
+    """Briefs in the caller's units, filtered by unit and status; leaders see approved briefs only."""
     require_role(principal, "analyst", "leader")
     units = principal.units
     if unit_id:
@@ -257,6 +258,7 @@ def edit(ctx: AppContext, principal: Principal, brief_id: str, body: str, if_mat
 
 
 def autosave(ctx: AppContext, principal: Principal, brief_id: str, body: str) -> None:
+    """Store the caller's unsaved draft for a brief they may edit."""
     require_role(principal, "analyst")
     with ctx.db.tx(principal.units) as conn:
         _brief_or_404(conn, brief_id)

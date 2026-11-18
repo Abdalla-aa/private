@@ -76,6 +76,8 @@ def cap_item(text: str, cap: int, count: TokenCounter = estimate_tokens) -> tupl
 
 @dataclass
 class EvidenceItem:
+    """One piece of evidence as shown in a prompt, with its alias, kind and body."""
+
     evidence_id: str
     unit_id: str | None
     kind: Literal["record", "document", "forecast"]
@@ -87,6 +89,8 @@ class EvidenceItem:
 
 @dataclass
 class PromptBundle:
+    """A built prompt: messages, the evidence behind each alias, forecast values and the token report."""
+
     language: str
     question: str
     system: str
@@ -98,13 +102,17 @@ class PromptBundle:
 
     @property
     def aliases(self) -> dict[str, EvidenceItem]:
+        """Alias to evidence for everything shown: FC plus E1 to E5."""
         return {"FC": self.forecast_card} | {it.alias: it for it in self.items}
 
     def messages(self) -> list[dict[str, str]]:
+        """The chat messages sent to the model."""
         return [{"role": "system", "content": self.system}, {"role": "user", "content": self.user}]
 
 
 class InputTooLong(ValueError):
+    """The question or the assembled prompt exceeds its limit; the job fails instead of truncating."""
+
     pass
 
 

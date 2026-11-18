@@ -16,10 +16,12 @@ Row = dict[str, Any]
 
 
 def vector_literal(vec: Sequence[float]) -> str:
+    """A pgvector literal for ``vec``."""
     return "[" + ",".join(f"{x:.6f}" for x in vec) + "]"
 
 
 def get_cards(conn: Conn, evidence_ids: list[str]) -> list[Row]:
+    """Evidence cards by id."""
     if not evidence_ids:
         return []
     return conn.execute(
@@ -30,6 +32,7 @@ def get_cards(conn: Conn, evidence_ids: list[str]) -> list[Row]:
 
 
 def get_chunks(conn: Conn, chunk_ids: list[str]) -> list[Row]:
+    """Document chunks by id."""
     if not chunk_ids:
         return []
     return conn.execute(
@@ -39,6 +42,7 @@ def get_chunks(conn: Conn, chunk_ids: list[str]) -> list[Row]:
 
 
 def get_card(conn: Conn, evidence_id: str) -> Row | None:
+    """One evidence card by id, or None."""
     rows = get_cards(conn, [evidence_id])
     return rows[0] if rows else None
 
@@ -54,6 +58,7 @@ def cards_by_vector(
     limit: int = 20,
     since: date | None = None,
 ) -> list[Row]:
+    """Leg A: the unit's cards in the snapshot nearest to the question vector, optionally from ``since`` onwards."""
     column = "emb_ar" if language == "ar" else "emb_en"
     return conn.execute(
         f"""SELECT e.evidence_id, e.source, e.reporting_month, e.body_en, e.body_ar,
@@ -68,6 +73,7 @@ def cards_by_vector(
 
 # ------------------------------------------------------------------ leg B: HNSW over public document chunks
 def chunks_by_vector(conn: Conn, *, vector: Sequence[float], limit: int = 20) -> list[Row]:
+    """Leg B: the document chunks nearest to the question vector."""
     conn.execute("SET LOCAL hnsw.ef_search = 100")
     return conn.execute(
         """SELECT chunk_id, doc_id, heading, body, language, embedding <=> %(v)s::vector AS distance
@@ -93,6 +99,7 @@ def cards_by_text(
     limit: int = 20,
     since: date | None = None,
 ) -> list[Row]:
+    """Leg C (cards): the unit's cards matching any word of the question, or a cited id, ranked by ts_rank."""
     cfg, column = ("arabic", "tsv_ar") if language == "ar" else ("english", "tsv_en")
     return conn.execute(
         f"""WITH q AS (SELECT {_ANY_WORD.format(cfg=cfg)} AS words)
@@ -108,6 +115,7 @@ def cards_by_text(
 
 
 def chunks_by_text(conn: Conn, *, language: str, query: str, ids_query: str, limit: int = 20) -> list[Row]:
+    """Leg C (documents): chunks matching any word of the question, ranked by ts_rank."""
     cfg = "arabic" if language == "ar" else "english"
     return conn.execute(
         f"""WITH q AS (SELECT {_ANY_WORD.format(cfg=cfg)} AS words)
@@ -146,6 +154,7 @@ def latest_cards_ranked(conn: Conn, *, unit_id: str, snapshot: str, language: st
 
 
 def latest_month(conn: Conn, *, unit_id: str, snapshot: str) -> date | None:
+    """The newest reporting month among the unit's cards in the snapshot."""
     row = conn.execute(
         """SELECT max(e.reporting_month) AS m FROM snapshot_evidence s JOIN evidence_item e ON e.evidence_id = s.evidence_id
             WHERE s.snapshot_version = %s AND s.unit_id = %s""",
@@ -155,5 +164,6 @@ def latest_month(conn: Conn, *, unit_id: str, snapshot: str) -> date | None:
 
 
 def index_version(conn: Conn) -> str:
+    """The version of the document index, recorded with every answer."""
     row = conn.execute("SELECT max(index_version) AS v FROM document_chunk").fetchone()
     return str(row["v"]) if row and row["v"] else "idx-none"

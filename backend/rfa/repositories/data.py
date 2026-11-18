@@ -15,26 +15,31 @@ Row = dict[str, Any]
 
 
 def list_units(conn: Conn, unit_ids: list[str] | None = None) -> list[Row]:
+    """Active units, optionally limited to ``unit_ids``."""
     if unit_ids is None:
         return conn.execute("SELECT id, name FROM unit WHERE is_active ORDER BY id").fetchall()
     return conn.execute("SELECT id, name FROM unit WHERE is_active AND id = ANY(%s) ORDER BY id", (unit_ids,)).fetchall()
 
 
 def unit_exists(conn: Conn, unit_id: str) -> bool:
+    """Whether an active unit with this id exists."""
     return conn.execute("SELECT 1 FROM unit WHERE id = %s AND is_active", (unit_id,)).fetchone() is not None
 
 
 # ------------------------------------------------------------------ snapshots
 def current_snapshot(conn: Conn) -> Row | None:
+    """The published snapshot that is current, or None before the first ingestion."""
     return conn.execute("SELECT * FROM data_snapshot WHERE is_current").fetchone()
 
 
 def get_snapshot(conn: Conn, version: str) -> Row | None:
+    """A snapshot by version label."""
     return conn.execute("SELECT * FROM data_snapshot WHERE snapshot_version = %s", (version,)).fetchone()
 
 
 # ------------------------------------------------------------------ monthly data (RLS)
 def readiness_series(conn: Conn, unit_id: str, snapshot: str) -> list[Row]:
+    """A unit's monthly readiness in a snapshot, oldest first."""
     return conn.execute(
         """SELECT reporting_month, ready_assets, assigned_assets, readiness_pct::float8 AS readiness_pct
              FROM readiness_monthly WHERE unit_id = %s AND snapshot_version = %s ORDER BY reporting_month""",
@@ -43,6 +48,7 @@ def readiness_series(conn: Conn, unit_id: str, snapshot: str) -> list[Row]:
 
 
 def context_series(conn: Conn, unit_id: str, snapshot: str, months: int = 24) -> list[Row]:
+    """A unit's last ``months`` of budget, maintenance and personnel figures in a snapshot."""
     return conn.execute(
         """SELECT r.reporting_month,
                   CASE WHEN b.planned_aed > 0 THEN round(100 * b.actual_aed / b.planned_aed, 1)::float8 END
@@ -61,6 +67,7 @@ def context_series(conn: Conn, unit_id: str, snapshot: str, months: int = 24) ->
 
 # ------------------------------------------------------------------ thresholds (RLS: defaults visible to all)
 def effective_threshold(conn: Conn, unit_id: str, default: float) -> float:
+    """The threshold in force for a unit: its own newest value, else the newest default, else ``default``."""
     row = conn.execute(
         """SELECT threshold_pct::float8 AS t FROM threshold_config
             WHERE unit_id = %s OR unit_id IS NULL
@@ -71,6 +78,7 @@ def effective_threshold(conn: Conn, unit_id: str, default: float) -> float:
 
 
 def insert_threshold(conn: Conn, unit_id: str | None, threshold_pct: float, set_by: str) -> Row:
+    """Record a threshold for a unit (or the default when ``unit_id`` is None); history is kept."""
     row = conn.execute(
         """INSERT INTO threshold_config (unit_id, threshold_pct, set_by) VALUES (%s, %s, %s)
            RETURNING unit_id, threshold_pct::float8 AS threshold_pct, valid_from""",
@@ -81,6 +89,7 @@ def insert_threshold(conn: Conn, unit_id: str | None, threshold_pct: float, set_
 
 
 def current_thresholds(conn: Conn) -> list[Row]:
+    """The newest threshold per unit and the default."""
     return conn.execute(
         """SELECT DISTINCT ON (unit_id) unit_id, threshold_pct::float8 AS threshold_pct, valid_from
              FROM threshold_config ORDER BY unit_id NULLS FIRST, valid_from DESC"""
@@ -89,6 +98,7 @@ def current_thresholds(conn: Conn) -> list[Row]:
 
 # ------------------------------------------------------------------ forecasts (RLS) and calibration
 def calibration_rows(conn: Conn, snapshot: str, policy: str) -> list[Row]:
+    """The 12 per-horizon calibration quantiles of a snapshot and policy."""
     return conn.execute(
         """SELECT h, q10, q90 FROM forecast_calibration WHERE snapshot_version = %s AND policy_version = %s ORDER BY h""",
         (snapshot, policy),
@@ -96,6 +106,7 @@ def calibration_rows(conn: Conn, snapshot: str, policy: str) -> list[Row]:
 
 
 def cached_forecast(conn: Conn, unit_id: str, as_of: date, snapshot: str, policy: str, manifest_id: str) -> Row | None:
+    """A cached forecast for this unit, as-of month, snapshot, policy and release, if not expired."""
     return conn.execute(
         """SELECT * FROM forecast_run
             WHERE unit_id = %s AND as_of = %s AND snapshot_version = %s AND policy_version = %s AND manifest_id = %s

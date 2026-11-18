@@ -24,6 +24,7 @@ def audit(
     manifest_id: str | None = None,
     details: dict[str, Any] | None = None,
 ) -> None:
+    """Append an audit entry: pseudonymous actor, action and object, never free text."""
     conn.execute(
         """INSERT INTO audit_event (actor_ref, action, object_type, object_id, unit_id, request_id, manifest_id, details)
            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
@@ -32,6 +33,7 @@ def audit(
 
 
 def list_audit(conn: Conn, *, limit: int = 100, object_type: str | None = None, action: str | None = None) -> list[Row]:
+    """Audit entries, newest first, filtered by object type and action."""
     return conn.execute(
         """SELECT at, actor_ref, action, object_type, object_id, unit_id, request_id, manifest_id
              FROM audit_event
@@ -43,6 +45,7 @@ def list_audit(conn: Conn, *, limit: int = 100, object_type: str | None = None, 
 
 # ------------------------------------------------------------------ idempotency
 def get_idempotency(conn: Conn, user_id: UUID | str, key: str) -> Row | None:
+    """The stored request fingerprint and response for a user's Idempotency-Key."""
     return conn.execute(
         "SELECT request_sha256, status_code, response FROM idempotency_record "
         "WHERE user_id = %s AND key = %s AND expires_at > now()",
@@ -51,6 +54,7 @@ def get_idempotency(conn: Conn, user_id: UUID | str, key: str) -> Row | None:
 
 
 def put_idempotency(conn: Conn, user_id: UUID | str, key: str, fingerprint: str, status: int, response: Any) -> None:
+    """Store the response for a user's Idempotency-Key."""
     conn.execute(
         """INSERT INTO idempotency_record (user_id, key, request_sha256, status_code, response)
            VALUES (%s, %s, %s, %s, %s)
@@ -62,6 +66,7 @@ def put_idempotency(conn: Conn, user_id: UUID | str, key: str, fingerprint: str,
 
 # ------------------------------------------------------------------ circuit breaker (worker writes, api reads)
 def breaker_open(conn: Conn, name: str = "llm") -> bool:
+    """Whether the named circuit breaker is open now."""
     row = conn.execute("SELECT open_until > now() AS open FROM circuit_state WHERE name = %s", (name,)).fetchone()
     return bool(row and row["open"])
 
@@ -85,6 +90,7 @@ def breaker_record(conn: Conn, *, success: bool, failures_to_open: int, open_s: 
 def insert_feedback(
     conn: Conn, *, unit_id: str, user_id: UUID | str, target_type: str, target_id: str, category: str, comment: str
 ) -> UUID:
+    """Store a problem report and return its id."""
     row = conn.execute(
         """INSERT INTO feedback (unit_id, user_id, target_type, target_id, category, comment)
            VALUES (%s, %s, %s, %s, %s, %s) RETURNING id""",
@@ -95,6 +101,7 @@ def insert_feedback(
 
 
 def list_feedback(conn: Conn, status: str | None) -> list[Row]:
+    """Problem reports, newest first, optionally by triage status."""
     return conn.execute(
         """SELECT id, unit_id, target_type, target_id, category, comment, created_at, triage_status, triage_note
              FROM feedback WHERE (%s::text IS NULL OR triage_status = %s) ORDER BY created_at DESC LIMIT 200""",
@@ -103,6 +110,7 @@ def list_feedback(conn: Conn, status: str | None) -> list[Row]:
 
 
 def triage_feedback(conn: Conn, feedback_id: UUID | str, status: str, note: str | None) -> Row | None:
+    """Set a report's triage status and note; None if it does not exist."""
     return conn.execute(
         """UPDATE feedback SET triage_status = %s, triage_note = %s, triaged_at = now() WHERE id = %s
            RETURNING id, unit_id, target_type, target_id, category, comment, created_at, triage_status, triage_note""",
@@ -112,12 +120,14 @@ def triage_feedback(conn: Conn, feedback_id: UUID | str, status: str, note: str 
 
 # ------------------------------------------------------------------ deletion requests (FR-11)
 def delete_user_jobs(conn: Conn, user_id: UUID | str) -> dict[str, int]:
+    """Delete a user's jobs and results via the definer function; returns the counts removed."""
     row = conn.execute("SELECT * FROM rfa_delete_user_jobs(%s)", (user_id,)).fetchone()
     assert row is not None
     return {"jobs": int(row["jobs"]), "results": int(row["results"]), "raw_outputs": int(row["raw_outputs"])}
 
 
 def insert_deletion_request(conn: Conn, user_ref: str, counts: dict[str, int]) -> Row:
+    """Record a completed deletion for the user's pseudonym."""
     row = conn.execute(
         """INSERT INTO deletion_request (user_ref, scope, applied_at, counts)
            VALUES (%s, 'my_questions_and_results', now(), %s) RETURNING id, applied_at""",
@@ -128,6 +138,7 @@ def insert_deletion_request(conn: Conn, user_ref: str, counts: dict[str, int]) -
 
 
 def list_deletion_requests(conn: Conn, user_ref: str) -> list[Row]:
+    """A user's deletion records, newest first."""
     return conn.execute(
         "SELECT id, requested_at, applied_at, counts FROM deletion_request WHERE user_ref = %s ORDER BY requested_at DESC",
         (user_ref,),
@@ -136,6 +147,7 @@ def list_deletion_requests(conn: Conn, user_ref: str) -> list[Row]:
 
 # ------------------------------------------------------------------ availability probe
 def insert_probe(conn: Conn, *, success: bool, latency_ms: int, step_failed: str | None, detail: str | None) -> None:
+    """Store one availability-probe result."""
     conn.execute(
         "INSERT INTO probe_result (success, latency_ms, step_failed, detail) VALUES (%s, %s, %s, %s)",
         (success, latency_ms, step_failed, (detail or "")[:500]),
@@ -143,6 +155,7 @@ def insert_probe(conn: Conn, *, success: bool, latency_ms: int, step_failed: str
 
 
 def probe_availability(conn: Conn, hours: int = 24) -> Row:
+    """Probe success rate and latency over the last ``hours``."""
     row = conn.execute(
         """SELECT count(*) AS probes, count(*) FILTER (WHERE success) AS ok,
                   percentile_disc(0.95) WITHIN GROUP (ORDER BY latency_ms) AS p95_ms

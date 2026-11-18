@@ -25,6 +25,7 @@ TICK = Path(os.environ.get("RFA_SCHEDULER_TICK", "/tmp/rfa-scheduler-tick"))  # 
 
 
 def build_deps() -> jobs.SchedulerDeps:
+    """Create the scheduler's dependencies from the settings and open its pools."""
     s = get_settings()
     deps = jobs.SchedulerDeps(
         settings=s,
@@ -50,6 +51,7 @@ def _safe(name: str, fn, *args, **kwargs):  # type: ignore[no-untyped-def]
 
 
 def main() -> None:
+    """Run the scheduler loop with its metrics endpoint until stopped."""
     settings = get_settings()
     configure_logging(settings.log_level)
     start_http_server(int(os.environ.get("RFA_SCHEDULER_METRICS_PORT", "9102")))

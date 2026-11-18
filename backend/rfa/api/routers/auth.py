@@ -14,6 +14,10 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post("/login", response_model=c.LoginOut)
 def login(body: c.LoginIn, request: Request, response: Response, ctx: Ctx, rid: RequestId) -> dict[str, object]:
+    """Sign in. Sets the session cookie and returns the CSRF token for later state-changing requests.
+
+    A wrong password and an unknown user get the same 401; when all password-hashing slots are busy the answer is 429.
+    """
     try:
         result = auth.login(ctx, username=body.username, password=body.password, client_ip=client_ip(request), request_id=rid)
     except Exception:
@@ -34,6 +38,7 @@ def login(body: c.LoginIn, request: Request, response: Response, ctx: Ctx, rid: 
 
 @router.post("/logout", status_code=204)
 def logout(principal: Writer, response: Response, ctx: Ctx, rid: RequestId) -> Response:
+    """Sign out: revokes the session at once and clears the cookie."""
     auth.logout(ctx, principal, rid)
     response.delete_cookie(SESSION_COOKIE, path="/")
     response.status_code = 204
@@ -42,6 +47,7 @@ def logout(principal: Writer, response: Response, ctx: Ctx, rid: RequestId) -> R
 
 @router.get("/me", response_model=c.Me)
 def me(principal: User, ctx: Ctx) -> dict[str, object]:
+    """The signed-in user: role, permitted units, whether the assistant is enabled and which model mode runs."""
     return {
         "user_id": principal.user_id,
         "username": principal.username,
@@ -58,5 +64,6 @@ def me(principal: User, ctx: Ctx) -> dict[str, object]:
 
 @router.post("/password", status_code=204)
 def change_password(body: c.PasswordChangeIn, principal: Writer, ctx: Ctx, rid: RequestId) -> Response:
+    """Change the caller's password; required at first sign-in for administrator-set passwords."""
     auth.change_password(ctx, principal, current=body.current_password, new=body.new_password, request_id=rid)
     return Response(status_code=204)

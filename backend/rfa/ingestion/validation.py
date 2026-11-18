@@ -30,6 +30,8 @@ REQUIRED = {
 
 
 class RowError(ValueError):
+    """A row failed validation; ``reason`` is one of the 11 quarantine reason codes."""
+
     def __init__(self, reason: str) -> None:
         super().__init__(reason)
         self.reason = reason
@@ -37,6 +39,8 @@ class RowError(ValueError):
 
 @dataclass
 class ValidationOutcome:
+    """Accepted rows and quarantined rows (row number, reason, raw row) for one source file."""
+
     source: str
     accepted: list[dict[str, Any]] = field(default_factory=list)
     quarantined: list[tuple[int, str, dict[str, str]]] = field(default_factory=list)  # (row number, reason, raw)
@@ -44,6 +48,7 @@ class ValidationOutcome:
 
     @property
     def quarantine_rate(self) -> float:
+        """Share of rows quarantined; above 5% nothing is published."""
         return len(self.quarantined) / self.total if self.total else 0.0
 
 

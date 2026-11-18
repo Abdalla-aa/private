@@ -29,6 +29,8 @@ class Principal:
 
 @dataclass
 class AppContext:
+    """Everything a request handler needs: settings, database, password hasher, forecasting and the pepper."""
+
     settings: Settings
     db: Database
     hasher: PasswordHasher
@@ -36,4 +38,5 @@ class AppContext:
     pepper: str
 
     def actor(self, user_id: str) -> str:
+        """The audit pseudonym for a user id (HMAC with the pepper), so logs never hold user ids."""
         return actor_ref(self.pepper, user_id)

@@ -32,16 +32,20 @@ def month_label(index: int) -> str:
 
 
 def month_date(label: str) -> date:
+    """The first day of a ``YYYY-MM`` month."""
     year, month = label.split("-")
     return date(int(year), int(month), 1)
 
 
 def regime_of(unit_number: int) -> str:
+    """The regime of a unit by its number: 1-17 stable, 18-34 seasonal, 35-50 shock."""
     return "stable" if unit_number <= 17 else "seasonal" if unit_number <= 34 else "shock"
 
 
 @dataclass
 class Dataset:
+    """The generated exports, aliases and regimes for one seed."""
+
     rows: dict[str, list[dict[str, str]]]
     aliases: dict[str, dict[str, str]]  # source -> alias -> unit_id
     regimes: dict[str, str]
@@ -62,6 +66,7 @@ class Dataset:
         return paths
 
     def sha256(self) -> str:
+        """Hash of every row of every source, to confirm two runs generated the same data."""
         digest = hashlib.sha256()
         for source in SOURCES:
             for row in self.rows[source]:

@@ -39,6 +39,8 @@ PROBE_UNIT = "U99"
 
 @dataclass
 class IngestReport:
+    """What an ingestion run did: status, snapshot, row counts per source, cards and timings."""
+
     status: str
     snapshot_version: str | None = None
     rows: dict[str, dict[str, int]] = field(default_factory=dict)
@@ -71,6 +73,8 @@ def _psi(reference: list[float], current: list[float], bins: int = 10) -> float:
 
 
 class IngestionPipeline:
+    """Validates, quarantines, versions and publishes the four exports as snapshots (FR-02)."""
+
     def __init__(self, settings: Settings, db: Database, embedder: Embedder) -> None:
         self.settings = settings
         self.db = db

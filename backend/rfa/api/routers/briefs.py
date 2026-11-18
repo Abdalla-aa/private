@@ -29,11 +29,13 @@ def list_briefs(
     unit_id: str | None = None,
     status: Annotated[Literal["draft", "approved", "rejected"] | None, Query()] = None,
 ) -> dict[str, object]:
+    """Briefs the caller may see, filterable by unit and status; leaders see approved briefs only."""
     return {"items": briefs.list_briefs(ctx, principal, unit_id, status)}
 
 
 @router.post("/briefs", status_code=201, response_model=c.BriefOut)
 def create_brief(body: c.BriefCreate, principal: Writer, ctx: Ctx, rid: RequestId) -> dict[str, object]:
+    """Create a draft brief for a unit, optionally from an assistant answer whose evidence it freezes."""
     brief_id = briefs.create(
         ctx,
         principal,
@@ -47,6 +49,7 @@ def create_brief(body: c.BriefCreate, principal: Writer, ctx: Ctx, rid: RequestI
 
 @router.get("/briefs/{brief_id}", response_model=c.BriefOut)
 def get_brief(brief_id: str, principal: User, ctx: Ctx) -> dict[str, object]:
+    """A brief with its current revision, history and the caller's allowed actions."""
     return briefs.get(ctx, principal, _brief_id(brief_id))
 
 
@@ -59,6 +62,7 @@ def edit_brief(
     rid: RequestId,
     if_match: Annotated[str | None, Header()] = None,
 ) -> dict[str, object]:
+    """Save a new revision. Send the current revision number in If-Match; a stale or missing one gets 409."""
     expected = int(if_match.strip('"')) if if_match and if_match.strip('"').isdigit() else None
     briefs.edit(ctx, principal, _brief_id(brief_id), body.body_markdown, expected, rid)
     return briefs.get(ctx, principal, _brief_id(brief_id))
@@ -66,12 +70,18 @@ def edit_brief(
 
 @router.put("/briefs/{brief_id}/autosave", status_code=204)
 def autosave(brief_id: str, body: c.BriefAutosave, principal: Writer, ctx: Ctx) -> Response:
+    """Store an unsaved draft of the caller's edit without creating a revision."""
     briefs.autosave(ctx, principal, _brief_id(brief_id), body.body_markdown)
     return Response(status_code=204)
 
 
 @router.post("/briefs/{brief_id}/transitions", response_model=c.TransitionOut)
 def transition(brief_id: str, body: c.TransitionIn, principal: Writer, ctx: Ctx, rid: RequestId) -> dict[str, object]:
+    """Approve or reject a submitted revision (FR-07).
+
+    Approval of an AI-assisted brief by anyone who wrote a revision since it became AI-assisted is refused by the
+    service and, independently, by the database trigger ``rfa_four_eyes`` (RF001).
+    """
     return briefs.transition(
         ctx,
         principal,
@@ -85,9 +95,11 @@ def transition(brief_id: str, body: c.TransitionIn, principal: Writer, ctx: Ctx,
 
 @router.get("/briefs/{brief_id}/revisions/{revision_no}/evidence", response_model=list[c.FrozenEvidence])
 def revision_evidence(brief_id: str, revision_no: int, principal: User, ctx: Ctx) -> list[dict[str, object]]:
+    """The evidence frozen into one revision, exactly as it was when the revision was saved."""
     return briefs.revision_evidence(ctx, principal, _brief_id(brief_id), revision_no)
 
 
 @router.get("/evidence/{evidence_id}", response_model=c.EvidenceOut)
 def evidence(evidence_id: str, principal: User, ctx: Ctx) -> dict[str, object]:
+    """One evidence item the caller may see, for the citation drawer."""
     return briefs.evidence(ctx, principal, evidence_id)

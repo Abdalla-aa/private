@@ -26,22 +26,30 @@ class EmbeddingUnavailable(RuntimeError):
 
 
 class Embedder(Protocol):
+    """Turns texts into vectors for retrieval; ``is_mock`` marks the hashing stand-in."""
+
     name: str
     is_mock: bool
 
-    def embed(self, texts: list[str], timeout_s: float) -> list[list[float]]: ...
+    def embed(self, texts: list[str], timeout_s: float) -> list[list[float]]:
+        """One vector per text; raises EmbeddingUnavailable when the model cannot answer in time."""
+        ...
 
 
 def normalise_arabic(text: str) -> str:
+    """Remove diacritics and unify common Arabic letter variants, so spelling differences still match."""
     text = _TASHKEEL.sub("", text)
     return text.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ى", "ي").replace("ة", "ه")
 
 
 def tokens(text: str) -> list[str]:
+    """Lower-cased word tokens of ``text`` after Arabic normalisation."""
     return [t for t in _TOKEN.findall(normalise_arabic(text.lower())) if len(t) > 1 or t.isdigit()]
 
 
 class HashingEmbedder:
+    """Labelled stand-in embedder: hashed word and bigram features, 1,024 dimensions; no model involved."""
+
     name = "hashing-1024 (mock)"
     is_mock = True
 
@@ -58,6 +66,7 @@ class HashingEmbedder:
         return [v / norm for v in vec]
 
     def embed(self, texts: list[str], timeout_s: float = 0.0) -> list[list[float]]:
+        """Hashed feature vectors for ``texts``; deterministic and instant."""
         return [self._vector(t) for t in texts]
 
 
@@ -76,6 +85,7 @@ class OllamaEmbedder:
         self._transport = transport
 
     def embed(self, texts: list[str], timeout_s: float = 3.0) -> list[list[float]]:
+        """bge-m3 embeddings from Ollama, sent in batches; raises EmbeddingUnavailable on an error or timeout."""
         out: list[list[float]] = []
         try:
             with httpx.Client(base_url=self.base_url, timeout=timeout_s, transport=self._transport) as client:

@@ -54,6 +54,7 @@ class ProblemError(Exception):
         self.retry_after_s = retry_after_s
 
     def to_problem(self) -> dict[str, object]:
+        """The RFC 9457 problem document for this error."""
         body: dict[str, object] = {
             "type": PROBLEM_BASE + self.code,
             "title": self.code,
@@ -71,4 +72,5 @@ def not_found(code: ErrorCode, what: str) -> ProblemError:
 
 
 def forbidden(detail: str = "your role cannot do this") -> ProblemError:
+    """A 403 problem for an action the caller's role may not take."""
     return ProblemError(403, "role_forbidden", detail)

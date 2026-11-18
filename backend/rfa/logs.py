@@ -21,6 +21,7 @@ _RESERVED = set(vars(logging.LogRecord("", 0, "", 0, "", None, None))) | {"messa
 
 
 def new_request_id() -> str:
+    """A new 16-character request id."""
     return uuid.uuid4().hex[:16]
 
 
@@ -28,6 +29,7 @@ class JsonFormatter(logging.Formatter):
     """One JSON object per line; extra keyword fields are kept, exceptions are summarised."""
 
     def format(self, record: logging.LogRecord) -> str:
+        """One JSON log line with the level, logger, message, request id, pseudonymous actor and extra fields."""
         payload: dict[str, Any] = {
             "ts": datetime.fromtimestamp(record.created, UTC).isoformat(timespec="milliseconds"),
             "level": record.levelname.lower(),

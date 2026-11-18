@@ -20,6 +20,7 @@ SOURCE_LABELS = {
 
 
 def evidence_base_id(source: str, unit_id: str, month: str) -> str:
+    """The unversioned evidence id of a card, for example ``EV-RDY-U01-2026-10``."""
     return f"EV-{SOURCE_CODES[source]}-{unit_id}-{month}"
 
 
@@ -33,6 +34,8 @@ def _millions(aed: float) -> str:
 
 @dataclass(frozen=True)
 class Card:
+    """One bilingual evidence card: a unit's figures from one source for one month, as the model sees them."""
+
     source: str
     unit_id: str
     month: str
@@ -41,10 +44,12 @@ class Card:
 
     @property
     def base_id(self) -> str:
+        """The card's unversioned evidence id."""
         return evidence_base_id(self.source, self.unit_id, self.month)
 
     @property
     def content_sha256(self) -> str:
+        """Hash of both language bodies; a changed hash gives the card a new version."""
         return hashlib.sha256((self.body_en + "\n" + self.body_ar).encode("utf-8")).hexdigest()
 
 
@@ -123,6 +128,7 @@ def forecast_values(quantiles: dict[str, list[float]]) -> dict[str, float]:
 
 
 def forecast_card_id(unit_id: str, as_of: str, forecast_run_id: str) -> str:
+    """The evidence id of a forecast card, tied to the forecast run that produced it."""
     digest = hashlib.sha256(forecast_run_id.encode()).hexdigest()[:8]
     return f"FC-{unit_id}-{as_of}@{digest}"
 
@@ -139,6 +145,7 @@ def render_forecast_card(
     fallback: bool,
     language: str,
 ) -> str:
+    """The forecast card text in one language, with the gap to the threshold and the change already computed."""
     gap = round(values["p10_h6"] - threshold, 1)
     change = round(values["p50_h6"] - round(last_actual, 1), 1)
     method = "seasonal-naive fallback" if fallback else f"{policy}, {model_spec}"

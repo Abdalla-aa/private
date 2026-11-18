@@ -61,6 +61,7 @@ class PasswordHasher:
             self._sem.release()
 
     def hash(self, password: str) -> str:
+        """Argon2id hash of ``password``, waiting for one of the limited hashing slots."""
         return str(self._run(self._argon.hash, password))
 
     def verify(self, password_hash: str | None, password: str) -> bool:

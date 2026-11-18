@@ -14,14 +14,17 @@ def new_session_token() -> tuple[str, bytes]:
 
 
 def token_digest(token: str) -> bytes:
+    """SHA-256 of a session token; only the digest is stored."""
     return hashlib.sha256(token.encode("utf-8")).digest()
 
 
 def new_csrf_token() -> str:
+    """A new random CSRF token."""
     return secrets.token_urlsafe(32)
 
 
 def csrf_matches(expected: str, supplied: str | None) -> bool:
+    """Constant-time comparison of the supplied CSRF token with the session's."""
     return bool(supplied) and hmac.compare_digest(expected, supplied or "")
 
 

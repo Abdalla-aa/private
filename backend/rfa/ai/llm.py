@@ -30,6 +30,8 @@ class LLMTimeout(RuntimeError):
 
 @dataclass
 class Generation:
+    """One model response: raw text, model name, duration and the token counts the model reported."""
+
     raw: str
     model: str
     duration_ms: int
@@ -38,10 +40,14 @@ class Generation:
 
 
 class ChatModel(Protocol):
+    """A model that answers a prompt bundle with JSON text; ``is_mock`` marks the deterministic stand-in."""
+
     name: str
     is_mock: bool
 
-    def generate(self, bundle: PromptBundle, timeout_s: float) -> Generation: ...
+    def generate(self, bundle: PromptBundle, timeout_s: float) -> Generation:
+        """Answer the bundle within ``timeout_s``; raises LLMTimeout or LLMUnavailable."""
+        ...
 
 
 class OllamaChat:
@@ -66,6 +72,9 @@ class OllamaChat:
         self._schema = answer_schema()
 
     def generate(self, bundle: PromptBundle, timeout_s: float) -> Generation:
+        """Call Ollama with the answer schema as the required output format and a fixed seed; raw text is returned
+        unchecked.
+        """
         payload = {
             "model": self.name,
             "stream": False,
@@ -184,6 +193,7 @@ class MockChat:
         self.horizon = horizon
 
     def generate(self, bundle: PromptBundle, timeout_s: float) -> Generation:
+        """Return the template answer after the configured delay, timed like a model call."""
         start = time.perf_counter()
         if self.delay_s:
             time.sleep(min(self.delay_s, max(0.0, timeout_s)))
@@ -193,6 +203,7 @@ class MockChat:
         )
 
     def answer(self, bundle: PromptBundle, horizon: int = 6) -> dict[str, object]:
+        """A deterministic answer built by keyword rules from the shown evidence; out-of-scope questions get a refusal."""
         lang = bundle.language
         q = bundle.question.lower()
         topics_map = _AR_TOPICS if lang == "ar" else _EN_TOPICS

@@ -18,6 +18,7 @@ def _sha(text: str) -> str:
 def create_brief(
     conn: Conn, *, unit_id: str, title: str, created_by: UUID | str, body: str, source_job_id: UUID | str | None
 ) -> UUID:
+    """Insert a draft brief and return its id."""
     row = conn.execute(
         "INSERT INTO brief (unit_id, title, created_by) VALUES (%s, %s, %s) RETURNING id",
         (unit_id, title, created_by),
@@ -40,6 +41,7 @@ def insert_revision(
     created_by: UUID | str,
     source_job_id: UUID | str | None = None,
 ) -> None:
+    """Append a revision; revisions are never updated (the API role has no UPDATE on them)."""
     conn.execute(
         """INSERT INTO brief_revision (brief_id, revision_no, unit_id, body_markdown, source_job_id, content_sha256,
                                        created_by)
@@ -71,17 +73,20 @@ def freeze_evidence(
 
 
 def get_brief(conn: Conn, brief_id: UUID | str, *, for_update: bool = False) -> Row | None:
+    """The brief row, locked for update when ``for_update`` is set."""
     sql = "SELECT * FROM brief WHERE id = %s" + (" FOR UPDATE" if for_update else "")
     return conn.execute(sql, (brief_id,)).fetchone()
 
 
 def get_revision(conn: Conn, brief_id: UUID | str, revision_no: int) -> Row | None:
+    """One revision of a brief."""
     return conn.execute(
         "SELECT * FROM brief_revision WHERE brief_id = %s AND revision_no = %s", (brief_id, revision_no)
     ).fetchone()
 
 
 def revisions(conn: Conn, brief_id: UUID | str) -> list[Row]:
+    """All revisions of a brief, oldest first."""
     return conn.execute(
         """SELECT r.revision_no, r.created_by, r.created_at, r.source_job_id IS NOT NULL AS ai_sourced,
                   t.action AS decision, t.approver_id AS decided_by, t.reason
@@ -103,6 +108,7 @@ def frozen_evidence(conn: Conn, brief_id: UUID | str, revision_no: int) -> list[
 
 
 def last_approved_revision(conn: Conn, brief_id: UUID | str) -> int | None:
+    """The number of the newest approved revision, or None."""
     row = conn.execute(
         "SELECT max(revision_no) AS n FROM brief_transition WHERE brief_id = %s AND action = 'approve'", (brief_id,)
     ).fetchone()
@@ -110,6 +116,7 @@ def last_approved_revision(conn: Conn, brief_id: UUID | str) -> int | None:
 
 
 def authors_since_first_ai(conn: Conn, brief_id: UUID | str, upto_revision: int) -> set[str]:
+    """Everyone who wrote a revision from the first AI-assisted one up to ``upto_revision``: they may not approve it."""
     rows = conn.execute(
         """SELECT DISTINCT created_by FROM brief_revision
             WHERE brief_id = %(b)s AND revision_no <= %(r)s
@@ -121,6 +128,7 @@ def authors_since_first_ai(conn: Conn, brief_id: UUID | str, upto_revision: int)
 
 
 def list_briefs(conn: Conn, *, unit_ids: list[str], status: str | None, approved_only: bool) -> list[Row]:
+    """Briefs in the given units, filtered by status; ``approved_only`` restricts to briefs with an approved revision."""
     return conn.execute(
         """SELECT b.id, b.unit_id, b.title, b.status, b.ai_sourced, b.current_revision_no, b.updated_at,
                   (SELECT max(t.revision_no) FROM brief_transition t
@@ -136,6 +144,7 @@ def list_briefs(conn: Conn, *, unit_ids: list[str], status: str | None, approved
 
 
 def set_current_revision(conn: Conn, brief_id: UUID | str, revision_no: int, status: str) -> None:
+    """Point the brief at a revision and set its status."""
     conn.execute(
         """UPDATE brief SET current_revision_no = %s, status = %s, autosave_body = NULL, autosaved_at = NULL,
                   updated_at = now() WHERE id = %s""",
@@ -144,6 +153,7 @@ def set_current_revision(conn: Conn, brief_id: UUID | str, revision_no: int, sta
 
 
 def autosave(conn: Conn, brief_id: UUID | str, body: str) -> None:
+    """Store an unsaved draft body on the brief."""
     conn.execute("UPDATE brief SET autosave_body = %s, autosaved_at = now() WHERE id = %s", (body, brief_id))
 
 
@@ -157,6 +167,7 @@ def insert_transition(
     reason: str | None,
     approver_id: UUID | str,
 ) -> Row:
+    """Record an approve or reject decision; the four-eyes trigger checks approvals here."""
     row = conn.execute(
         """INSERT INTO brief_transition (brief_id, revision_no, unit_id, action, reason, approver_id)
            VALUES (%s, %s, %s, %s, %s, %s) RETURNING at""",
@@ -167,4 +178,5 @@ def insert_transition(
 
 
 def set_status(conn: Conn, brief_id: UUID | str, status: str) -> None:
+    """Set the brief's status."""
     conn.execute("UPDATE brief SET status = %s, updated_at = now() WHERE id = %s", (status, brief_id))

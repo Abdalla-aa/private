@@ -18,6 +18,8 @@ log = logging.getLogger(__name__)
 
 @dataclass
 class LoginResult:
+    """A new session: its token, CSRF token and whether the password must be changed first."""
+
     token: str
     csrf_token: str
     must_change_password: bool
@@ -99,6 +101,7 @@ def authenticate(ctx: AppContext, token: str | None) -> Principal | None:
 
 
 def logout(ctx: AppContext, principal: Principal, request_id: str) -> None:
+    """Revoke the caller's session and audit the sign-out."""
     with ctx.db.tx() as conn:
         user_repo.revoke_session(conn, principal.token_sha256)
         ops.audit(

@@ -21,6 +21,8 @@ class InsufficientHistory(ValueError):
 
 
 class ForecastServiceClient:
+    """HTTP client for the forecast service, authenticated with the internal token."""
+
     def __init__(
         self, base_url: str, token: str, *, timeout_s: float = 2.5, transport: httpx.BaseTransport | None = None
     ) -> None:
@@ -44,14 +46,17 @@ class ForecastServiceClient:
         return dict(res.json())
 
     def forecast(self, request: ForecastRequest, timeout_s: float | None = None) -> ForecastResponse:
+        """Forecast one unit; raises ForecastUnavailable or InsufficientHistory."""
         body = self._post("/v1/forecast", request.model_dump(), timeout_s or self.timeout_s)
         return ForecastResponse.model_validate(body)
 
     def calibrate(self, request: CalibrationRequest, timeout_s: float = 300.0) -> CalibrationResponse:
+        """Compute a snapshot's per-horizon calibration quantiles; the slowest call, hence the long timeout."""
         body = self._post("/v1/calibration", request.model_dump(), timeout_s)
         return CalibrationResponse.model_validate(body)
 
     def healthy(self, timeout_s: float = 1.0) -> bool:
+        """Whether the forecast service answers its health check."""
         try:
             with httpx.Client(base_url=self.base_url, timeout=timeout_s, transport=self._transport) as client:
                 return client.get("/health").status_code == 200

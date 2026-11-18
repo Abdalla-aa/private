@@ -43,6 +43,7 @@ def _settings() -> Settings:
 
 
 def cmd_api(args: argparse.Namespace) -> None:
+    """Run the HTTP API (uvicorn)."""
     import uvicorn
 
     uvicorn.run(
@@ -58,18 +59,21 @@ def cmd_api(args: argparse.Namespace) -> None:
 
 
 def cmd_worker(_: argparse.Namespace) -> None:
+    """Run the assistant worker."""
     from rfa.worker.main import main
 
     main()
 
 
 def cmd_scheduler(_: argparse.Namespace) -> None:
+    """Run the scheduler: ingestion, calibration, retention, reaper and the availability probe."""
     from rfa.scheduler.main import main
 
     main()
 
 
 def cmd_migrate(_: argparse.Namespace) -> None:
+    """Apply database migrations (raw SQL through Alembic)."""
     from importlib.resources import files
 
     from alembic import command
@@ -109,6 +113,7 @@ def _register_manifest() -> None:
 
 
 def cmd_generate(args: argparse.Namespace) -> None:
+    """Write the synthetic exports and documents for the configured seed."""
     from rfa.ingestion.generator import GENERATOR_VERSION, generate
 
     s = _settings()
@@ -131,6 +136,7 @@ def cmd_generate(args: argparse.Namespace) -> None:
 
 
 def cmd_ingest(args: argparse.Namespace) -> None:
+    """Run one ingestion now; ``--force`` re-ingests files that were already published."""
     from rfa.scheduler.jobs import ingest
     from rfa.scheduler.main import build_deps
 
@@ -168,6 +174,7 @@ def _create_user(username: str, role: str, units: list[str], password: str, *, f
 
 
 def cmd_create_user(args: argparse.Namespace) -> None:
+    """Create an account directly in the database (bootstrap; normal accounts go through the admin API)."""
     if args.password_file:
         password = Path(args.password_file).read_text().strip()
     elif args.password_stdin:
@@ -180,6 +187,7 @@ def cmd_create_user(args: argparse.Namespace) -> None:
 
 
 def cmd_create_probe(_: argparse.Namespace) -> None:
+    """Create the availability-probe account, limited to the probe unit U99."""
     s = _settings()
     password = s.secret("probe_password")
     _create_user("probe", "probe", ["U99"], password, force_change=False)
@@ -187,6 +195,7 @@ def cmd_create_probe(_: argparse.Namespace) -> None:
 
 
 def cmd_seed_demo(args: argparse.Namespace) -> None:
+    """Create the demo accounts and write their passwords to secrets/demo-accounts.txt; refused in prod."""
     s = _settings()
     if s.env == "prod":
         raise SystemExit("seed-demo is disabled when RFA_ENV=prod")
@@ -226,6 +235,8 @@ def cmd_restore_deletions(args: argparse.Namespace) -> None:
 
 # ------------------------------------------------------------------ admin HTTP client (I15, I17, I20)
 class AdminClient:
+    """Minimal HTTPS client for the admin API: signs in, then sends the CSRF token on every call."""
+
     def __init__(self, base_url: str, username: str, password: str, verify: bool) -> None:
         import httpx
 
@@ -236,6 +247,7 @@ class AdminClient:
         self.csrf = res.json()["csrf_token"]
 
     def call(self, method: str, path: str, body: Any = None) -> Any:
+        """Call an admin endpoint and return its JSON; exits with the status and response body on an error."""
         res = self.http.request(method, "/api/v1" + path, json=body, headers={"X-CSRF-Token": self.csrf})
         if res.status_code >= 400:
             raise SystemExit(f"{method} {path}: {res.status_code} {res.text}")
@@ -243,6 +255,7 @@ class AdminClient:
 
 
 def cmd_admin(args: argparse.Namespace) -> None:
+    """Run an ``rfa admin`` subcommand against the API (accounts, thresholds, audit, quality, feedback)."""
     url = os.environ.get("RFA_API_URL", "https://localhost")
     username = os.environ.get("RFA_ADMIN_USER") or input("admin username: ")
     password = os.environ.get("RFA_ADMIN_PASSWORD") or getpass.getpass("admin password: ")
@@ -285,6 +298,7 @@ def cmd_admin(args: argparse.Namespace) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """The ``rfa`` command-line parser and its subcommands."""
     parser = argparse.ArgumentParser(prog="rfa", description="RFA backend command line")
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("api", help="run the HTTP API")
@@ -348,6 +362,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Entry point of the ``rfa`` command."""
     args = build_parser().parse_args(argv)
     args.fn(args)
 

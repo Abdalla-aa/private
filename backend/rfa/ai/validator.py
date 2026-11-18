@@ -49,12 +49,16 @@ CHECK_ORDER: list[str] = [
 
 
 class ForecastValue(BaseModel):
+    """A forecast value quoted by an answer; it must equal the forecast exactly."""
+
     model_config = ConfigDict(extra="forbid")
     name: FcName
     value: float
 
 
 class Claim(BaseModel):
+    """One statement of an answer with the aliases of the evidence that supports it."""
+
     model_config = ConfigDict(extra="forbid")
     text: str = Field(min_length=1, max_length=160)
     refs: list[Alias] = Field(min_length=1, max_length=3)
@@ -62,6 +66,8 @@ class Claim(BaseModel):
 
 
 class AssistantOutput(BaseModel):
+    """The answer schema rfa.answer.v3 the model must return."""
+
     model_config = ConfigDict(extra="forbid")
     schema_version: Literal["rfa.answer.v3"]
     language: Literal["en", "ar"]
@@ -72,6 +78,7 @@ class AssistantOutput(BaseModel):
     @field_validator("claims")
     @classmethod
     def answered_needs_claims(cls, value: list[Claim], info: Any) -> list[Claim]:
+        """An answer with status 'answered' must make at least one claim."""
         if info.data.get("status") == "answered" and not value:
             raise ValueError("answered output must contain at least one claim")
         return value
@@ -92,6 +99,8 @@ def answer_schema() -> dict[str, Any]:
 
 @dataclass(frozen=True)
 class ShownEvidence:
+    """Evidence exactly as shown in this prompt, used to check citations and numbers."""
+
     alias: str  # "FC" or "E1".."E5"
     evidence_id: str  # full versioned id
     unit_id: str | None  # None = public document
@@ -100,6 +109,8 @@ class ShownEvidence:
 
 @dataclass
 class ValidationResult:
+    """The verdict of the eight checks: the first failing check, how many passed, and the parsed output."""
+
     ok: bool
     code: str
     passed: int  # number of checks passed before the first failure (8 = all)
@@ -108,6 +119,7 @@ class ValidationResult:
 
     @property
     def outcome(self) -> Literal["accepted", "insufficient_evidence", "rejected"]:
+        """accepted, insufficient_evidence (an ungrounded number) or rejected (any other failure)."""
         if self.ok:
             return "accepted"
         return "insufficient_evidence" if self.code == "ungrounded_number" else "rejected"
@@ -133,6 +145,7 @@ def numbers(text: str) -> list[tuple[float, int]]:
 
 
 def grounded_set(evidence: list[ShownEvidence], forecast: dict[str, float]) -> set[float]:
+    """Every number the answer may use: numbers and years in the shown evidence, and the forecast values."""
     grounded: set[float] = set()
     for item in evidence:
         grounded.update(v for v, _ in numbers(item.body))

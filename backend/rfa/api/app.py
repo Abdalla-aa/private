@@ -40,6 +40,7 @@ def _problem(status: int, code: str, detail: str, retry_after: int | None = None
 
 
 def build_context(settings: Settings) -> AppContext:
+    """Wire the services the API needs: database pool, password hasher, forecast client and settings."""
     db = Database(settings.dsn("api"), name="api", min_size=1, max_size=settings.db_pool_max)
     client = ForecastServiceClient(
         settings.forecast_url, settings.secret("internal_token"), timeout_s=settings.forecast_timeout_s

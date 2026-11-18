@@ -36,6 +36,8 @@ LABELS = {
 
 @dataclass(frozen=True)
 class Admission:
+    """The outcome of the admission rule for one submission."""
+
     admitted: bool
     code: str | None = None
     queue_position: int | None = None
@@ -301,6 +303,7 @@ def _evidence_item(
 
 
 def list_jobs(ctx: AppContext, principal: Principal) -> list[dict[str, Any]]:
+    """The caller's recent jobs, newest first."""
     with ctx.db.tx(principal.units) as conn:
         rows = job_repo.list_jobs_for_user(conn, principal.user_id)
     return [

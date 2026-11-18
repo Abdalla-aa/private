@@ -38,6 +38,8 @@ _SOURCE_CODES = re.compile(r"\b(RDY|BDG|MNT|PER)\b")  # upper case only: "per" i
 
 @dataclass
 class Retrieval:
+    """The evidence chosen for a prompt, whether retrieval was degraded, and per-leg counts and timings."""
+
     items: list[EvidenceItem]
     degraded: bool
     legs: dict[str, int] = field(default_factory=dict)
@@ -45,6 +47,7 @@ class Retrieval:
 
 
 def ids_query(question: str) -> str:
+    """A full-text query for unit, document and source codes named in the question."""
     tokens = sorted({t.lower() for t in _UNIT_OR_DOC.findall(question) + _SOURCE_CODES.findall(question)})
     return " | ".join(re.sub(r"[^a-z0-9-]", "", t) for t in tokens if t)
 
@@ -55,6 +58,7 @@ def names_a_period(question: str) -> bool:
 
 
 def window_start(latest: date | None, months: int = RECENT_MONTHS) -> date | None:
+    """The first month of the recent window that ends at ``latest``."""
     if latest is None:
         return None
     total = latest.year * 12 + latest.month - 1 - (months - 1)

@@ -25,6 +25,7 @@ HEARTBEAT = Path(os.environ.get("RFA_WORKER_HEARTBEAT", "/tmp/rfa-worker-heartbe
 
 
 def main() -> None:
+    """Run the worker loop: claim and process jobs until stopped, with a heartbeat file for the health check."""
     settings = get_settings()
     configure_logging(settings.log_level)
     stop = threading.Event()

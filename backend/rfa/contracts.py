@@ -31,10 +31,14 @@ Password = Annotated[str, StringConstraints(min_length=1, max_length=256)]
 
 
 class Strict(BaseModel):
+    """Base for every API model: unknown fields are rejected."""
+
     model_config = ConfigDict(extra="forbid")
 
 
 class Problem(Strict):
+    """RFC 9457 problem document returned for every error, with a stable ``code``."""
+
     type: str
     title: str
     status: int
@@ -44,17 +48,23 @@ class Problem(Strict):
 
 # ------------------------------------------------------------------ I1 auth, I18 password change
 class LoginIn(Strict):
+    """Sign-in request."""
+
     username: Annotated[str, StringConstraints(min_length=1, max_length=64)]
     password: Password
 
 
 class LoginOut(Strict):
+    """Sign-in response: the CSRF token for later state-changing requests, and whether the password must change."""
+
     ok: Literal[True] = True
     csrf_token: str
     must_change_password: bool
 
 
 class Me(Strict):
+    """The signed-in user, their units, and the assistant's availability and model mode."""
+
     user_id: UUID
     username: str
     role: Role
@@ -68,23 +78,31 @@ class Me(Strict):
 
 
 class PasswordChangeIn(Strict):
+    """Password change: the current password and a new one that meets the policy (at least 12 characters)."""
+
     current_password: Password
     new_password: Annotated[str, StringConstraints(min_length=12, max_length=256)]
 
 
 # ------------------------------------------------------------------ units and I2 readiness
 class UnitOut(Strict):
+    """A unit the caller may see."""
+
     unit_id: UnitId
     name: str
 
 
 class SourceQuality(Strict):
+    """Quality of one source in the current snapshot: completeness, freshness and quarantined rows."""
+
     completeness: Annotated[float, Field(ge=0, le=1)]
     freshness_days: int
     quarantined_rows: int
 
 
 class ReadinessPoint(Strict):
+    """One month of readiness: ready and assigned assets."""
+
     month: YearMonth
     ready_assets: int
     assigned_assets: Annotated[int, Field(gt=0)]
@@ -92,6 +110,8 @@ class ReadinessPoint(Strict):
 
 
 class ReadinessOut(Strict):
+    """A unit's readiness history with the snapshot it comes from and per-source quality."""
+
     unit_id: UnitId
     snapshot_version: str
     stale: bool
@@ -101,6 +121,8 @@ class ReadinessOut(Strict):
 
 
 class ContextPoint(Strict):
+    """One month of supporting figures: budget execution, maintenance backlog and staffing."""
+
     month: YearMonth
     budget_execution_pct: float | None = None
     open_work_orders: int | None = None
@@ -117,6 +139,8 @@ class UnitContextOut(Strict):
 
 # ------------------------------------------------------------------ I3 forecast
 class ForecastPoint(Strict):
+    """One forecast month: the 10th, 50th and 90th percentiles."""
+
     month: YearMonth
     p10: float
     p50: float
@@ -124,6 +148,8 @@ class ForecastPoint(Strict):
 
 
 class ForecastOut(Strict):
+    """A forecast view for one horizon with its interval, threshold flags and provenance."""
+
     unit_id: UnitId
     as_of: YearMonth
     horizon: Horizon
@@ -147,6 +173,8 @@ class ForecastOut(Strict):
 
 # ------------------------------------------------------------------ I5 / I6 / I21 assistant jobs
 class JobIn(Strict):
+    """A question to the assistant about one unit, in English or Arabic (at most 1,000 characters)."""
+
     unit_id: UnitId
     kind: Literal["answer", "brief"] = "answer"
     language: Language
@@ -155,6 +183,8 @@ class JobIn(Strict):
 
 
 class JobAccepted(Strict):
+    """A queued job: its id, place in the queue and deadline."""
+
     job_id: UUID
     status: Literal["queued"] = "queued"
     queue_position: Annotated[int, Field(ge=1, le=4)]
@@ -163,11 +193,15 @@ class JobAccepted(Strict):
 
 
 class ForecastValue(Strict):
+    """A forecast value quoted in an answer."""
+
     name: FcName
     value: float
 
 
 class ClaimOut(Strict):
+    """One statement of an answer with the full ids of the evidence that supports it."""
+
     text: str
     evidence_ids: Annotated[list[EvidenceId], Field(min_length=1, max_length=3)]
     refs: list[str]
@@ -175,6 +209,8 @@ class ClaimOut(Strict):
 
 
 class AnswerOut(Strict):
+    """A checked answer with its label (the mock is labelled 'no AI'), status, summary and claims."""
+
     schema_version: Literal["rfa.answer.v3"]
     language: Language
     label: str
@@ -184,6 +220,8 @@ class AnswerOut(Strict):
 
 
 class ForecastSummary(Strict):
+    """The forecast facts an answer was given, at the job's horizon."""
+
     horizon: Horizon
     p10: float
     p50: float
@@ -196,6 +234,8 @@ class ForecastSummary(Strict):
 
 
 class EvidenceRef(Strict):
+    """One piece of evidence shown to the model, under its alias."""
+
     evidence_id: EvidenceId
     alias: str
     source: str
@@ -204,12 +244,16 @@ class EvidenceRef(Strict):
 
 
 class Checks(Strict):
+    """How many of the eight output checks passed, the first failing one, and whether retrieval was degraded."""
+
     passed: Annotated[int, Field(ge=0, le=8)]
     failed_check: str | None = None
     retrieval_degraded: bool
 
 
 class JobOut(Strict):
+    """A job and, once it succeeded, its answer, evidence, checks, model and timings."""
+
     job_id: UUID
     unit_id: UnitId
     language: Language
@@ -229,6 +273,8 @@ class JobOut(Strict):
 
 
 class JobSummary(Strict):
+    """One line of the caller's question history."""
+
     job_id: UUID
     unit_id: UnitId
     language: Language
@@ -239,20 +285,28 @@ class JobSummary(Strict):
 
 # ------------------------------------------------------------------ I7 / I8 / I16 briefs, I14 evidence
 class BriefCreate(Strict):
+    """A new draft brief, optionally from an assistant job whose evidence it freezes."""
+
     unit_id: UnitId
     title: Annotated[str, StringConstraints(min_length=3, max_length=120)]
     source_job_id: UUID | None = None
 
 
 class BriefPatch(Strict):
+    """A new revision's Markdown body."""
+
     body_markdown: Annotated[str, StringConstraints(min_length=1, max_length=20000)]
 
 
 class BriefAutosave(Strict):
+    """An unsaved draft body."""
+
     body_markdown: Annotated[str, StringConstraints(max_length=20000)]
 
 
 class FrozenEvidence(Strict):
+    """Evidence frozen into a revision, in both languages."""
+
     evidence_id: str
     alias: str
     body_en: str
@@ -262,6 +316,8 @@ class FrozenEvidence(Strict):
 
 
 class RevisionInfo(Strict):
+    """One revision in a brief's history: author, time and review decision."""
+
     revision_no: int
     created_by: str
     created_at: datetime
@@ -272,6 +328,8 @@ class RevisionInfo(Strict):
 
 
 class BriefOut(Strict):
+    """A brief with its current revision, history and the caller's allowed actions."""
+
     brief_id: UUID
     unit_id: UnitId
     title: str
@@ -290,6 +348,8 @@ class BriefOut(Strict):
 
 
 class BriefSummary(Strict):
+    """One line of the brief list."""
+
     brief_id: UUID
     unit_id: UnitId
     title: str
@@ -301,16 +361,22 @@ class BriefSummary(Strict):
 
 
 class BriefList(Strict):
+    """Briefs the caller may see."""
+
     items: list[BriefSummary]
 
 
 class TransitionIn(Strict):
+    """A review decision on one revision: approve or reject, with an optional reason."""
+
     action: Literal["approve", "reject"]
     revision_no: Annotated[int, Field(ge=1)]
     reason: Annotated[str, StringConstraints(max_length=1000)] | None = None
 
 
 class TransitionOut(Strict):
+    """The recorded review decision."""
+
     brief_id: UUID
     revision_no: int
     action: Literal["approve", "reject"]
@@ -319,6 +385,8 @@ class TransitionOut(Strict):
 
 
 class EvidenceOut(Strict):
+    """One evidence item for the citation drawer."""
+
     evidence_id: str
     unit_id: UnitId | None = None
     source: str
@@ -329,6 +397,8 @@ class EvidenceOut(Strict):
 
 # ------------------------------------------------------------------ I9 / I20 feedback
 class FeedbackIn(Strict):
+    """A problem report about a job or a brief revision."""
+
     target_type: Literal["job", "brief_revision"]
     target_id: Annotated[str, StringConstraints(min_length=1, max_length=80)]
     category: Literal["wrong_fact", "wrong_citation", "wrong_language", "unhelpful", "other"]
@@ -336,11 +406,15 @@ class FeedbackIn(Strict):
 
 
 class FeedbackOut(Strict):
+    """A stored problem report."""
+
     feedback_id: UUID
     triage_status: Literal["new"] = "new"
 
 
 class FeedbackItem(Strict):
+    """A problem report as the administrator sees it."""
+
     feedback_id: UUID
     unit_id: UnitId
     target_type: str
@@ -353,12 +427,16 @@ class FeedbackItem(Strict):
 
 
 class FeedbackTriage(Strict):
+    """A triage decision on a report."""
+
     triage_status: Literal["triaged", "regression_case", "dismissed"]
     note: Annotated[str, StringConstraints(max_length=500)] | None = None
 
 
 # ------------------------------------------------------------------ I15 / I17 / I19 admin, thresholds, deletion
 class UserIn(Strict):
+    """A new account: username, role, initial password and units."""
+
     username: Annotated[str, StringConstraints(pattern=r"^[a-z0-9_.-]{3,64}$")]
     role: Literal["analyst", "leader", "admin"]
     initial_password: Annotated[str, StringConstraints(min_length=12, max_length=256)]
@@ -366,11 +444,15 @@ class UserIn(Strict):
 
 
 class UserPatch(Strict):
+    """A change to an account's role or active flag."""
+
     role: Literal["analyst", "leader", "admin"] | None = None
     is_active: bool | None = None
 
 
 class UserOut(Strict):
+    """An account as the administrator sees it."""
+
     user_id: UUID
     username: str
     role: Role
@@ -380,10 +462,14 @@ class UserOut(Strict):
 
 
 class AssignmentIn(Strict):
+    """The complete set of units an account may see."""
+
     unit_ids: Annotated[list[UnitId], Field(max_length=60)]
 
 
 class AuditOut(Strict):
+    """One audit entry: time, pseudonymous actor, action and object."""
+
     at: datetime
     actor_ref: str
     action: str
@@ -395,21 +481,29 @@ class AuditOut(Strict):
 
 
 class ThresholdIn(Strict):
+    """A new threshold for one unit, or the default when ``unit_id`` is absent."""
+
     unit_id: UnitId | None = None
     threshold_pct: Annotated[float, Field(ge=0, le=100)]
 
 
 class ThresholdOut(Strict):
+    """A threshold in force and when it took effect."""
+
     unit_id: UnitId | None = None
     threshold_pct: float
     valid_from: datetime
 
 
 class DeletionRequestIn(Strict):
+    """A request to delete the caller's questions and results."""
+
     scope: Literal["my_questions_and_results"] = "my_questions_and_results"
 
 
 class DeletionRequestOut(Strict):
+    """A completed deletion and what it removed."""
+
     request_id: UUID
     status: Literal["done"] = "done"
     deleted: dict[str, int]
@@ -417,6 +511,8 @@ class DeletionRequestOut(Strict):
 
 
 class QualityReport(Strict):
+    """The data-quality and distribution report of the current snapshot, with probe availability."""
+
     snapshot_version: str
     as_of: YearMonth
     published_at: datetime | None
@@ -425,6 +521,8 @@ class QualityReport(Strict):
 
 
 class Health(Strict):
+    """Readiness of the API and its dependencies (I13)."""
+
     status: Literal["ok", "degraded", "down"]
     checks: dict[str, Literal["ok", "degraded", "fail"]]
     version: str

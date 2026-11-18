@@ -26,6 +26,8 @@ PROBE_UNIT = "U99"
 
 @dataclass
 class SchedulerDeps:
+    """The scheduler's database pools (one role each), embedder and forecast client."""
+
     settings: Settings
     ingest_db: Database
     retention_db: Database
@@ -132,6 +134,7 @@ def purge(deps: SchedulerDeps) -> dict[str, int]:
 
 
 def reap(deps: SchedulerDeps) -> int:
+    """Fail running jobs whose worker stopped sending heartbeats; returns how many."""
     with deps.scheduler_db.tx() as conn:
         row = conn.execute("SELECT rfa_reap_jobs(%s) AS n", (deps.settings.reaper_stale_s,)).fetchone()
     reaped = int(row["n"]) if row else 0

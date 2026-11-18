@@ -34,6 +34,7 @@ def _all_units(ctx: AppContext) -> list[str]:
 
 # ------------------------------------------------------------------ users and assignments (I15)
 def list_users(ctx: AppContext, principal: Principal) -> list[dict[str, Any]]:
+    """All accounts with role, assignments and status (administrator)."""
     require_role(principal, "admin")
     with ctx.db.tx() as conn:
         rows = user_repo.list_all(conn)
@@ -51,6 +52,7 @@ def list_users(ctx: AppContext, principal: Principal) -> list[dict[str, Any]]:
 
 
 def create_user(ctx: AppContext, principal: Principal, payload: dict[str, Any], request_id: str) -> dict[str, Any]:
+    """Create an account after checking the password policy; the password must be changed at first sign-in."""
     require_role(principal, "admin")
     problems = password_problems(payload["initial_password"], payload["username"], ctx.settings.min_password_length)
     if problems:
@@ -85,6 +87,7 @@ def create_user(ctx: AppContext, principal: Principal, payload: dict[str, Any], 
 def update_user(
     ctx: AppContext, principal: Principal, user_id: str, payload: dict[str, Any], request_id: str
 ) -> dict[str, Any]:
+    """Update an account's role or active flag and audit the change."""
     require_role(principal, "admin")
     with ctx.db.tx() as conn:
         if user_repo.get_by_id(conn, user_id) is None:
@@ -131,6 +134,7 @@ def set_assignments(
 def audit_log(
     ctx: AppContext, principal: Principal, *, limit: int, object_type: str | None, action: str | None
 ) -> list[dict[str, Any]]:
+    """Audit entries, newest first, filtered by object type and action."""
     require_role(principal, "admin")
     with ctx.db.tx() as conn:
         return [dict(r) for r in ops.list_audit(conn, limit=limit, object_type=object_type, action=action)]
@@ -138,12 +142,14 @@ def audit_log(
 
 # ------------------------------------------------------------------ thresholds (I17)
 def thresholds(ctx: AppContext, principal: Principal) -> list[dict[str, Any]]:
+    """The effective threshold for every unit and the default."""
     require_role(principal, "admin")
     with ctx.db.tx(_all_units(ctx)) as conn:
         return [dict(r) for r in data_repo.current_thresholds(conn)]
 
 
 def set_threshold(ctx: AppContext, principal: Principal, unit_id: str | None, value: float, request_id: str) -> dict[str, Any]:
+    """Record a new threshold for one unit or the default; history is kept, the newest applies."""
     require_role(principal, "admin")
     if unit_id is not None and unit_id not in _all_units(ctx):
         raise not_found("unit_not_found", "unit")
@@ -164,6 +170,7 @@ def set_threshold(ctx: AppContext, principal: Principal, unit_id: str | None, va
 
 # ------------------------------------------------------------------ data quality and availability
 def quality_report(ctx: AppContext, principal: Principal) -> dict[str, Any]:
+    """Per-source rows, quarantine reasons, distribution checks and probe availability for the current snapshot."""
     require_role(principal, "admin")
     with ctx.db.tx() as conn:
         snap = data_repo.current_snapshot(conn)
@@ -201,6 +208,7 @@ def quality_report(ctx: AppContext, principal: Principal) -> dict[str, Any]:
 
 # ------------------------------------------------------------------ feedback (I9, I20)
 def submit_feedback(ctx: AppContext, principal: Principal, payload: dict[str, Any], request_id: str) -> dict[str, Any]:
+    """Store a problem report about an answer or brief the caller may see."""
     require_role(principal, "analyst", "leader")
     target_id = payload["target_id"]
     with ctx.db.tx(principal.units) as conn:
@@ -244,6 +252,7 @@ def submit_feedback(ctx: AppContext, principal: Principal, payload: dict[str, An
 
 
 def list_feedback(ctx: AppContext, principal: Principal, status: str | None) -> list[dict[str, Any]]:
+    """Problem reports across all units, optionally filtered by triage status."""
     require_role(principal, "admin")
     with ctx.db.tx(_all_units(ctx)) as conn:
         rows = ops.list_feedback(conn, status)
@@ -253,6 +262,7 @@ def list_feedback(ctx: AppContext, principal: Principal, status: str | None) -> 
 def triage_feedback(
     ctx: AppContext, principal: Principal, feedback_id: str, status: str, note: str | None, request_id: str
 ) -> dict[str, Any]:
+    """Set a report's triage status and note, and audit the decision."""
     require_role(principal, "admin")
     with ctx.db.tx(_all_units(ctx)) as conn:
         try:
@@ -283,6 +293,7 @@ def append_deletion_log(path: Path, entry: dict[str, Any]) -> None:
 
 
 def delete_my_data(ctx: AppContext, principal: Principal, request_id: str) -> dict[str, Any]:
+    """Delete the caller's jobs and results, log the deletion outside the database, and report the counts."""
     require_role(principal, "analyst", "leader")
     with ctx.db.tx(principal.units) as conn:
         try:
@@ -314,10 +325,12 @@ def delete_my_data(ctx: AppContext, principal: Principal, request_id: str) -> di
 
 
 def my_deletion_requests(ctx: AppContext, principal: Principal) -> list[dict[str, Any]]:
+    """The caller's deletion log entries."""
     with ctx.db.tx() as conn:
         rows = ops.list_deletion_requests(conn, principal.actor_ref)
     return [{"request_id": str(r["id"]), "status": "done", "deleted": r["counts"], "at": r["applied_at"]} for r in rows]
 
 
 def require_any_unit(principal: Principal, unit_id: str) -> None:
+    """Raise 404 unless the principal may see the unit."""
     require_unit(principal, unit_id)

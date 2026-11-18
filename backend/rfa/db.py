@@ -41,9 +41,11 @@ class Database:
         )
 
     def open(self, wait: bool = True) -> None:
+        """Open the connection pool; with ``wait`` false the process starts even if the database is not up yet."""
         self.pool.open(wait=wait, timeout=10)
 
     def close(self) -> None:
+        """Close the connection pool."""
         self.pool.close()
 
     @contextmanager
@@ -60,6 +62,7 @@ class Database:
             raise DatabaseUnavailable(str(exc)) from exc
 
     def ping(self) -> bool:
+        """Whether the database answers a trivial query."""
         try:
             with self.tx() as conn:
                 conn.execute("SELECT 1")

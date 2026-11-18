@@ -32,6 +32,7 @@ def insert_job(
     queue_position: int,
     manifest_id: str,
 ) -> Row:
+    """Queue a job; a unique index allows one active job per user."""
     row = conn.execute(
         """INSERT INTO assistant_job (user_id, unit_id, kind, language, question, horizon_months, deadline_at,
                                       queue_position, manifest_id)
@@ -43,14 +44,17 @@ def insert_job(
 
 
 def get_job(conn: Conn, job_id: UUID | str) -> Row | None:
+    """A job by id (row-level security limits it to the session's units)."""
     return conn.execute("SELECT * FROM assistant_job WHERE id = %s", (job_id,)).fetchone()
 
 
 def get_result(conn: Conn, job_id: UUID | str) -> Row | None:
+    """The stored result of a job, if it succeeded."""
     return conn.execute("SELECT * FROM assistant_result WHERE job_id = %s", (job_id,)).fetchone()
 
 
 def list_jobs_for_user(conn: Conn, user_id: UUID | str, limit: int = 20) -> list[Row]:
+    """A user's latest ``limit`` jobs, newest first."""
     return conn.execute(
         """SELECT id, unit_id, language, status, question, created_at FROM assistant_job
             WHERE user_id = %s ORDER BY created_at DESC LIMIT %s""",
@@ -73,10 +77,12 @@ def cancel_job(conn: Conn, job_id: UUID | str, user_id: UUID | str) -> str | Non
 
 # ------------------------------------------------------------------ worker side
 def claim(conn: Conn, worker_id: str) -> Row | None:
+    """Claim the oldest queued job for this worker via the definer function (FOR UPDATE SKIP LOCKED)."""
     return conn.execute("SELECT * FROM rfa_claim_job(%s)", (worker_id,)).fetchone()
 
 
 def heartbeat(conn: Conn, job_id: UUID | str) -> None:
+    """Show that the worker is still on this job, so the reaper leaves it alone."""
     conn.execute("UPDATE assistant_job SET heartbeat_at = clock_timestamp() WHERE id = %s AND status = 'running'", (job_id,))
 
 
@@ -114,6 +120,7 @@ def insert_result(
     model: str,
     retrieval_degraded: bool,
 ) -> None:
+    """Store the checked answer, its evidence, checks, timings and forecast summary."""
     conn.execute(
         """INSERT INTO assistant_result (job_id, unit_id, output, alias_map, evidence_ids, checks, timing, forecast,
                                          model, retrieval_degraded)
@@ -134,6 +141,7 @@ def insert_result(
 
 
 def insert_raw(conn: Conn, *, job_id: UUID | str, unit_id: str, raw_text: str, failure_code: str) -> None:
+    """Keep a rejected or withheld raw model output for diagnosis (purged after 7 days)."""
     conn.execute(
         "INSERT INTO assistant_result_raw (job_id, unit_id, raw_text, failure_code) VALUES (%s, %s, %s, %s)",
         (job_id, unit_id, raw_text[:20000], failure_code),
@@ -141,4 +149,5 @@ def insert_raw(conn: Conn, *, job_id: UUID | str, unit_id: str, raw_text: str, f
 
 
 def insert_generation_sample(conn: Conn, generation_ms: int) -> None:
+    """Record a generation time for the admission rule's p95 and maximum."""
     conn.execute("INSERT INTO generation_sample (generation_ms) VALUES (%s)", (generation_ms,))

@@ -44,6 +44,8 @@ def _add_months(ym: str, k: int) -> str:
 
 @dataclass
 class ForecastResult:
+    """One unit's 12-month forecast with its provenance; views select a horizon and compute flags at read time."""
+
     unit_id: str
     as_of: str
     snapshot_version: str
@@ -66,12 +68,15 @@ class ForecastResult:
 
     @property
     def card_id(self) -> str:
+        """The evidence id of this forecast's card, as cited by answers (FC)."""
         return forecast_card_id(self.unit_id, self.as_of, self.run_id)
 
     def values(self) -> dict[str, float]:
+        """The forecast values an answer may quote, keyed for the numeric-grounding check."""
         return forecast_values(self.quantiles)
 
     def points(self, horizon: int) -> list[dict[str, Any]]:
+        """The forecast points up to ``horizon`` months ahead."""
         return [
             {
                 "month": _add_months(self.as_of, k + 1),
@@ -83,6 +88,7 @@ class ForecastResult:
         ]
 
     def flags(self, horizon: int, large_movement_points: float) -> list[str]:
+        """Threshold and large-movement flags at ``horizon``, from the current threshold."""
         k = horizon - 1
         return list(
             compute_flags(
@@ -96,6 +102,7 @@ class ForecastResult:
         )
 
     def card(self, language: str) -> str:
+        """The forecast card in English or Arabic, as shown to the model."""
         return render_forecast_card(
             unit_id=self.unit_id,
             as_of=self.as_of,

@@ -21,17 +21,20 @@ def require_unit(principal: Principal, unit_id: str) -> None:
 
 
 def require_role(principal: Principal, *roles: str) -> None:
+    """Raise 403 unless the principal has one of ``roles``."""
     if principal.role not in roles:
         raise forbidden()
 
 
 def list_units(ctx: AppContext, principal: Principal) -> list[dict[str, str]]:
+    """The units the principal is assigned to."""
     with ctx.db.tx() as conn:
         rows = data_repo.list_units(conn, principal.units)
     return [{"unit_id": r["id"], "name": r["name"]} for r in rows]
 
 
 def readiness(ctx: AppContext, principal: Principal, unit_id: str, months: int = 60) -> dict[str, Any]:
+    """Up to ``months`` of readiness history and the current snapshot's quality for a permitted unit."""
     require_unit(principal, unit_id)
     with ctx.db.tx(principal.units) as conn:
         snap = data_repo.current_snapshot(conn)
@@ -69,6 +72,7 @@ def readiness(ctx: AppContext, principal: Principal, unit_id: str, months: int =
 
 
 def unit_context(ctx: AppContext, principal: Principal, unit_id: str) -> dict[str, Any]:
+    """The supporting-source series for a permitted unit."""
     require_unit(principal, unit_id)
     with ctx.db.tx(principal.units) as conn:
         snap = data_repo.current_snapshot(conn)
