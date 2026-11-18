@@ -367,7 +367,7 @@ def test_nfr03_cookie_flags_csrf_and_headers(page: Page, context, base_url: str,
 
 
 # ------------------------------------------------------------------ accessibility (axe-core, WCAG 2.1 A/AA rules)
-def test_accessibility_has_no_serious_violations(browser, base_url: str, accounts, axe_script) -> None:  # type: ignore[no-untyped-def]
+def test_accessibility_has_no_serious_violations(browser, base_url: str, accounts, axe_script, evidence_dir) -> None:  # type: ignore[no-untyped-def]
     ctx = browser.new_context(ignore_https_errors=True, bypass_csp=True, viewport={"width": 1440, "height": 900})
     page = ctx.new_page()
     report = {}
@@ -402,8 +402,6 @@ def test_accessibility_has_no_serious_violations(browser, base_url: str, account
         page.get_by_role("button", name="التبديل إلى الإنجليزية").click()
     finally:
         ctx.close()
-    out = ROOT / "eval" / "results" / "e2e"
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "axe-report.json").write_text(json.dumps(report, indent=2))
+    (evidence_dir / "axe-report.json").write_text(json.dumps(report, indent=2))
     serious = {name: [v for v in vs if v["impact"] in ("serious", "critical")] for name, vs in report.items()}
     assert not any(serious.values()), json.dumps(serious, indent=2)

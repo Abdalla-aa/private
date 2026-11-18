@@ -38,6 +38,9 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     parser.addoption("--base-url", default="https://localhost:8443")
     parser.addoption("--accounts", default=str(ROOT / "secrets" / "demo-accounts.txt"))
     parser.addoption("--ca", default=str(ROOT / "secrets" / "certs" / "tls.crt"))
+    parser.addoption(
+        "--evidence-dir", default=str(EVIDENCE), help="where the screenshots and the axe report kept as evidence go"
+    )
 
 
 @pytest.fixture(scope="session")
@@ -220,16 +223,23 @@ def sign_in(base_url: str, accounts: dict[str, str]):  # type: ignore[no-untyped
     return do
 
 
+@pytest.fixture(scope="session")
+def evidence_dir(request: pytest.FixtureRequest) -> Path:
+    """Where evidence goes: eval/results/e2e by default; the verification script points it at its own results."""
+    path = Path(request.config.getoption("--evidence-dir"))
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
 @pytest.fixture
-def shot():  # type: ignore[no-untyped-def]
+def shot(evidence_dir: Path):  # type: ignore[no-untyped-def]
     OUTPUT.mkdir(parents=True, exist_ok=True)
 
     def take(page: Page, name: str, *, evidence: bool = False, full_page: bool = True) -> Path:
         path = OUTPUT / f"{name}.png"
         page.screenshot(path=path, full_page=full_page)
         if evidence:
-            EVIDENCE.mkdir(parents=True, exist_ok=True)
-            shutil.copy(path, EVIDENCE / path.name)
+            shutil.copy(path, evidence_dir / path.name)
         return path
 
     return take

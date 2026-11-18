@@ -49,6 +49,8 @@ mkdir -p "$OUT/logs"
 STEPS="$OUT/steps.tsv"
 : >"$STEPS"
 STARTED=$(date +%s)
+STACK=none # none, mock-model or real-model: what is left running when the script ends
+DIRTY_AT_START=unknown
 export COMPOSE_PROJECT_NAME=rfa
 unset COMPOSE_FILE
 
@@ -80,7 +82,7 @@ collect() {
     echo "run: $STAMP (UTC), $(($(date +%s) - STARTED)) s"
     echo "options: port=$PORT skip_model=$SKIP_MODEL skip_e2e=$SKIP_E2E"
     echo "commit: $(git rev-parse HEAD 2>/dev/null) ($(git describe --always --dirty 2>/dev/null))"
-    echo "uncommitted files: $(git status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
+    echo "uncommitted files when the run started: $DIRTY_AT_START"
     if command -v sw_vers >/dev/null; then
       echo "os: macOS $(sw_vers -productVersion) ($(sw_vers -buildVersion))"
       echo "cpu: $(sysctl -n machdep.cpu.brand_string 2>/dev/null)"
@@ -158,12 +160,14 @@ finish() {
   trap - EXIT
   say "Collecting the results"
   collect || true
-  local bundle="$ROOT/.dev/verify/rfa-verify-$STAMP.tar.gz"
-  if [ -x backend/.venv/bin/python ] && secret_check; then
+  local bundle=""
+  if [ ! -x backend/.venv/bin/python ]; then
+    echo "Not packed: the run stopped before the Python environment existed, so the secret check could not run."
+  elif secret_check; then
+    bundle="$ROOT/.dev/verify/rfa-verify-$STAMP.tar.gz"
     tar -czf "$bundle" -C "$ROOT/.dev/verify" "$STAMP"
   else
-    bundle=""
-    echo "Not packed: a secret was found in the results (or the backend environment is missing). Nothing was sent anywhere."
+    echo "Not packed: the secret check found a password, token or key in the files listed above. Nothing was sent anywhere."
   fi
   local passed failed
   passed=$(awk -F '\t' '$2 == "PASS"' "$STEPS" | wc -l | tr -d ' ')
@@ -174,13 +178,15 @@ finish() {
     echo
     echo "Send this file: ${bundle#"$ROOT"/}"
   fi
-  echo
-  echo "The stack is still running at https://localhost:$PORT (demo accounts in secrets/demo-accounts.txt)."
-  if [ "$SKIP_MODEL" = no ]; then
-    echo "  It uses the real model. To go back to the mock model: make up PORT=$PORT   (in a shell without COMPOSE_FILE;"
-    echo "  the scheduler then re-embeds with the hashing stand-in within a few minutes)"
+  if [ "$STACK" != none ]; then
+    echo
+    echo "The stack is still running at https://localhost:$PORT (demo accounts in secrets/demo-accounts.txt)."
+    if [ "$STACK" = real-model ]; then
+      echo "  It uses the real model. To go back to the mock model: make up PORT=$PORT   (in a shell without COMPOSE_FILE;"
+      echo "  the scheduler then re-embeds with the hashing stand-in within a few minutes)"
+    fi
+    echo "  Remove the stack and its data: make clean"
   fi
-  echo "  Remove the stack and its data: make clean"
   exit "$code"
 }
 trap 'finish 1' EXIT
@@ -197,17 +203,15 @@ docker info >/dev/null 2>&1 || die "Docker is not running: start Docker Desktop 
 docker compose version >/dev/null 2>&1 || die "Docker Compose v2 is missing (it comes with Docker Desktop)"
 mem=$(docker info --format '{{.MemTotal}}' 2>/dev/null || echo 0)
 if [ "$mem" -lt 8000000000 ]; then
-  echo "warning: Docker has $((mem / 1048576)) MiB of memory; give it at least 8 GB (Docker Desktop > Settings > Resources)"
+  echo "warning: Docker has $((mem / 1000000000)) GB of memory; give it at least 8 GB (Docker Desktop > Settings > Resources)"
 fi
 free_kb=$(df -k . | awk 'NR == 2 {print $4}')
 if [ "$free_kb" -lt 25000000 ]; then
-  echo "warning: $((free_kb / 1048576)) GiB free disk; images, models and data need about 20 GB"
+  echo "warning: $((free_kb / 1000000)) GB of free disk; images, models and data need about 20 GB"
 fi
-if (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; then
-  die "port $PORT is in use; choose another, for example: PORT=9443 scripts/verify_on_mac.sh"
-fi
-if [ -n "$(git status --porcelain)" ]; then
-  echo "note: the working tree has uncommitted changes; they are recorded in environment.txt"
+DIRTY_AT_START=$(git status --porcelain | wc -l | tr -d ' ')
+if [ "$DIRTY_AT_START" -gt 0 ]; then
+  echo "note: $DIRTY_AT_START uncommitted files in the working tree; the count is recorded in environment.txt"
 fi
 [ -d secrets ] || step secrets yes make secrets  # also needed by Compose to read the stack definition
 existing=$(docker ps -a -q --filter label=com.docker.compose.project=rfa | wc -l | tr -d ' ')
@@ -223,13 +227,17 @@ if [ "$existing" -gt 0 ] || [ "$volumes" -gt 0 ]; then
   fi
   step clean-existing yes make clean
 fi
-echo "ok: tools, Docker ($((mem / 1073741824)) GiB), disk, port $PORT"
+if (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; then
+  die "port $PORT is in use; choose another, for example: PORT=9443 scripts/verify_on_mac.sh"
+fi
+echo "ok: tools, Docker ($((mem / 1000000000)) GB of memory), disk, port $PORT"
 
 # ------------------------------------------------------------------ phase A: as shipped
 say "Phase A: official base images, labelled mock model"
 python_env() { (cd backend && uv sync --frozen); }
 step python-env yes python_env
 step build yes make build
+STACK=mock-model # from here on, containers may be running even if a step fails
 step up yes make up PORT="$PORT"
 step seed yes make seed PORT="$PORT"
 step demo-users yes make demo-users PORT="$PORT"
@@ -238,7 +246,8 @@ step check-networks no make check-networks
 step egress-test no make egress-test PORT="$PORT"
 browser_tests() {
   (cd backend && uv run --frozen playwright install chromium &&
-    uv run --frozen pytest ../e2e -q --base-url "https://localhost:$PORT" --junitxml="$OUT/junit-e2e.xml")
+    uv run --frozen pytest ../e2e -q --base-url "https://localhost:$PORT" --junitxml="$OUT/junit-e2e.xml" \
+      --evidence-dir "$OUT/e2e")
 }
 [ "$SKIP_E2E" = yes ] || step browser-tests no browser_tests
 
@@ -271,6 +280,7 @@ if [ "$SKIP_MODEL" = no ]; then
 
   export COMPOSE_FILE="compose.yaml:$OVERRIDE"
   step switch-to-ollama yes make up PORT="$PORT"
+  STACK=real-model
 
   # The scheduler sees that the current cards were embedded by the hashing stand-in and embeds them again with
   # bge-m3 at start-up (the documents too). Wait for it, and show the stored models as evidence.
