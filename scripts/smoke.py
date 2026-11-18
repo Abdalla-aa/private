@@ -19,6 +19,8 @@ from pathlib import Path
 
 import httpx
 
+ROOT = Path(__file__).resolve().parents[1]
+
 PASS = "✓"
 FAIL = "✗"
 
@@ -156,8 +158,10 @@ def run(base: str, accounts: dict[str, str], verify: bool | str, unit: str) -> N
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--base-url", default="https://localhost")
-    parser.add_argument("--accounts", default="secrets/demo-accounts.txt")
-    parser.add_argument("--ca", default="secrets/certs/tls.crt", help="CA or certificate to trust; 'insecure' to skip")
+    parser.add_argument("--accounts", default=str(ROOT / "secrets" / "demo-accounts.txt"))
+    parser.add_argument(
+        "--ca", default=str(ROOT / "secrets" / "certs" / "tls.crt"), help="CA or certificate to trust; 'insecure' to skip"
+    )
     parser.add_argument("--unit", default="U01")
     args = parser.parse_args()
     verify: bool | str = False if args.ca == "insecure" else args.ca

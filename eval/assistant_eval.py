@@ -386,8 +386,8 @@ def markdown(report: dict[str, Any]) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--base-url", default="https://localhost")
-    parser.add_argument("--accounts", default="secrets/demo-accounts.txt")
-    parser.add_argument("--ca", default="secrets/certs/tls.crt")
+    parser.add_argument("--accounts", default=str(ROOT / "secrets" / "demo-accounts.txt"))
+    parser.add_argument("--ca", default=str(ROOT / "secrets" / "certs" / "tls.crt"))
     parser.add_argument("--users", default="analyst.a,analyst.b", help="analysts sharing the cases (one job each at a time)")
     parser.add_argument("--out", default="assistant_eval", help="file stem under eval/results")
     args = parser.parse_args()

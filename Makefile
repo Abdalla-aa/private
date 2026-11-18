@@ -119,6 +119,6 @@ e2e: ## browser end-to-end tests against BASE_URL (stack and demo accounts must 
 load: ## mixed-workload and brief-burst load test against BASE_URL
 	$(PY) eval/load_test.py --base-url $(BASE_URL) --accounts secrets/demo-accounts.txt --ca secrets/certs/tls.crt
 
-eval: ## forecast and assistant evaluations (results in eval/results)
-	cd backend && uv run --frozen python ../eval/forecast_eval.py
-	cd backend && uv run --frozen python ../eval/assistant_eval.py
+eval: ## forecast evaluation, then the assistant evaluation against BASE_URL (results in eval/results)
+	cd forecast && uv run --frozen python ../eval/forecast_eval.py
+	cd backend && uv run --frozen python ../eval/assistant_eval.py --base-url $(BASE_URL)

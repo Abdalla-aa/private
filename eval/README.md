@@ -39,7 +39,7 @@ harness submits every case through the public API as two analysts, scores the an
 built-in checks, and runs a 25-case access and injection suite.
 
 ```bash
-python eval/assistant_eval.py --base-url https://localhost:8443 --accounts secrets/demo-accounts.txt
+backend/.venv/bin/python eval/assistant_eval.py --base-url https://localhost:8443   # or: make eval PORT=8443
 ```
 
 **Read the generation numbers with care.** The stack used for these results runs the mock model, a deterministic
@@ -73,7 +73,7 @@ recorded separately; the harness does not score relevance.
 ## Load test
 
 ```bash
-python eval/load_test.py --base-url https://localhost:8443 --duration 600 --min-jobs 100 --burst-duration 180
+backend/.venv/bin/python eval/load_test.py --base-url https://localhost:8443 --duration 600 --min-jobs 100 --burst-duration 180
 ```
 
 The script creates its own load-test analysts through the admin API (random passwords, changed at first sign-in)
