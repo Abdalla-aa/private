@@ -100,7 +100,7 @@ test-web: ## web app tests with coverage
 
 lint: ## ruff, mypy (strict), import-linter, tsc, eslint, prettier
 	cd backend && uv run --frozen ruff check rfa tests && uv run --frozen ruff format --check rfa tests && uv run --frozen mypy rfa && uv run --frozen lint-imports
-	cd forecast && uv run --frozen ruff check rfa_forecast tests && uv run --frozen mypy rfa_forecast
+	cd forecast && uv run --frozen ruff check rfa_forecast tests && uv run --frozen ruff format --check rfa_forecast tests && uv run --frozen mypy rfa_forecast
 	cd frontend && pnpm exec tsc --noEmit && pnpm exec eslint src && pnpm exec prettier --check src
 
 audit: ## dependency vulnerability audit and secret scan

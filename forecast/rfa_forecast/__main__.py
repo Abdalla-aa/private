@@ -6,6 +6,7 @@ import uvicorn
 
 
 def main() -> None:
+    """Run the forecast service with uvicorn."""
     uvicorn.run(
         "rfa_forecast.app:app",
         host=os.environ.get("RFA_FORECAST_HOST", "0.0.0.0"),  # noqa: S104 - internal network only

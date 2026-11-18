@@ -17,10 +17,15 @@ def client(monkeypatch):
 def body(n=48, calibration=None, **extra):
     calibration = calibration or [{"h": h, "q10": -1.3, "q90": 1.2} for h in range(1, 13)]
     return {
-        "request_id": "req-1", "unit_id": "U12", "as_of": "2025-10", "horizon": 12, "policy": "auto-cv-v2",
+        "request_id": "req-1",
+        "unit_id": "U12",
+        "as_of": "2025-10",
+        "horizon": 12,
+        "policy": "auto-cv-v2",
         "snapshot_version": "synth-v1.0",
         "series": [{"month": m, "value": v} for m, v in zip(months(n), make_series(n), strict=True)],
-        "calibration": calibration, **extra,
+        "calibration": calibration,
+        **extra,
     }
 
 
@@ -58,11 +63,18 @@ def test_short_series_fails_contract_validation(client):
 
 
 def test_calibration_endpoint(client):
-    units = [{"unit_id": f"U{i:02d}",
-              "series": [{"month": m, "value": v} for m, v in zip(months(40), make_series(40, seed=i), strict=True)]}
-             for i in range(1, 5)]
-    res = client.post("/v1/calibration", json={"request_id": "c1", "snapshot_version": "s1", "units": units},
-                      headers={"X-Internal-Token": TOKEN})
+    units = [
+        {
+            "unit_id": f"U{i:02d}",
+            "series": [{"month": m, "value": v} for m, v in zip(months(40), make_series(40, seed=i), strict=True)],
+        }
+        for i in range(1, 5)
+    ]
+    res = client.post(
+        "/v1/calibration",
+        json={"request_id": "c1", "snapshot_version": "s1", "units": units},
+        headers={"X-Internal-Token": TOKEN},
+    )
     assert res.status_code == 200
     parsed = CalibrationResponse.model_validate(res.json())
     assert parsed.members == 4 and len(parsed.rows) == 12

@@ -42,6 +42,8 @@ class InsufficientHistory(ValueError):
 
 @dataclass
 class Prediction:
+    """A model's median and its own 80% band over the horizon."""
+
     p50: np.ndarray
     lo80: np.ndarray
     hi80: np.ndarray
@@ -50,6 +52,8 @@ class Prediction:
 
 @dataclass
 class UnitForecast:
+    """The selected model, its specification, the calibrated quantiles and the cross-validation MAE."""
+
     model_used: str
     model_spec: str
     short_history: bool
@@ -87,7 +91,7 @@ def ets(y: np.ndarray, h: int, *, short: bool = False) -> Prediction:
                 seasonal_periods=12 if seasonal else None,
             )
             res = model.fit(disp=False, maxiter=200)
-        except Exception:  # noqa: BLE001 - a form that fails to fit is simply not a candidate
+        except Exception:  # noqa: BLE001, S112 - a form that fails to fit is simply not a candidate
             continue
         if np.isfinite(res.aicc) and res.aicc < best_aicc:
             best, best_aicc = res, res.aicc
@@ -106,6 +110,7 @@ def sigma(y: np.ndarray) -> float:
 
 
 def predict(model: str, y: np.ndarray, h: int, *, short: bool) -> Prediction:
+    """Fit ``model`` (ETS or seasonal naive) to ``y`` and forecast ``h`` months ahead."""
     if model == "seasonal_naive":
         return seasonal_naive(y, h)
     return ets(y, h, short=short)
@@ -117,13 +122,14 @@ def select_model(y: np.ndarray, *, short: bool) -> tuple[str, dict[str, float]]:
     origins = [n - 6] if short else [n - 12, n - 6]
     scores: dict[str, float] = {}
     for model in ("seasonal_naive", "ets"):
-        errors = [np.abs(predict(model, y[:o], 6, short=short).p50 - y[o:o + 6]).mean() for o in origins]
+        errors = [np.abs(predict(model, y[:o], 6, short=short).p50 - y[o : o + 6]).mean() for o in origins]
         scores[model] = round(float(np.mean(errors)), 4)
     chosen = "seasonal_naive" if scores["seasonal_naive"] <= scores["ets"] else "ets"
     return chosen, scores
 
 
 def validate_series(values: list[float]) -> np.ndarray:
+    """The series as an array after checking length, finiteness and the 0-100 range."""
     y = np.asarray(values, dtype=float)
     if len(y) < MIN_HISTORY:
         raise InsufficientHistory(f"{len(y)} months; at least {MIN_HISTORY} are required")
@@ -156,10 +162,7 @@ def compute_calibration(series: dict[str, list[float]]) -> tuple[list[dict[str, 
                     pooled[k + 1].append((y[origin + k] - forecast[k]) / s)
     if members == 0:
         raise InsufficientHistory("calibration needs at least one unit with 36 months")
-    rows = [
-        {"h": h, "q10": float(np.quantile(v, 0.10)), "q90": float(np.quantile(v, 0.90))}
-        for h, v in pooled.items()
-    ]
+    rows = [{"h": h, "q10": float(np.quantile(v, 0.10)), "q90": float(np.quantile(v, 0.90))} for h, v in pooled.items()]
     return rows, sum(len(v) for v in pooled.values()), members
 
 
