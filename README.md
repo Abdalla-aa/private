@@ -152,6 +152,16 @@ service), `probe_password` (availability probe) and `certs/tls.crt|tls.key`.
 | `make audit` | pip-audit, pnpm audit, secret scan | no known vulnerabilities, no secrets |
 | Clean clone (NFR-07) | the quick start above, timed on a fresh clone | 2 min 59 s to a passing smoke test ([record](eval/results/clean-clone.txt)) |
 | `scripts/demo/record.py` | records the captioned demonstration against a running stack (`compose.py` renders it) | `rfa-demo.mp4`, 6 min 20 s |
+| `make verify-mac` | on a Mac with Docker Desktop and Ollama: everything above that needs a stack, then the real-model evaluation | see below |
+
+**Verifying on your own machine.** `make verify-mac` ([scripts/verify_on_mac.sh](scripts/verify_on_mac.sh)) builds the
+images from the official base images and runs the quick start, smoke, network, egress and browser tests with the mock
+model, as CI does. It then switches the stack to `qwen2.5:7b-instruct-q4_K_M` and `bge-m3` served by Ollama on the Mac
+itself (Docker Desktop cannot give containers the GPU; [the override](deploy/verify/compose.host-ollama.yaml) explains
+the one network relaxation this needs), waits until the scheduler has re-embedded the evidence, and runs the 100-case
+assistant evaluation against the real model. It takes about an hour and needs about 20 GB of disk and 8 GB of memory
+for Docker. The results, without any secret (checked before packing), go to `.dev/verify/rfa-verify-<time>.tar.gz`.
+Options: `--skip-model`, `--skip-e2e`, `--yes`; `PORT=9443 make verify-mac` for another port.
 
 Integration tests create a throw-away database. Point them at a PostgreSQL superuser with `RFA_TEST_PGHOST`,
 `RFA_TEST_PGPORT`, `RFA_TEST_PGUSER` and `RFA_TEST_PGPASSWORD` (defaults `127.0.0.1`, `5432`, `postgres`, empty).

@@ -1,0 +1,35 @@
+# Verification only: use an Ollama server that runs natively on the Docker host instead of the `llm` container.
+# Used by scripts/verify_on_mac.sh through COMPOSE_FILE=compose.yaml:deploy/verify/compose.host-ollama.yaml.
+#
+# Why: Docker Desktop on macOS cannot give containers the GPU, while Ollama on the Mac itself uses it through Metal.
+# On a Linux host with native Ollama this works too if Ollama listens on the bridge (OLLAMA_HOST=0.0.0.0).
+#
+# What it relaxes: worker, scheduler and tools also join `host_llm`, an ordinary bridge network, to reach
+# host.docker.internal:11434, and through it they could reach the internet. That breaks F.3/NFR-11 on purpose, so
+# `make check-networks` and `make egress-test` fail with this file in use; the script runs them without it. Never use
+# this file for the lab deployment, where `llm` runs in the gpu profile on the internal llm_net.
+x-host-llm: &host-llm
+  RFA_LLM_MODE: ollama
+  RFA_EMBED_MODE: ollama
+  RFA_LLM_URL: http://host.docker.internal:11434
+
+services:
+  api:
+    environment:
+      RFA_LLM_MODE: ollama # reported to the web app, which then shows no mock banner
+      RFA_EMBED_MODE: ollama
+  worker:
+    environment: *host-llm
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    networks: [host_llm]
+  scheduler:
+    environment: *host-llm
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    networks: [host_llm]
+  tools:
+    environment: *host-llm
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    networks: [host_llm]
+
+networks:
+  host_llm: {}

@@ -17,7 +17,7 @@ help: ## show this list
 	@grep -hE '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[1m%-16s\033[0m %s\n", $$1, $$2}'
 
 # ------------------------------------------------------------------ Docker stack
-.PHONY: secrets standin build up down ps logs seed demo-users smoke check-networks egress-test restore-drill host-setup pull-models clean
+.PHONY: secrets standin build up down ps logs seed reembed demo-users smoke check-networks egress-test verify-mac restore-drill host-setup pull-models clean
 secrets: ## create ./secrets (random passwords, tokens, self-signed TLS certificate)
 	scripts/make-secrets.sh secrets
 
@@ -59,6 +59,9 @@ check-networks: ## verify container network membership against the architecture 
 
 egress-test: ## from inside every running container, check that the internet is unreachable (F.3)
 	RFA_HTTPS_PORT=$(PORT) scripts/egress_test.sh $(EGRESS_PROBE_IMAGE)
+
+verify-mac: ## Mac with Docker Desktop + Ollama: official images, all stack tests, then the real-model evaluation (~1 h)
+	scripts/verify_on_mac.sh $(VERIFY_ARGS)
 
 restore-drill: ## backup, user deletion, restore, deletion re-applied, smoke test (uses the running stack)
 	PORT=$(PORT) OFFLINE=$(OFFLINE) scripts/restore_drill.sh

@@ -44,6 +44,8 @@ jobs:
           cache-dependency-path: frontend/pnpm-lock.yaml
       - run: make install
       - run: make lint
+      - name: Shell scripts (shellcheck is preinstalled on the runner)
+        run: shellcheck -S warning scripts/*.sh deploy/*/*.sh
       - name: Forecast service tests
         run: cd forecast && uv run --frozen pytest -q
       - name: Backend unit tests (integration tests run in the next job)
