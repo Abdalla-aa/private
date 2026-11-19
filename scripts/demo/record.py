@@ -585,8 +585,8 @@ def main() -> None:  # noqa: PLR0915 - one linear script, scene by scene
             "the mock model, so they test the pipeline, not a language model.",
         )
         rows = [
-            ("Backend tests", "202 passed; 86% line and branch coverage", "eval/results/coverage-backend.json"),
-            ("Forecast service and web app", "23 and 59 tests passed", "docs/testing.md"),
+            ("Backend tests", "213 passed; 86% line and branch coverage", "eval/results/coverage-backend.json"),
+            ("Forecast service and web app", "23 and 64 tests passed", "docs/testing.md"),
             ("Browser end to end", "18 passed; 0 WCAG 2.1 AA violations on 5 pages", "eval/results/e2e/"),
             ("Load test (NFR-01)", "11,476 requests, 0 technical failures, every p95 target met", "eval/results/load_test.md"),
             (
