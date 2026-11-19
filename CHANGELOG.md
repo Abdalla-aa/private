@@ -6,7 +6,7 @@ status and evidence are in [docs/traceability.md](docs/traceability.md).
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-11-18
+## [1.0.0] - 2026-11-19
 
 The implementation deliverable: the proposal's functional requirements except the FR-08 stretch goal, on the
 architecture of document v1.2, with the deviations listed in the traceability matrix.
