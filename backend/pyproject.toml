@@ -1,6 +1,6 @@
 [project]
 name = "rfa-backend"
-version = "1.0.0"
+version = "1.1.0"
 description = "RFA modular monolith: HTTP API, assistant worker and scheduler"
 readme = "README.md"
 requires-python = ">=3.12"

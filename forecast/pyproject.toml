@@ -1,6 +1,6 @@
 [project]
 name = "rfa-forecast"
-version = "1.0.0"
+version = "1.1.0"
 description = "RFA forecast service: per-unit model selection (auto-cv-v2) with a calibrated 80% band"
 readme = "README.md"
 requires-python = ">=3.12"

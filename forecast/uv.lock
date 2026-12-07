@@ -1266,7 +1266,7 @@ requires-dist = [{ name = "pydantic", specifier = ">=2.13.5,<3" }]
 
 [[package]]
 name = "rfa-forecast"
-version = "1.0.0"
+version = "1.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },

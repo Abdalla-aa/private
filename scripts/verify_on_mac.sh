@@ -107,7 +107,7 @@ collect() {
   {
     echo "Base images (pulled from their registries by this run) and the images built from them"
     for image in python:3.13.18-slim ghcr.io/astral-sh/uv:0.11.32 node:22.23.4-slim nginx:1.30.6-alpine \
-      pgvector/pgvector:0.8.7-pg16 "$PROBE_IMAGE" rfa-backend:1.0.0 rfa-forecast:1.0.0 rfa-edge:1.0.0; do
+      pgvector/pgvector:0.8.7-pg16 "$PROBE_IMAGE" rfa-backend:1.1.0 rfa-forecast:1.1.0 rfa-edge:1.1.0; do
       docker image inspect --format "$image  {{.Os}}/{{.Architecture}}  id={{.Id}}  digests={{.RepoDigests}}  created={{.Created}}" \
         "$image" 2>/dev/null || echo "$image  (not present)"
     done

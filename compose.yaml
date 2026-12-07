@@ -21,7 +21,7 @@ x-hardening: &hardening
 
 x-backend: &backend
   <<: *hardening
-  image: rfa-backend:${RFA_VERSION:-1.0.0}
+  image: rfa-backend:${RFA_VERSION:-1.1.0}
   build:
     context: .
     dockerfile: backend/Dockerfile
@@ -149,7 +149,7 @@ services:
 
   forecast:
     <<: *hardening
-    image: rfa-forecast:${RFA_VERSION:-1.0.0}
+    image: rfa-forecast:${RFA_VERSION:-1.1.0}
     build:
       context: .
       dockerfile: forecast/Dockerfile
@@ -172,7 +172,7 @@ services:
 
   edge:
     <<: *hardening
-    image: rfa-edge:${RFA_VERSION:-1.0.0}
+    image: rfa-edge:${RFA_VERSION:-1.1.0}
     build:
       context: .
       dockerfile: edge/Dockerfile

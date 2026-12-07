@@ -6,6 +6,29 @@ status and evidence are in [docs/traceability.md](docs/traceability.md).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-07
+
+The validation deliverable: [VALIDATION.md](VALIDATION.md), with the evidence the instructor's feedback asked for.
+
+### Added
+
+- `VALIDATION.md`: acceptance criteria and a traceability matrix (requirement, criterion, tests, result, status),
+  functional, AI and non-functional test results, limitations and reproduction steps.
+- `eval/PREREGISTRATION.md`: criteria for the held-out retrieval test, the real-model run and the recovery drill,
+  committed before each first ran.
+- Held-out retrieval test (`eval/heldout/`, `make eval-heldout`): 116 new cases on units, wording and gold items the
+  tuning set does not use, scored for policy r2 and three single-leg baselines; run once per embedder.
+- Validation tooling (`make validate`, `validate-stack`, `validate-recovery`, `validate-load`): JUnit XML and coverage
+  for every suite, security checks, a recovery drill and a load test with CPU and memory sampling; raw results in
+  `eval/results/validation/`.
+- `make verify-mac` also runs the held-out test, with the hashing stand-in in phase A and bge-m3 in phase B.
+
+### Fixed
+
+- `dompurify` 3.4.17 -> 3.5.1 (GHSA-hrxw-jjj6-2g2j, GHSA-qm7q-q8h9-jg8q) and `filelock` 4.2.10 -> 4.3.3 (dev
+  only), found by the validation security checks.
+- The README listed output checks that the validator does not run; it now names the eight it does.
+
 ## [1.0.0] - 2026-11-19
 
 The implementation deliverable: the proposal's functional requirements except the FR-08 stretch goal, on the
@@ -70,5 +93,6 @@ architecture of document v1.2, with the deviations listed in the traceability ma
 - The availability measurement (NFR-02), the beta usability study (NFR-08), the host firewall rules (NFR-11) and
   alert delivery to a real mail relay (NFR-12) need the lab host and its users.
 
-[Unreleased]: ../../compare/v1.0.0...HEAD
+[Unreleased]: ../../compare/v1.1.0...HEAD
+[1.1.0]: ../../compare/v1.0.0...v1.1.0
 [1.0.0]: ../../releases/tag/v1.0.0
