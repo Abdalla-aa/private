@@ -91,7 +91,7 @@ dev-down: ## stop the native stack
 	scripts/dev-stack.sh down
 
 # ------------------------------------------------------------------ quality gates
-.PHONY: test test-backend test-forecast test-web lint audit e2e load eval api-docs
+.PHONY: test test-backend test-forecast test-web lint audit e2e load eval eval-heldout api-docs
 test: test-forecast test-backend test-web ## all unit and integration tests
 
 test-backend: ## backend unit + integration tests with coverage (integration needs PostgreSQL)
@@ -128,3 +128,6 @@ load: ## mixed-workload and brief-burst load test against BASE_URL
 eval: ## forecast evaluation, then the assistant evaluation against BASE_URL (results in eval/results)
 	cd forecast && uv run --frozen python ../eval/forecast_eval.py
 	cd backend && uv run --frozen python ../eval/assistant_eval.py --base-url $(BASE_URL)
+
+eval-heldout: ## held-out retrieval test of policy r2 on the running stack, once per embedder (eval/PREREGISTRATION.md)
+	$(PY) eval/heldout/heldout_eval.py --compose "docker compose $(ENV_FILES)" $(HELDOUT_ARGS)

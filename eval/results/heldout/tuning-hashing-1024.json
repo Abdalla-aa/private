@@ -1,0 +1,2480 @@
+{
+ "run_at": "2026-12-07T17:41:00+00:00",
+ "case_set": "eval-ast-1.0 (gold items only)",
+ "cases_sha256": "3c9b664782df340d1bbe130232be279525dd6857e507ed7f7491d21af425db0f",
+ "n_cases": 48,
+ "commit": "9c792757e50df5ff84c366a25abd9b30c909819e",
+ "dirty": true,
+ "host": "Linux 6.18.44-fc-v1300 x86_64",
+ "embedder": "hashing-1024 (mock)",
+ "policy": "r2-recency",
+ "top_k": 5,
+ "snapshot": "synth-v1",
+ "index_version": "idx-cc225fb8",
+ "rerun": false,
+ "summary": {
+  "unresolved_gold": [],
+  "degraded": 0,
+  "groups": {
+   "ar/all": {
+    "r2": {
+     "n": 24,
+     "hits": 18,
+     "recall_at_5": 0.75,
+     "ci95": [
+      0.551,
+      0.88
+     ],
+     "mrr_at_5": 0.65
+    },
+    "recency_only": {
+     "n": 24,
+     "hits": 21,
+     "recall_at_5": 0.875,
+     "ci95": [
+      0.69,
+      0.9566
+     ],
+     "mrr_at_5": 0.6285
+    },
+    "text_only": {
+     "n": 24,
+     "hits": 16,
+     "recall_at_5": 0.6667,
+     "ci95": [
+      0.4671,
+      0.8203
+     ],
+     "mrr_at_5": 0.3118
+    },
+    "vector_only": {
+     "n": 24,
+     "hits": 1,
+     "recall_at_5": 0.0417,
+     "ci95": [
+      0.0074,
+      0.2024
+     ],
+     "mrr_at_5": 0.0208
+    }
+   },
+   "ar/tuning": {
+    "r2": {
+     "n": 24,
+     "hits": 18,
+     "recall_at_5": 0.75,
+     "ci95": [
+      0.551,
+      0.88
+     ],
+     "mrr_at_5": 0.65
+    },
+    "recency_only": {
+     "n": 24,
+     "hits": 21,
+     "recall_at_5": 0.875,
+     "ci95": [
+      0.69,
+      0.9566
+     ],
+     "mrr_at_5": 0.6285
+    },
+    "text_only": {
+     "n": 24,
+     "hits": 16,
+     "recall_at_5": 0.6667,
+     "ci95": [
+      0.4671,
+      0.8203
+     ],
+     "mrr_at_5": 0.3118
+    },
+    "vector_only": {
+     "n": 24,
+     "hits": 1,
+     "recall_at_5": 0.0417,
+     "ci95": [
+      0.0074,
+      0.2024
+     ],
+     "mrr_at_5": 0.0208
+    }
+   },
+   "ar/tuning/card": {
+    "r2": {
+     "n": 21,
+     "hits": 18,
+     "recall_at_5": 0.8571,
+     "ci95": [
+      0.6536,
+      0.9502
+     ],
+     "mrr_at_5": 0.7429
+    },
+    "recency_only": {
+     "n": 21,
+     "hits": 21,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.8454,
+      1.0
+     ],
+     "mrr_at_5": 0.7183
+    },
+    "text_only": {
+     "n": 21,
+     "hits": 15,
+     "recall_at_5": 0.7143,
+     "ci95": [
+      0.5004,
+      0.8619
+     ],
+     "mrr_at_5": 0.3444
+    },
+    "vector_only": {
+     "n": 21,
+     "hits": 1,
+     "recall_at_5": 0.0476,
+     "ci95": [
+      0.0085,
+      0.2267
+     ],
+     "mrr_at_5": 0.0238
+    }
+   },
+   "ar/tuning/document": {
+    "r2": {
+     "n": 3,
+     "hits": 0,
+     "recall_at_5": 0.0,
+     "ci95": [
+      0.0,
+      0.5615
+     ],
+     "mrr_at_5": 0.0
+    },
+    "recency_only": {
+     "n": 3,
+     "hits": 0,
+     "recall_at_5": 0.0,
+     "ci95": [
+      0.0,
+      0.5615
+     ],
+     "mrr_at_5": 0.0
+    },
+    "text_only": {
+     "n": 3,
+     "hits": 1,
+     "recall_at_5": 0.3333,
+     "ci95": [
+      0.0615,
+      0.7923
+     ],
+     "mrr_at_5": 0.0833
+    },
+    "vector_only": {
+     "n": 3,
+     "hits": 0,
+     "recall_at_5": 0.0,
+     "ci95": [
+      0.0,
+      0.5615
+     ],
+     "mrr_at_5": 0.0
+    }
+   },
+   "en/all": {
+    "r2": {
+     "n": 24,
+     "hits": 23,
+     "recall_at_5": 0.9583,
+     "ci95": [
+      0.7976,
+      0.9926
+     ],
+     "mrr_at_5": 0.8507
+    },
+    "recency_only": {
+     "n": 24,
+     "hits": 21,
+     "recall_at_5": 0.875,
+     "ci95": [
+      0.69,
+      0.9566
+     ],
+     "mrr_at_5": 0.8056
+    },
+    "text_only": {
+     "n": 24,
+     "hits": 24,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.862,
+      1.0
+     ],
+     "mrr_at_5": 0.4972
+    },
+    "vector_only": {
+     "n": 24,
+     "hits": 3,
+     "recall_at_5": 0.125,
+     "ci95": [
+      0.0434,
+      0.31
+     ],
+     "mrr_at_5": 0.0375
+    }
+   },
+   "en/tuning": {
+    "r2": {
+     "n": 24,
+     "hits": 23,
+     "recall_at_5": 0.9583,
+     "ci95": [
+      0.7976,
+      0.9926
+     ],
+     "mrr_at_5": 0.8507
+    },
+    "recency_only": {
+     "n": 24,
+     "hits": 21,
+     "recall_at_5": 0.875,
+     "ci95": [
+      0.69,
+      0.9566
+     ],
+     "mrr_at_5": 0.8056
+    },
+    "text_only": {
+     "n": 24,
+     "hits": 24,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.862,
+      1.0
+     ],
+     "mrr_at_5": 0.4972
+    },
+    "vector_only": {
+     "n": 24,
+     "hits": 3,
+     "recall_at_5": 0.125,
+     "ci95": [
+      0.0434,
+      0.31
+     ],
+     "mrr_at_5": 0.0375
+    }
+   },
+   "en/tuning/card": {
+    "r2": {
+     "n": 21,
+     "hits": 21,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.8454,
+      1.0
+     ],
+     "mrr_at_5": 0.9325
+    },
+    "recency_only": {
+     "n": 21,
+     "hits": 21,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.8454,
+      1.0
+     ],
+     "mrr_at_5": 0.9206
+    },
+    "text_only": {
+     "n": 21,
+     "hits": 21,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.8454,
+      1.0
+     ],
+     "mrr_at_5": 0.4571
+    },
+    "vector_only": {
+     "n": 21,
+     "hits": 1,
+     "recall_at_5": 0.0476,
+     "ci95": [
+      0.0085,
+      0.2267
+     ],
+     "mrr_at_5": 0.0238
+    }
+   },
+   "en/tuning/document": {
+    "r2": {
+     "n": 3,
+     "hits": 2,
+     "recall_at_5": 0.6667,
+     "ci95": [
+      0.2077,
+      0.9385
+     ],
+     "mrr_at_5": 0.2778
+    },
+    "recency_only": {
+     "n": 3,
+     "hits": 0,
+     "recall_at_5": 0.0,
+     "ci95": [
+      0.0,
+      0.5615
+     ],
+     "mrr_at_5": 0.0
+    },
+    "text_only": {
+     "n": 3,
+     "hits": 3,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.4385,
+      1.0
+     ],
+     "mrr_at_5": 0.7778
+    },
+    "vector_only": {
+     "n": 3,
+     "hits": 2,
+     "recall_at_5": 0.6667,
+     "ci95": [
+      0.2077,
+      0.9385
+     ],
+     "mrr_at_5": 0.1333
+    }
+   }
+  },
+  "pairs_r2": {
+   "both_hit": 0,
+   "en_only": 0,
+   "ar_only": 0,
+   "both_miss": 0
+  },
+  "r2_latency_ms": {
+   "p50": 11,
+   "max": 20
+  },
+  "rows": [
+   {
+    "id": "en-ans-04",
+    "gold": "EV-RDY-U35-2026-10",
+    "r2": [
+     "EV-RDY-U35-2026-10@v1",
+     "DOC-MNT-007#c2@v1",
+     "DOC-MNT-007#c1@v1",
+     "DOC-PLN-001#c1@v1",
+     "DOC-PLN-001#c2@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 13,
+     "text": 22,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 20,
+    "recency_only": [
+     "EV-RDY-U35-2026-10@v1",
+     "EV-MNT-U35-2026-10@v1",
+     "EV-BDG-U35-2026-10@v1",
+     "EV-PER-U35-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-PLN-001#c2@v1",
+     "DOC-PLN-001#c1@v1",
+     "DOC-MNT-007#c1@v1",
+     "DOC-MNT-007#c2@v1",
+     "EV-RDY-U35-2026-10@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c2@v1",
+     "EV-RDY-U35-2026-01@v1",
+     "DOC-MNT-007#c2@v1",
+     "EV-RDY-U35-2026-07@v1",
+     "DOC-MNT-007#c1@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U35"
+   },
+   {
+    "id": "en-ans-07",
+    "gold": "EV-RDY-U03-2026-10",
+    "r2": [
+     "EV-RDY-U03-2026-10@v1",
+     "DOC-PLN-001#c2@v1",
+     "DOC-PLN-001#c1@v1",
+     "EV-RDY-U03-2026-09@v1",
+     "DOC-PLN-004#c2@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 22,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 13,
+    "recency_only": [
+     "EV-RDY-U03-2026-10@v1",
+     "EV-PER-U03-2026-10@v1",
+     "EV-BDG-U03-2026-10@v1",
+     "EV-MNT-U03-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-PLN-001#c2@v1",
+     "DOC-PLN-001#c1@v1",
+     "DOC-PLN-004#c2@v1",
+     "EV-RDY-U03-2026-10@v1",
+     "EV-RDY-U03-2026-09@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U03-2025-11@v1",
+     "DOC-MNT-007#c3@v1",
+     "EV-RDY-U03-2026-01@v1",
+     "DOC-PLN-001#c1@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U03"
+   },
+   {
+    "id": "en-ans-09",
+    "gold": "EV-RDY-U35-2026-10",
+    "r2": [
+     "EV-RDY-U35-2026-10@v1",
+     "DOC-PLN-001#c2@v1",
+     "DOC-PLN-001#c1@v1",
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U35-2026-10@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 13,
+     "text": 22,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 11,
+    "recency_only": [
+     "EV-MNT-U35-2026-10@v1",
+     "EV-RDY-U35-2026-10@v1",
+     "EV-PER-U35-2026-10@v1",
+     "EV-BDG-U35-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-PLN-001#c2@v1",
+     "DOC-PLN-001#c1@v1",
+     "DOC-MNT-007#c1@v1",
+     "DOC-MNT-007#c2@v1",
+     "EV-RDY-U35-2026-10@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U35-2026-01@v1",
+     "DOC-BDG-002#c2@v1",
+     "EV-RDY-U35-2026-07@v1",
+     "DOC-PLN-001#c1@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U35"
+   },
+   {
+    "id": "en-ans-10",
+    "gold": "EV-RDY-U01-2026-10",
+    "r2": [
+     "EV-RDY-U01-2026-10@v1",
+     "DOC-PLN-001#c1@v1",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U01-2026-08@v1",
+     "EV-RDY-U01-2026-07@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 23,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 14,
+    "recency_only": [
+     "EV-RDY-U01-2026-10@v1",
+     "EV-BDG-U01-2026-10@v1",
+     "EV-PER-U01-2026-10@v1",
+     "EV-MNT-U01-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-PLN-001#c1@v1",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U01-2026-10@v1",
+     "EV-RDY-U01-2026-09@v1",
+     "EV-RDY-U01-2026-08@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c1@v1",
+     "EV-RDY-U01-2026-10@v1",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U01-2026-08@v1",
+     "DOC-BDG-002#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U01"
+   },
+   {
+    "id": "en-ans-11",
+    "gold": "EV-RDY-U02-2026-10",
+    "r2": [
+     "EV-RDY-U02-2026-10@v1",
+     "DOC-PLN-001#c1@v1",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U02-2026-05@v1",
+     "EV-RDY-U02-2026-08@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 12,
+    "recency_only": [
+     "EV-RDY-U02-2026-10@v1",
+     "EV-PER-U02-2026-10@v1",
+     "EV-BDG-U02-2026-10@v1",
+     "EV-MNT-U02-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-PLN-001#c2@v1",
+     "DOC-PLN-001#c1@v1",
+     "EV-RDY-U02-2026-10@v1",
+     "EV-RDY-U02-2026-09@v1",
+     "EV-RDY-U02-2026-08@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c1@v1",
+     "EV-RDY-U02-2026-05@v1",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U02-2026-02@v1",
+     "DOC-BDG-002#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U02"
+   },
+   {
+    "id": "en-ans-12",
+    "gold": "EV-RDY-U03-2026-10",
+    "r2": [
+     "EV-RDY-U03-2026-10@v1",
+     "EV-MNT-U03-2026-10@v1",
+     "EV-RDY-U03-2026-09@v1",
+     "EV-RDY-U03-2026-08@v1",
+     "EV-RDY-U03-2026-07@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 13,
+     "text": 30,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 18,
+    "recency_only": [
+     "EV-RDY-U03-2026-10@v1",
+     "EV-MNT-U03-2026-10@v1",
+     "EV-BDG-U03-2026-10@v1",
+     "EV-PER-U03-2026-10@v1"
+    ],
+    "text_only": [
+     "EV-RDY-U03-2026-10@v1",
+     "EV-RDY-U03-2026-09@v1",
+     "EV-RDY-U03-2026-08@v1",
+     "EV-RDY-U03-2026-07@v1",
+     "EV-RDY-U03-2026-06@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c1@v1",
+     "EV-RDY-U03-2026-01@v1",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U03-2026-02@v1",
+     "DOC-MNT-007#c3@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U03"
+   },
+   {
+    "id": "en-ans-13",
+    "gold": "EV-RDY-U12-2026-10",
+    "r2": [
+     "EV-RDY-U12-2026-10@v1",
+     "DOC-PLN-001#c2@v1",
+     "DOC-PLN-001#c1@v1",
+     "DOC-MNT-007#c1@v1",
+     "EV-RDY-U12-2026-09@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 24,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 14,
+    "recency_only": [
+     "EV-RDY-U12-2026-10@v1",
+     "EV-BDG-U12-2026-10@v1",
+     "EV-MNT-U12-2026-10@v1",
+     "EV-PER-U12-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-PLN-001#c2@v1",
+     "DOC-PLN-001#c1@v1",
+     "DOC-MNT-007#c1@v1",
+     "DOC-MNT-007#c2@v1",
+     "EV-RDY-U12-2026-10@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U12-2026-06@v1",
+     "DOC-PLN-001#c1@v1",
+     "EV-RDY-U12-2026-01@v1",
+     "DOC-MNT-007#c1@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U12"
+   },
+   {
+    "id": "en-ans-14",
+    "gold": "EV-RDY-U35-2026-10",
+    "r2": [
+     "EV-RDY-U35-2026-10@v1",
+     "DOC-PLN-001#c1@v1",
+     "EV-RDY-U35-2026-09@v1",
+     "EV-RDY-U35-2026-07@v1",
+     "DOC-PLN-001#c2@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 13,
+     "text": 22,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 13,
+    "recency_only": [
+     "EV-RDY-U35-2026-10@v1",
+     "EV-PER-U35-2026-10@v1",
+     "EV-BDG-U35-2026-10@v1",
+     "EV-MNT-U35-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-PLN-001#c1@v1",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U35-2026-10@v1",
+     "EV-RDY-U35-2026-09@v1",
+     "EV-RDY-U35-2026-08@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c1@v1",
+     "EV-RDY-U35-2026-02@v1",
+     "DOC-BDG-002#c2@v1",
+     "EV-RDY-U35-2026-01@v1",
+     "DOC-MNT-007#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U35"
+   },
+   {
+    "id": "en-ans-15",
+    "gold": "EV-MNT-U01-2026-10",
+    "r2": [
+     "EV-MNT-U01-2026-10@v1",
+     "DOC-MNT-007#c3@v1",
+     "DOC-MNT-007#c2@v1",
+     "DOC-PLN-001#c3@v1",
+     "EV-MNT-U01-2026-09@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 13,
+     "text": 17,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-MNT-U01-2026-10@v1",
+     "EV-RDY-U01-2026-10@v1",
+     "EV-BDG-U01-2026-10@v1",
+     "EV-PER-U01-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-MNT-007#c2@v1",
+     "DOC-MNT-007#c3@v1",
+     "DOC-PLN-001#c3@v1",
+     "EV-MNT-U01-2026-10@v1",
+     "EV-MNT-U01-2026-09@v1"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c3@v1",
+     "EV-MNT-U01-2026-01@v1",
+     "DOC-MNT-007#c1@v1",
+     "EV-BDG-U01-2026-08@v1",
+     "DOC-MNT-007#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U01"
+   },
+   {
+    "id": "en-ans-16",
+    "gold": "EV-MNT-U02-2026-10",
+    "r2": [
+     "EV-MNT-U02-2026-10@v1",
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U02-2026-09@v1",
+     "EV-MNT-U02-2026-07@v1",
+     "EV-MNT-U02-2026-08@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 13,
+     "text": 17,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 11,
+    "recency_only": [
+     "EV-MNT-U02-2026-10@v1",
+     "EV-PER-U02-2026-10@v1",
+     "EV-RDY-U02-2026-10@v1",
+     "EV-BDG-U02-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U02-2026-10@v1",
+     "EV-MNT-U02-2026-09@v1",
+     "EV-MNT-U02-2026-08@v1",
+     "EV-MNT-U02-2026-07@v1"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U02-2026-09@v1",
+     "DOC-PLN-001#c3@v1",
+     "EV-MNT-U02-2026-07@v1",
+     "DOC-MNT-007#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U02"
+   },
+   {
+    "id": "en-ans-17",
+    "gold": "EV-MNT-U03-2026-10",
+    "r2": [
+     "EV-MNT-U03-2026-10@v1",
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U03-2026-09@v1",
+     "EV-MNT-U03-2026-03@v1",
+     "EV-MNT-U03-2026-04@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 22,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 12,
+    "recency_only": [
+     "EV-MNT-U03-2026-10@v1",
+     "EV-PER-U03-2026-10@v1",
+     "EV-RDY-U03-2026-10@v1",
+     "EV-BDG-U03-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U03-2026-10@v1",
+     "EV-MNT-U03-2026-09@v1",
+     "EV-MNT-U03-2026-08@v1",
+     "EV-MNT-U03-2026-07@v1"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U03-2026-03@v1",
+     "DOC-PLN-001#c3@v1",
+     "EV-MNT-U03-2026-04@v1",
+     "DOC-MNT-007#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U03"
+   },
+   {
+    "id": "en-ans-18",
+    "gold": "EV-MNT-U12-2026-10",
+    "r2": [
+     "EV-MNT-U12-2026-10@v1",
+     "DOC-MNT-007#c2@v1",
+     "DOC-MNT-007#c1@v1",
+     "DOC-PLN-001#c3@v1",
+     "EV-MNT-U12-2026-05@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 22,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 12,
+    "recency_only": [
+     "EV-MNT-U12-2026-10@v1",
+     "EV-RDY-U12-2026-10@v1",
+     "EV-PER-U12-2026-10@v1",
+     "EV-BDG-U12-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-MNT-007#c2@v1",
+     "DOC-MNT-007#c1@v1",
+     "DOC-PLN-001#c3@v1",
+     "EV-MNT-U12-2026-10@v1",
+     "EV-MNT-U12-2026-09@v1"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c2@v1",
+     "EV-MNT-U12-2026-03@v1",
+     "DOC-MNT-007#c3@v1",
+     "EV-MNT-U12-2026-05@v1",
+     "DOC-PLN-004#c3@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U12"
+   },
+   {
+    "id": "en-ans-19",
+    "gold": "EV-MNT-U35-2026-10",
+    "r2": [
+     "DOC-MNT-007#c3@v1",
+     "DOC-MNT-007#c2@v1",
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U35-2026-10@v1",
+     "EV-MNT-U35-2026-08@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 13,
+     "text": 16,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 10,
+    "recency_only": [
+     "EV-MNT-U35-2026-10@v1",
+     "EV-BDG-U35-2026-10@v1",
+     "EV-RDY-U35-2026-10@v1",
+     "EV-PER-U35-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-MNT-007#c1@v1",
+     "DOC-MNT-007#c2@v1",
+     "DOC-MNT-007#c3@v1",
+     "EV-MNT-U35-2026-10@v1",
+     "EV-MNT-U35-2026-09@v1"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c3@v1",
+     "EV-MNT-U35-2026-08@v1",
+     "DOC-MNT-007#c2@v1",
+     "EV-MNT-U35-2025-12@v1",
+     "DOC-BDG-002#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U35"
+   },
+   {
+    "id": "en-ans-20",
+    "gold": "EV-BDG-U01-2026-10",
+    "r2": [
+     "EV-BDG-U01-2026-10@v1",
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U01-2026-09@v1",
+     "EV-BDG-U01-2026-08@v1",
+     "EV-BDG-U01-2026-02@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 20,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 9,
+    "recency_only": [
+     "EV-BDG-U01-2026-10@v1",
+     "EV-PER-U01-2026-10@v1",
+     "EV-RDY-U01-2026-10@v1",
+     "EV-MNT-U01-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U01-2026-10@v1",
+     "EV-BDG-U01-2026-09@v1",
+     "EV-BDG-U01-2026-08@v1",
+     "EV-BDG-U01-2026-07@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U01-2026-02@v1",
+     "DOC-PLN-001#c1@v1",
+     "EV-BDG-U01-2026-09@v1",
+     "DOC-PLN-001#c3@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U01"
+   },
+   {
+    "id": "en-ans-21",
+    "gold": "EV-BDG-U02-2026-10",
+    "r2": [
+     "EV-BDG-U02-2026-10@v1",
+     "EV-BDG-U02-2026-07@v1",
+     "EV-BDG-U02-2026-09@v1",
+     "EV-BDG-U02-2026-06@v1",
+     "EV-BDG-U02-2026-01@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 13,
+     "text": 19,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 11,
+    "recency_only": [
+     "EV-BDG-U02-2026-10@v1",
+     "EV-RDY-U02-2026-10@v1",
+     "EV-PER-U02-2026-10@v1",
+     "EV-MNT-U02-2026-10@v1"
+    ],
+    "text_only": [
+     "EV-BDG-U02-2026-10@v1",
+     "EV-BDG-U02-2026-09@v1",
+     "EV-BDG-U02-2026-08@v1",
+     "EV-BDG-U02-2026-07@v1",
+     "EV-BDG-U02-2026-06@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c1@v1",
+     "EV-BDG-U02-2026-07@v1",
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U02-2026-01@v1",
+     "DOC-PLN-001#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U02"
+   },
+   {
+    "id": "en-ans-22",
+    "gold": "EV-BDG-U03-2026-10",
+    "r2": [
+     "EV-PER-U03-2026-10@v1",
+     "EV-RDY-U03-2026-10@v1",
+     "EV-BDG-U03-2026-10@v1",
+     "DOC-BDG-002#c1@v1",
+     "DOC-BDG-002#c2@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 30,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 11,
+    "recency_only": [
+     "EV-PER-U03-2026-10@v1",
+     "EV-RDY-U03-2026-10@v1",
+     "EV-BDG-U03-2026-10@v1",
+     "EV-MNT-U03-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U03-2026-10@v1",
+     "EV-BDG-U03-2026-09@v1",
+     "EV-BDG-U03-2026-08@v1",
+     "EV-BDG-U03-2026-07@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-004#c1@v1",
+     "EV-RDY-U03-2026-01@v1",
+     "DOC-PLN-001#c3@v1",
+     "EV-PER-U03-2026-09@v1",
+     "DOC-BDG-002#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U03"
+   },
+   {
+    "id": "en-ans-23",
+    "gold": "EV-BDG-U12-2026-10",
+    "r2": [
+     "EV-BDG-U12-2026-10@v1",
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U12-2026-06@v1",
+     "EV-BDG-U12-2026-05@v1",
+     "EV-BDG-U12-2026-03@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 13,
+     "text": 16,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 11,
+    "recency_only": [
+     "EV-BDG-U12-2026-10@v1",
+     "EV-MNT-U12-2026-10@v1",
+     "EV-PER-U12-2026-10@v1",
+     "EV-RDY-U12-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U12-2026-10@v1",
+     "EV-BDG-U12-2026-09@v1",
+     "EV-BDG-U12-2026-08@v1",
+     "EV-BDG-U12-2026-07@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U12-2026-06@v1",
+     "DOC-MNT-007#c1@v1",
+     "EV-BDG-U12-2026-03@v1",
+     "DOC-PLN-001#c3@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U12"
+   },
+   {
+    "id": "en-ans-24",
+    "gold": "EV-PER-U35-2026-10",
+    "r2": [
+     "EV-PER-U35-2026-10@v1",
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U35-2026-06@v1",
+     "EV-PER-U35-2026-07@v1",
+     "EV-PER-U35-2026-05@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 13,
+     "text": 15,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 10,
+    "recency_only": [
+     "EV-PER-U35-2026-10@v1",
+     "EV-BDG-U35-2026-10@v1",
+     "EV-RDY-U35-2026-10@v1",
+     "EV-MNT-U35-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U35-2026-10@v1",
+     "EV-PER-U35-2026-09@v1",
+     "EV-PER-U35-2026-08@v1",
+     "EV-PER-U35-2026-07@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U35-2026-06@v1",
+     "DOC-PLN-001#c3@v1",
+     "EV-PER-U35-2026-07@v1",
+     "DOC-PLN-004#c1@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U35"
+   },
+   {
+    "id": "en-ans-25",
+    "gold": "EV-PER-U01-2026-10",
+    "r2": [
+     "EV-PER-U01-2026-10@v1",
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U01-2026-09@v1",
+     "EV-PER-U01-2026-08@v1",
+     "EV-PER-U01-2026-04@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 14,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 14,
+    "recency_only": [
+     "EV-PER-U01-2026-10@v1",
+     "EV-RDY-U01-2026-10@v1",
+     "EV-BDG-U01-2026-10@v1",
+     "EV-MNT-U01-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U01-2026-10@v1",
+     "EV-PER-U01-2026-09@v1",
+     "EV-PER-U01-2026-08@v1",
+     "EV-PER-U01-2026-07@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U01-2026-04@v1",
+     "DOC-MNT-007#c3@v1",
+     "EV-PER-U01-2026-02@v1",
+     "DOC-BDG-002#c3@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U01"
+   },
+   {
+    "id": "en-ans-26",
+    "gold": "EV-PER-U02-2026-10",
+    "r2": [
+     "EV-PER-U02-2026-10@v1",
+     "EV-MNT-U02-2026-10@v1",
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U02-2026-09@v1",
+     "EV-PER-U02-2026-08@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 13,
+     "text": 28,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 12,
+    "recency_only": [
+     "EV-MNT-U02-2026-10@v1",
+     "EV-PER-U02-2026-10@v1",
+     "EV-RDY-U02-2026-10@v1",
+     "EV-BDG-U02-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U02-2026-10@v1",
+     "EV-PER-U02-2026-09@v1",
+     "EV-PER-U02-2026-08@v1",
+     "EV-PER-U02-2026-07@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c4@v1",
+     "EV-RDY-U02-2026-05@v1",
+     "DOC-MNT-007#c2@v1",
+     "EV-RDY-U02-2026-09@v1",
+     "DOC-BDG-002#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U02"
+   },
+   {
+    "id": "en-ans-27",
+    "gold": "EV-PER-U03-2026-10",
+    "r2": [
+     "EV-PER-U03-2026-10@v1",
+     "EV-PER-U03-2026-09@v1",
+     "EV-PER-U03-2026-08@v1",
+     "EV-PER-U03-2026-07@v1",
+     "EV-PER-U03-2026-06@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 14,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 11,
+    "recency_only": [
+     "EV-PER-U03-2026-10@v1",
+     "EV-RDY-U03-2026-10@v1",
+     "EV-BDG-U03-2026-10@v1",
+     "EV-MNT-U03-2026-10@v1"
+    ],
+    "text_only": [
+     "EV-PER-U03-2026-10@v1",
+     "EV-PER-U03-2026-09@v1",
+     "EV-PER-U03-2026-08@v1",
+     "EV-PER-U03-2026-07@v1",
+     "EV-PER-U03-2026-06@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U03-2026-09@v1",
+     "DOC-PLN-004#c2@v1",
+     "EV-PER-U03-2026-08@v1",
+     "DOC-BDG-002#c1@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U03"
+   },
+   {
+    "id": "en-ans-28",
+    "gold": "DOC-PLN-004#c1",
+    "r2": [
+     "EV-RDY-U12-2026-10@v1",
+     "DOC-PLN-004#c1@v1",
+     "DOC-MNT-007#c3@v1",
+     "DOC-PLN-004#c2@v1",
+     "EV-BDG-U12-2026-10@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 13,
+     "text": 21,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 10,
+    "recency_only": [
+     "EV-BDG-U12-2026-10@v1",
+     "EV-RDY-U12-2026-10@v1",
+     "EV-PER-U12-2026-10@v1",
+     "EV-MNT-U12-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-PLN-004#c1@v1",
+     "DOC-PLN-004#c2@v1",
+     "DOC-MNT-007#c3@v1",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U12-2026-10@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c1@v1",
+     "EV-PER-U12-2026-03@v1",
+     "DOC-MNT-007#c3@v1",
+     "EV-RDY-U12-2026-06@v1",
+     "DOC-PLN-004#c1@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "document",
+    "unit": "U12"
+   },
+   {
+    "id": "en-ans-29",
+    "gold": "DOC-PLN-004#c3",
+    "r2": [
+     "DOC-PLN-004#c2@v1",
+     "DOC-MNT-007#c3@v1",
+     "EV-BDG-U35-2026-10@v1",
+     "DOC-PLN-004#c1@v1",
+     "DOC-MNT-007#c2@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 5,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 12,
+    "recency_only": [
+     "EV-BDG-U35-2026-10@v1",
+     "EV-PER-U35-2026-10@v1",
+     "EV-RDY-U35-2026-10@v1",
+     "EV-MNT-U35-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-PLN-004#c2@v1",
+     "DOC-MNT-007#c3@v1",
+     "DOC-PLN-004#c3@v1",
+     "DOC-PLN-004#c1@v1",
+     "DOC-MNT-007#c2@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-004#c2@v1",
+     "EV-BDG-U35-2026-06@v1",
+     "DOC-MNT-007#c3@v1",
+     "EV-PER-U35-2026-01@v1",
+     "DOC-BDG-002#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "document",
+    "unit": "U35"
+   },
+   {
+    "id": "en-ans-30",
+    "gold": "DOC-MNT-007#c2",
+    "r2": [
+     "EV-MNT-U01-2026-10@v1",
+     "DOC-MNT-007#c3@v1",
+     "DOC-MNT-007#c2@v1",
+     "DOC-PLN-001#c3@v1",
+     "EV-MNT-U01-2026-09@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 13,
+     "text": 17,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 11,
+    "recency_only": [
+     "EV-MNT-U01-2026-10@v1",
+     "EV-RDY-U01-2026-10@v1",
+     "EV-PER-U01-2026-10@v1",
+     "EV-BDG-U01-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-MNT-007#c2@v1",
+     "DOC-MNT-007#c3@v1",
+     "DOC-PLN-001#c3@v1",
+     "EV-MNT-U01-2026-10@v1",
+     "EV-MNT-U01-2026-09@v1"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c3@v1",
+     "EV-MNT-U01-2026-01@v1",
+     "DOC-PLN-001#c3@v1",
+     "EV-MNT-U01-2025-12@v1",
+     "DOC-MNT-007#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "tuning",
+    "source": "document",
+    "unit": "U01"
+   },
+   {
+    "id": "ar-ans-04",
+    "gold": "EV-RDY-U35-2026-10",
+    "r2": [
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-101#c2@v1",
+     "EV-PER-U35-2026-10@v1",
+     "DOC-BDG-102#c3@v1",
+     "EV-RDY-U35-2026-10@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 24,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 14,
+    "recency_only": [
+     "EV-PER-U35-2026-10@v1",
+     "EV-RDY-U35-2026-10@v1",
+     "EV-BDG-U35-2026-10@v1",
+     "EV-MNT-U35-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c2@v1",
+     "DOC-PLN-101#c1@v1",
+     "DOC-BDG-102#c3@v1",
+     "DOC-PLN-104#c1@v1",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c1@v1",
+     "EV-RDY-U35-2026-05@v1",
+     "DOC-PLN-101#c2@v1",
+     "EV-RDY-U35-2025-12@v1",
+     "DOC-BDG-102#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U35"
+   },
+   {
+    "id": "ar-ans-07",
+    "gold": "EV-RDY-U03-2026-10",
+    "r2": [
+     "EV-RDY-U03-2026-10@v1",
+     "DOC-PLN-101#c2@v1",
+     "DOC-PLN-101#c1@v1",
+     "DOC-MNT-107#c2@v1",
+     "EV-RDY-U03-2026-08@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 8,
+     "text": 22,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 10,
+    "recency_only": [
+     "EV-RDY-U03-2026-10@v1",
+     "EV-PER-U03-2026-10@v1",
+     "EV-BDG-U03-2026-10@v1",
+     "EV-MNT-U03-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c2@v1",
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-104#c2@v1",
+     "DOC-MNT-107#c3@v1",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c2@v1",
+     "EV-PER-U03-2026-06@v1",
+     "DOC-PLN-101#c1@v1",
+     "EV-PER-U03-2026-05@v1",
+     "DOC-PLN-104#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U03"
+   },
+   {
+    "id": "ar-ans-09",
+    "gold": "EV-RDY-U35-2026-10",
+    "r2": [
+     "DOC-PLN-101#c2@v1",
+     "EV-PER-U35-2026-10@v1",
+     "DOC-PLN-101#c1@v1",
+     "DOC-BDG-102#c3@v1",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 24,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 11,
+    "recency_only": [
+     "EV-PER-U35-2026-10@v1",
+     "EV-RDY-U35-2026-10@v1",
+     "EV-BDG-U35-2026-10@v1",
+     "EV-MNT-U35-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c2@v1",
+     "DOC-PLN-101#c1@v1",
+     "DOC-BDG-102#c3@v1",
+     "DOC-MNT-107#c2@v1",
+     "DOC-PLN-104#c2@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c2@v1",
+     "EV-RDY-U35-2025-11@v1",
+     "DOC-PLN-101#c1@v1",
+     "EV-PER-U35-2026-04@v1",
+     "DOC-PLN-104#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U35"
+   },
+   {
+    "id": "ar-ans-10",
+    "gold": "EV-RDY-U01-2026-10",
+    "r2": [
+     "EV-BDG-U01-2026-10@v1",
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-101#c2@v1",
+     "DOC-PLN-104#c2@v1",
+     "EV-RDY-U01-2026-10@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 10,
+    "recency_only": [
+     "EV-BDG-U01-2026-10@v1",
+     "EV-PER-U01-2026-10@v1",
+     "EV-RDY-U01-2026-10@v1",
+     "EV-MNT-U01-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-101#c2@v1",
+     "DOC-PLN-104#c2@v1",
+     "DOC-PLN-101#c3@v1",
+     "EV-RDY-U01-2026-10@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c1@v1",
+     "EV-PER-U01-2026-07@v1",
+     "DOC-PLN-101#c2@v1",
+     "EV-PER-U01-2026-04@v1",
+     "DOC-PLN-104#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U01"
+   },
+   {
+    "id": "ar-ans-11",
+    "gold": "EV-RDY-U02-2026-10",
+    "r2": [
+     "EV-RDY-U02-2026-10@v1",
+     "EV-MNT-U02-2026-10@v1",
+     "EV-PER-U02-2026-10@v1",
+     "DOC-MNT-107#c2@v1",
+     "DOC-PLN-101#c3@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 12,
+    "recency_only": [
+     "EV-MNT-U02-2026-10@v1",
+     "EV-PER-U02-2026-10@v1",
+     "EV-RDY-U02-2026-10@v1",
+     "EV-BDG-U02-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c2@v1",
+     "DOC-PLN-101#c1@v1",
+     "EV-RDY-U02-2026-10@v1",
+     "EV-RDY-U02-2026-09@v1",
+     "EV-RDY-U02-2026-08@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c2@v1",
+     "EV-PER-U02-2025-11@v1",
+     "DOC-PLN-101#c3@v1",
+     "EV-PER-U02-2026-03@v1",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U02"
+   },
+   {
+    "id": "ar-ans-12",
+    "gold": "EV-RDY-U03-2026-10",
+    "r2": [
+     "EV-RDY-U03-2026-10@v1",
+     "EV-MNT-U03-2026-10@v1",
+     "DOC-PLN-101#c2@v1",
+     "EV-RDY-U03-2026-08@v1",
+     "EV-RDY-U03-2026-09@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 30,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 12,
+    "recency_only": [
+     "EV-RDY-U03-2026-10@v1",
+     "EV-MNT-U03-2026-10@v1",
+     "EV-PER-U03-2026-10@v1",
+     "EV-BDG-U03-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c2@v1",
+     "EV-RDY-U03-2026-10@v1",
+     "EV-RDY-U03-2026-09@v1",
+     "EV-RDY-U03-2026-08@v1",
+     "EV-RDY-U03-2026-07@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-104#c1@v1",
+     "EV-RDY-U03-2026-08@v1",
+     "DOC-PLN-101#c3@v1",
+     "EV-RDY-U03-2026-06@v1",
+     "DOC-PLN-101#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U03"
+   },
+   {
+    "id": "ar-ans-13",
+    "gold": "EV-RDY-U12-2026-10",
+    "r2": [
+     "EV-RDY-U12-2026-10@v1",
+     "DOC-PLN-101#c2@v1",
+     "EV-PER-U12-2026-10@v1",
+     "DOC-PLN-101#c1@v1",
+     "DOC-BDG-102#c3@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 21,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 10,
+    "recency_only": [
+     "EV-PER-U12-2026-10@v1",
+     "EV-RDY-U12-2026-10@v1",
+     "EV-BDG-U12-2026-10@v1",
+     "EV-MNT-U12-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c2@v1",
+     "DOC-PLN-101#c1@v1",
+     "DOC-BDG-102#c3@v1",
+     "DOC-MNT-107#c2@v1",
+     "DOC-MNT-107#c1@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c2@v1",
+     "EV-PER-U12-2026-06@v1",
+     "DOC-PLN-101#c1@v1",
+     "EV-PER-U12-2026-10@v1",
+     "DOC-BDG-102#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U12"
+   },
+   {
+    "id": "ar-ans-14",
+    "gold": "EV-RDY-U35-2026-10",
+    "r2": [
+     "EV-BDG-U35-2026-10@v1",
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-101#c2@v1",
+     "DOC-PLN-101#c3@v1",
+     "DOC-BDG-102#c3@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 13,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 8,
+    "recency_only": [
+     "EV-BDG-U35-2026-10@v1",
+     "EV-PER-U35-2026-10@v1",
+     "EV-RDY-U35-2026-10@v1",
+     "EV-MNT-U35-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-101#c2@v1",
+     "DOC-PLN-101#c3@v1",
+     "DOC-BDG-102#c3@v1",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c1@v1",
+     "EV-BDG-U35-2026-03@v1",
+     "DOC-BDG-102#c2@v1",
+     "EV-BDG-U35-2026-02@v1",
+     "DOC-PLN-101#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U35"
+   },
+   {
+    "id": "ar-ans-15",
+    "gold": "EV-MNT-U01-2026-10",
+    "r2": [
+     "DOC-MNT-107#c3@v1",
+     "DOC-MNT-107#c1@v1",
+     "DOC-MNT-107#c2@v1",
+     "EV-PER-U01-2026-10@v1",
+     "EV-MNT-U01-2026-10@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 18,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 9,
+    "recency_only": [
+     "EV-PER-U01-2026-10@v1",
+     "EV-RDY-U01-2026-10@v1",
+     "EV-BDG-U01-2026-10@v1",
+     "EV-MNT-U01-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-MNT-107#c1@v1",
+     "DOC-MNT-107#c2@v1",
+     "DOC-MNT-107#c3@v1",
+     "DOC-PLN-101#c3@v1",
+     "EV-MNT-U01-2026-10@v1"
+    ],
+    "vector_only": [
+     "DOC-MNT-107#c3@v1",
+     "EV-PER-U01-2026-04@v1",
+     "DOC-BDG-102#c3@v1",
+     "EV-RDY-U01-2026-04@v1",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U01"
+   },
+   {
+    "id": "ar-ans-16",
+    "gold": "EV-MNT-U02-2026-10",
+    "r2": [
+     "EV-MNT-U02-2026-10@v1",
+     "DOC-MNT-107#c1@v1",
+     "EV-MNT-U02-2026-09@v1",
+     "EV-MNT-U02-2026-08@v1",
+     "EV-MNT-U02-2026-05@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 17,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 11,
+    "recency_only": [
+     "EV-MNT-U02-2026-10@v1",
+     "EV-RDY-U02-2026-10@v1",
+     "EV-BDG-U02-2026-10@v1",
+     "EV-PER-U02-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-MNT-107#c1@v1",
+     "EV-MNT-U02-2026-10@v1",
+     "EV-MNT-U02-2026-09@v1",
+     "EV-MNT-U02-2026-08@v1",
+     "EV-MNT-U02-2026-07@v1"
+    ],
+    "vector_only": [
+     "DOC-MNT-107#c1@v1",
+     "EV-MNT-U02-2026-10@v1",
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U02-2026-05@v1",
+     "DOC-PLN-104#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U02"
+   },
+   {
+    "id": "ar-ans-17",
+    "gold": "EV-MNT-U03-2026-10",
+    "r2": [
+     "EV-MNT-U03-2026-10@v1",
+     "DOC-MNT-107#c1@v1",
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U03-2026-08@v1",
+     "EV-MNT-U03-2026-09@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 24,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 11,
+    "recency_only": [
+     "EV-MNT-U03-2026-10@v1",
+     "EV-BDG-U03-2026-10@v1",
+     "EV-PER-U03-2026-10@v1",
+     "EV-RDY-U03-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-MNT-107#c1@v1",
+     "DOC-MNT-107#c2@v1",
+     "DOC-PLN-101#c2@v1",
+     "EV-MNT-U03-2026-10@v1",
+     "EV-MNT-U03-2026-09@v1"
+    ],
+    "vector_only": [
+     "DOC-MNT-107#c1@v1",
+     "EV-MNT-U03-2026-08@v1",
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U03-2026-03@v1",
+     "DOC-PLN-101#c4@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U03"
+   },
+   {
+    "id": "ar-ans-18",
+    "gold": "EV-MNT-U12-2026-10",
+    "r2": [
+     "EV-MNT-U12-2026-10@v1",
+     "EV-RDY-U12-2026-10@v1",
+     "EV-PER-U12-2026-10@v1",
+     "DOC-MNT-107#c1@v1",
+     "DOC-MNT-107#c3@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 17,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 9,
+    "recency_only": [
+     "EV-RDY-U12-2026-10@v1",
+     "EV-MNT-U12-2026-10@v1",
+     "EV-PER-U12-2026-10@v1",
+     "EV-BDG-U12-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U12-2026-10@v1",
+     "EV-MNT-U12-2026-09@v1",
+     "EV-MNT-U12-2026-08@v1",
+     "EV-MNT-U12-2026-07@v1"
+    ],
+    "vector_only": [
+     "DOC-MNT-107#c1@v1",
+     "EV-RDY-U12-2026-10@v1",
+     "DOC-MNT-107#c3@v1",
+     "EV-RDY-U12-2026-03@v1",
+     "DOC-BDG-102#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U12"
+   },
+   {
+    "id": "ar-ans-19",
+    "gold": "EV-MNT-U35-2026-10",
+    "r2": [
+     "EV-MNT-U35-2026-10@v1",
+     "DOC-MNT-107#c2@v1",
+     "DOC-MNT-107#c3@v1",
+     "EV-MNT-U35-2026-06@v1",
+     "EV-MNT-U35-2026-08@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 22,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 10,
+    "recency_only": [
+     "EV-MNT-U35-2026-10@v1",
+     "EV-PER-U35-2026-10@v1",
+     "EV-RDY-U35-2026-10@v1",
+     "EV-BDG-U35-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-MNT-107#c2@v1",
+     "DOC-MNT-107#c3@v1",
+     "EV-MNT-U35-2026-10@v1",
+     "EV-MNT-U35-2026-09@v1",
+     "EV-MNT-U35-2026-08@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c3@v1",
+     "EV-RDY-U35-2026-08@v1",
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U35-2026-06@v1",
+     "DOC-MNT-107#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U35"
+   },
+   {
+    "id": "ar-ans-20",
+    "gold": "EV-BDG-U01-2026-10",
+    "r2": [
+     "EV-BDG-U01-2026-10@v1",
+     "DOC-BDG-102#c1@v1",
+     "DOC-PLN-101#c1@v1",
+     "EV-BDG-U01-2026-09@v1",
+     "EV-BDG-U01-2026-08@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 19,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 9,
+    "recency_only": [
+     "EV-BDG-U01-2026-10@v1",
+     "EV-MNT-U01-2026-10@v1",
+     "EV-PER-U01-2026-10@v1",
+     "EV-RDY-U01-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-BDG-102#c1@v1",
+     "DOC-PLN-101#c1@v1",
+     "EV-BDG-U01-2026-10@v1",
+     "EV-BDG-U01-2026-09@v1",
+     "EV-BDG-U01-2026-08@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c1@v1",
+     "EV-BDG-U01-2025-12@v1",
+     "DOC-PLN-101#c3@v1",
+     "EV-PER-U01-2026-06@v1",
+     "DOC-BDG-102#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U01"
+   },
+   {
+    "id": "ar-ans-21",
+    "gold": "EV-BDG-U02-2026-10",
+    "r2": [
+     "EV-BDG-U02-2026-10@v1",
+     "EV-BDG-U02-2026-09@v1",
+     "EV-BDG-U02-2026-05@v1",
+     "EV-BDG-U02-2026-07@v1",
+     "EV-BDG-U02-2026-08@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 27,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 10,
+    "recency_only": [
+     "EV-BDG-U02-2026-10@v1",
+     "EV-RDY-U02-2026-10@v1",
+     "EV-PER-U02-2026-10@v1",
+     "EV-MNT-U02-2026-10@v1"
+    ],
+    "text_only": [
+     "EV-BDG-U02-2026-10@v1",
+     "EV-BDG-U02-2026-09@v1",
+     "EV-BDG-U02-2026-08@v1",
+     "EV-BDG-U02-2026-07@v1",
+     "EV-BDG-U02-2026-06@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c1@v1",
+     "EV-PER-U02-2026-06@v1",
+     "DOC-BDG-102#c1@v1",
+     "EV-BDG-U02-2026-05@v1",
+     "DOC-BDG-102#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U02"
+   },
+   {
+    "id": "ar-ans-22",
+    "gold": "EV-BDG-U03-2026-10",
+    "r2": [
+     "DOC-BDG-102#c1@v1",
+     "EV-PER-U03-2026-10@v1",
+     "DOC-PLN-101#c3@v1",
+     "DOC-PLN-101#c4@v1",
+     "EV-RDY-U03-2026-10@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 3,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 11,
+    "recency_only": [
+     "EV-PER-U03-2026-10@v1",
+     "EV-RDY-U03-2026-10@v1",
+     "EV-BDG-U03-2026-10@v1",
+     "EV-MNT-U03-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-BDG-102#c1@v1",
+     "DOC-PLN-101#c3@v1",
+     "DOC-PLN-101#c4@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c1@v1",
+     "EV-RDY-U03-2026-03@v1",
+     "DOC-PLN-101#c3@v1",
+     "EV-PER-U03-2026-03@v1",
+     "DOC-PLN-101#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U03"
+   },
+   {
+    "id": "ar-ans-23",
+    "gold": "EV-BDG-U12-2026-10",
+    "r2": [
+     "EV-BDG-U12-2026-10@v1",
+     "DOC-PLN-101#c3@v1",
+     "DOC-BDG-102#c1@v1",
+     "EV-BDG-U12-2026-08@v1",
+     "EV-BDG-U12-2026-09@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 13,
+     "text": 20,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 9,
+    "recency_only": [
+     "EV-BDG-U12-2026-10@v1",
+     "EV-PER-U12-2026-10@v1",
+     "EV-RDY-U12-2026-10@v1",
+     "EV-MNT-U12-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c3@v1",
+     "DOC-BDG-102#c1@v1",
+     "EV-BDG-U12-2026-10@v1",
+     "EV-BDG-U12-2026-09@v1",
+     "EV-BDG-U12-2026-08@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c3@v1",
+     "EV-BDG-U12-2026-03@v1",
+     "DOC-BDG-102#c1@v1",
+     "EV-BDG-U12-2026-05@v1",
+     "DOC-PLN-101#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U12"
+   },
+   {
+    "id": "ar-ans-24",
+    "gold": "EV-PER-U35-2026-10",
+    "r2": [
+     "EV-PER-U35-2026-10@v1",
+     "DOC-BDG-102#c2@v1",
+     "DOC-BDG-102#c3@v1",
+     "EV-RDY-U35-2026-10@v1",
+     "EV-PER-U35-2026-06@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 18,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 9,
+    "recency_only": [
+     "EV-RDY-U35-2026-10@v1",
+     "EV-PER-U35-2026-10@v1",
+     "EV-BDG-U35-2026-10@v1",
+     "EV-MNT-U35-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-BDG-102#c2@v1",
+     "DOC-BDG-102#c3@v1",
+     "DOC-PLN-101#c3@v1",
+     "EV-PER-U35-2026-10@v1",
+     "EV-PER-U35-2026-09@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c3@v1",
+     "EV-PER-U35-2026-06@v1",
+     "DOC-BDG-102#c2@v1",
+     "EV-RDY-U35-2026-06@v1",
+     "DOC-BDG-102#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U35"
+   },
+   {
+    "id": "ar-ans-25",
+    "gold": "EV-PER-U01-2026-10",
+    "r2": [
+     "EV-PER-U01-2026-10@v1",
+     "EV-PER-U01-2026-09@v1",
+     "EV-PER-U01-2026-07@v1",
+     "EV-PER-U01-2026-06@v1",
+     "EV-PER-U01-2026-05@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 14,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 13,
+    "recency_only": [
+     "EV-PER-U01-2026-10@v1",
+     "EV-RDY-U01-2026-10@v1",
+     "EV-BDG-U01-2026-10@v1",
+     "EV-MNT-U01-2026-10@v1"
+    ],
+    "text_only": [
+     "EV-PER-U01-2026-10@v1",
+     "EV-PER-U01-2026-09@v1",
+     "EV-PER-U01-2026-08@v1",
+     "EV-PER-U01-2026-07@v1",
+     "EV-PER-U01-2026-06@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c2@v1",
+     "EV-PER-U01-2026-09@v1",
+     "DOC-BDG-102#c2@v1",
+     "EV-PER-U01-2026-07@v1",
+     "DOC-PLN-104#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U01"
+   },
+   {
+    "id": "ar-ans-26",
+    "gold": "EV-PER-U02-2026-10",
+    "r2": [
+     "EV-PER-U02-2026-10@v1",
+     "EV-RDY-U02-2026-10@v1",
+     "DOC-BDG-102#c2@v1",
+     "EV-PER-U02-2026-09@v1",
+     "EV-PER-U02-2026-08@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 30,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 14,
+    "recency_only": [
+     "EV-PER-U02-2026-10@v1",
+     "EV-RDY-U02-2026-10@v1",
+     "EV-BDG-U02-2026-10@v1",
+     "EV-MNT-U02-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-BDG-102#c2@v1",
+     "EV-PER-U02-2026-10@v1",
+     "EV-PER-U02-2026-09@v1",
+     "EV-PER-U02-2026-08@v1",
+     "EV-PER-U02-2026-07@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c2@v1",
+     "EV-PER-U02-2025-12@v1",
+     "DOC-MNT-107#c2@v1",
+     "EV-PER-U02-2026-03@v1",
+     "DOC-BDG-102#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U02"
+   },
+   {
+    "id": "ar-ans-27",
+    "gold": "EV-PER-U03-2026-10",
+    "r2": [
+     "EV-PER-U03-2026-10@v1",
+     "EV-PER-U03-2026-07@v1",
+     "EV-PER-U03-2026-09@v1",
+     "EV-PER-U03-2026-08@v1",
+     "EV-PER-U03-2026-03@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 28,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 11,
+    "recency_only": [
+     "EV-PER-U03-2026-10@v1",
+     "EV-RDY-U03-2026-10@v1",
+     "EV-BDG-U03-2026-10@v1",
+     "EV-MNT-U03-2026-10@v1"
+    ],
+    "text_only": [
+     "EV-PER-U03-2026-10@v1",
+     "EV-PER-U03-2026-09@v1",
+     "EV-PER-U03-2026-08@v1",
+     "EV-PER-U03-2026-07@v1",
+     "EV-PER-U03-2026-06@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c1@v1",
+     "EV-PER-U03-2026-07@v1",
+     "DOC-PLN-101#c2@v1",
+     "EV-PER-U03-2026-03@v1",
+     "DOC-BDG-102#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "card",
+    "unit": "U03"
+   },
+   {
+    "id": "ar-ans-28",
+    "gold": "DOC-PLN-104#c1",
+    "r2": [
+     "EV-RDY-U12-2026-10@v1",
+     "EV-PER-U12-2026-10@v1",
+     "DOC-MNT-107#c2@v1",
+     "DOC-PLN-101#c1@v1",
+     "DOC-MNT-107#c1@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 23,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 14,
+    "recency_only": [
+     "EV-PER-U12-2026-10@v1",
+     "EV-RDY-U12-2026-10@v1",
+     "EV-BDG-U12-2026-10@v1",
+     "EV-MNT-U12-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c1@v1",
+     "DOC-MNT-107#c2@v1",
+     "DOC-PLN-104#c2@v1",
+     "DOC-MNT-107#c1@v1",
+     "DOC-PLN-101#c2@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c1@v1",
+     "EV-BDG-U12-2026-05@v1",
+     "DOC-BDG-102#c2@v1",
+     "EV-PER-U12-2026-10@v1",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "document",
+    "unit": "U12"
+   },
+   {
+    "id": "ar-ans-29",
+    "gold": "DOC-PLN-104#c3",
+    "r2": [
+     "DOC-PLN-104#c2@v1",
+     "DOC-MNT-107#c3@v1",
+     "DOC-PLN-104#c1@v1",
+     "DOC-MNT-107#c1@v1",
+     "EV-RDY-U35-2026-10@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 10,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 11,
+    "recency_only": [
+     "EV-RDY-U35-2026-10@v1",
+     "EV-BDG-U35-2026-10@v1",
+     "EV-MNT-U35-2026-10@v1",
+     "EV-PER-U35-2026-10@v1"
+    ],
+    "text_only": [
+     "DOC-PLN-104#c2@v1",
+     "DOC-PLN-104#c1@v1",
+     "DOC-MNT-107#c3@v1",
+     "DOC-PLN-104#c3@v1",
+     "DOC-MNT-107#c1@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-104#c2@v1",
+     "EV-RDY-U35-2026-05@v1",
+     "DOC-MNT-107#c3@v1",
+     "EV-RDY-U35-2025-12@v1",
+     "DOC-MNT-107#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "document",
+    "unit": "U35"
+   },
+   {
+    "id": "ar-ans-30",
+    "gold": "DOC-MNT-107#c2",
+    "r2": [
+     "EV-MNT-U01-2026-10@v1",
+     "EV-MNT-U01-2026-07@v1",
+     "EV-MNT-U01-2026-09@v1",
+     "EV-MNT-U01-2026-06@v1",
+     "EV-MNT-U01-2026-08@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 21,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 11,
+    "recency_only": [
+     "EV-MNT-U01-2026-10@v1",
+     "EV-PER-U01-2026-10@v1",
+     "EV-RDY-U01-2026-10@v1",
+     "EV-BDG-U01-2026-10@v1"
+    ],
+    "text_only": [
+     "EV-MNT-U01-2026-10@v1",
+     "EV-MNT-U01-2026-09@v1",
+     "EV-MNT-U01-2026-08@v1",
+     "EV-MNT-U01-2026-07@v1",
+     "EV-MNT-U01-2026-06@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c3@v1",
+     "EV-MNT-U01-2026-10@v1",
+     "DOC-PLN-104#c3@v1",
+     "EV-MNT-U01-2026-07@v1",
+     "DOC-PLN-104#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "tuning",
+    "source": "document",
+    "unit": "U01"
+   }
+  ]
+ },
+ "criteria": null
+}

@@ -9,9 +9,11 @@
 #
 # Phase A, as shipped: builds the images from the official base images, starts the stack with the labelled mock
 #   model, then runs the smoke test, the network and egress checks and the browser tests - what CI runs on GitHub.
+#   It also repeats the held-out retrieval test with the hashing stand-in (eval/PREREGISTRATION.md), as a replication.
 # Phase B, real models: Ollama on this machine serves qwen2.5:7b-instruct-q4_K_M and bge-m3 (on the Mac's GPU).
 #   deploy/verify/compose.host-ollama.yaml points the worker, scheduler and tools at it; the scheduler re-embeds the
-#   evidence with bge-m3 when it restarts. Then the smoke test again and the 100-case assistant evaluation.
+#   evidence with bge-m3 when it restarts. Then the held-out retrieval test with bge-m3, the smoke test again and the
+#   100-case assistant evaluation.
 #
 # Everything is written to .dev/verify/<UTC time>/ and packed as .dev/verify/rfa-verify-<UTC time>.tar.gz, after a
 # check that no password or key from secrets/ is inside. Send that file back. The stack keeps running afterwards
@@ -121,6 +123,11 @@ collect() {
     echo "| Step | Result | Seconds |"
     echo "| --- | --- | --- |"
     awk -F '\t' '{printf "| %s | %s | %s |\n", $1, $2, $3}' "$STEPS"
+    for f in "$OUT"/heldout/retrieval-*.md; do
+      [ -f "$f" ] || continue
+      echo
+      sed -n '1,40p' "$f" | sed 's/^# /## /'
+    done
     if [ -f "$OUT/assistant_eval_qwen.md" ]; then
       echo
       echo "## Assistant evaluation with the real model"
@@ -250,6 +257,8 @@ browser_tests() {
       --evidence-dir "$OUT/e2e")
 }
 [ "$SKIP_E2E" = yes ] || step browser-tests no browser_tests
+heldout() { backend/.venv/bin/python eval/heldout/heldout_eval.py --results-dir "$OUT/heldout"; }
+step heldout-hashing no heldout
 
 # ------------------------------------------------------------------ phase B: real models through host Ollama
 if [ "$SKIP_MODEL" = no ]; then
@@ -305,6 +314,7 @@ if [ "$SKIP_MODEL" = no ]; then
     return 1
   }
   step reembed-with-bge-m3 yes wait_for_reembedding
+  step heldout-bge-m3 no heldout
   step smoke-real-model no make smoke PORT="$PORT"
   assistant_eval() {
     (cd backend && uv run --frozen python ../eval/assistant_eval.py --base-url "https://localhost:$PORT" \

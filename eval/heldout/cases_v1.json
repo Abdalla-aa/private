@@ -1,0 +1,1668 @@
+{
+ "version": "heldout-retrieval-1",
+ "seed": 20261207,
+ "generator": "eval/heldout/make_cases.py",
+ "strata": {
+  "current": "primary",
+  "document": "primary",
+  "named_month": "secondary (exploratory)"
+ },
+ "cases": [
+  {
+   "id": "ho-001-en",
+   "pair": 1,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U42",
+   "source": "readiness",
+   "template": "cur-rea-1",
+   "question": "How many of the unit's assets are mission capable at the moment?",
+   "gold": {
+    "rule": "latest",
+    "source": "readiness"
+   }
+  },
+  {
+   "id": "ho-001-ar",
+   "pair": 1,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U42",
+   "source": "readiness",
+   "template": "cur-rea-1",
+   "question": "كم عدد أصول الوحدة القادرة على تنفيذ المهام في الوقت الحالي؟",
+   "gold": {
+    "rule": "latest",
+    "source": "readiness"
+   }
+  },
+  {
+   "id": "ho-002-en",
+   "pair": 2,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U07",
+   "source": "readiness",
+   "template": "cur-rea-2",
+   "question": "Give me the present readiness rate for this unit.",
+   "gold": {
+    "rule": "latest",
+    "source": "readiness"
+   }
+  },
+  {
+   "id": "ho-002-ar",
+   "pair": 2,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U07",
+   "source": "readiness",
+   "template": "cur-rea-2",
+   "question": "أعطني معدل الجاهزية الحالي لهذه الوحدة.",
+   "gold": {
+    "rule": "latest",
+    "source": "readiness"
+   }
+  },
+  {
+   "id": "ho-003-en",
+   "pair": 3,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U38",
+   "source": "readiness",
+   "template": "cur-rea-3",
+   "question": "Where does asset readiness stand this month?",
+   "gold": {
+    "rule": "latest",
+    "source": "readiness"
+   }
+  },
+  {
+   "id": "ho-003-ar",
+   "pair": 3,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U38",
+   "source": "readiness",
+   "template": "cur-rea-3",
+   "question": "أين تقف جاهزية الأصول هذا الشهر؟",
+   "gold": {
+    "rule": "latest",
+    "source": "readiness"
+   }
+  },
+  {
+   "id": "ho-004-en",
+   "pair": 4,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U28",
+   "source": "readiness",
+   "template": "cur-rea-4",
+   "question": "What proportion of the unit's equipment could deploy today?",
+   "gold": {
+    "rule": "latest",
+    "source": "readiness"
+   }
+  },
+  {
+   "id": "ho-004-ar",
+   "pair": 4,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U28",
+   "source": "readiness",
+   "template": "cur-rea-4",
+   "question": "ما نسبة معدات الوحدة التي يمكن نشرها اليوم؟",
+   "gold": {
+    "rule": "latest",
+    "source": "readiness"
+   }
+  },
+  {
+   "id": "ho-005-en",
+   "pair": 5,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U29",
+   "source": "readiness",
+   "template": "cur-rea-1",
+   "question": "How many of the unit's assets are mission capable at the moment?",
+   "gold": {
+    "rule": "latest",
+    "source": "readiness"
+   }
+  },
+  {
+   "id": "ho-005-ar",
+   "pair": 5,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U29",
+   "source": "readiness",
+   "template": "cur-rea-1",
+   "question": "كم عدد أصول الوحدة القادرة على تنفيذ المهام في الوقت الحالي؟",
+   "gold": {
+    "rule": "latest",
+    "source": "readiness"
+   }
+  },
+  {
+   "id": "ho-006-en",
+   "pair": 6,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U37",
+   "source": "readiness",
+   "template": "cur-rea-2",
+   "question": "Give me the present readiness rate for this unit.",
+   "gold": {
+    "rule": "latest",
+    "source": "readiness"
+   }
+  },
+  {
+   "id": "ho-006-ar",
+   "pair": 6,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U37",
+   "source": "readiness",
+   "template": "cur-rea-2",
+   "question": "أعطني معدل الجاهزية الحالي لهذه الوحدة.",
+   "gold": {
+    "rule": "latest",
+    "source": "readiness"
+   }
+  },
+  {
+   "id": "ho-007-en",
+   "pair": 7,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U41",
+   "source": "readiness",
+   "template": "cur-rea-3",
+   "question": "Where does asset readiness stand this month?",
+   "gold": {
+    "rule": "latest",
+    "source": "readiness"
+   }
+  },
+  {
+   "id": "ho-007-ar",
+   "pair": 7,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U41",
+   "source": "readiness",
+   "template": "cur-rea-3",
+   "question": "أين تقف جاهزية الأصول هذا الشهر؟",
+   "gold": {
+    "rule": "latest",
+    "source": "readiness"
+   }
+  },
+  {
+   "id": "ho-008-en",
+   "pair": 8,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U21",
+   "source": "readiness",
+   "template": "cur-rea-4",
+   "question": "What proportion of the unit's equipment could deploy today?",
+   "gold": {
+    "rule": "latest",
+    "source": "readiness"
+   }
+  },
+  {
+   "id": "ho-008-ar",
+   "pair": 8,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U21",
+   "source": "readiness",
+   "template": "cur-rea-4",
+   "question": "ما نسبة معدات الوحدة التي يمكن نشرها اليوم؟",
+   "gold": {
+    "rule": "latest",
+    "source": "readiness"
+   }
+  },
+  {
+   "id": "ho-009-en",
+   "pair": 9,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U22",
+   "source": "maintenance",
+   "template": "cur-mai-1",
+   "question": "How many maintenance work orders are still open?",
+   "gold": {
+    "rule": "latest",
+    "source": "maintenance"
+   }
+  },
+  {
+   "id": "ho-009-ar",
+   "pair": 9,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U22",
+   "source": "maintenance",
+   "template": "cur-mai-1",
+   "question": "كم أمر عمل صيانة ما زال مفتوحًا؟",
+   "gold": {
+    "rule": "latest",
+    "source": "maintenance"
+   }
+  },
+  {
+   "id": "ho-010-en",
+   "pair": 10,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U39",
+   "source": "maintenance",
+   "template": "cur-mai-2",
+   "question": "What is the repair backlog in days right now?",
+   "gold": {
+    "rule": "latest",
+    "source": "maintenance"
+   }
+  },
+  {
+   "id": "ho-010-ar",
+   "pair": 10,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U39",
+   "source": "maintenance",
+   "template": "cur-mai-2",
+   "question": "ما مدة تراكم الإصلاحات بالأيام حاليًا؟",
+   "gold": {
+    "rule": "latest",
+    "source": "maintenance"
+   }
+  },
+  {
+   "id": "ho-011-en",
+   "pair": 11,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U31",
+   "source": "maintenance",
+   "template": "cur-mai-3",
+   "question": "Give me this month's open and closed work orders.",
+   "gold": {
+    "rule": "latest",
+    "source": "maintenance"
+   }
+  },
+  {
+   "id": "ho-011-ar",
+   "pair": 11,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U31",
+   "source": "maintenance",
+   "template": "cur-mai-3",
+   "question": "أعطني أوامر العمل المفتوحة والمغلقة لهذا الشهر.",
+   "gold": {
+    "rule": "latest",
+    "source": "maintenance"
+   }
+  },
+  {
+   "id": "ho-012-en",
+   "pair": 12,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U16",
+   "source": "maintenance",
+   "template": "cur-mai-4",
+   "question": "How old, on average, are the unit's open work orders?",
+   "gold": {
+    "rule": "latest",
+    "source": "maintenance"
+   }
+  },
+  {
+   "id": "ho-012-ar",
+   "pair": 12,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U16",
+   "source": "maintenance",
+   "template": "cur-mai-4",
+   "question": "ما متوسط عمر أوامر العمل المفتوحة في الوحدة؟",
+   "gold": {
+    "rule": "latest",
+    "source": "maintenance"
+   }
+  },
+  {
+   "id": "ho-013-en",
+   "pair": 13,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U15",
+   "source": "maintenance",
+   "template": "cur-mai-1",
+   "question": "How many maintenance work orders are still open?",
+   "gold": {
+    "rule": "latest",
+    "source": "maintenance"
+   }
+  },
+  {
+   "id": "ho-013-ar",
+   "pair": 13,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U15",
+   "source": "maintenance",
+   "template": "cur-mai-1",
+   "question": "كم أمر عمل صيانة ما زال مفتوحًا؟",
+   "gold": {
+    "rule": "latest",
+    "source": "maintenance"
+   }
+  },
+  {
+   "id": "ho-014-en",
+   "pair": 14,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U32",
+   "source": "maintenance",
+   "template": "cur-mai-2",
+   "question": "What is the repair backlog in days right now?",
+   "gold": {
+    "rule": "latest",
+    "source": "maintenance"
+   }
+  },
+  {
+   "id": "ho-014-ar",
+   "pair": 14,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U32",
+   "source": "maintenance",
+   "template": "cur-mai-2",
+   "question": "ما مدة تراكم الإصلاحات بالأيام حاليًا؟",
+   "gold": {
+    "rule": "latest",
+    "source": "maintenance"
+   }
+  },
+  {
+   "id": "ho-015-en",
+   "pair": 15,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U06",
+   "source": "maintenance",
+   "template": "cur-mai-3",
+   "question": "Give me this month's open and closed work orders.",
+   "gold": {
+    "rule": "latest",
+    "source": "maintenance"
+   }
+  },
+  {
+   "id": "ho-015-ar",
+   "pair": 15,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U06",
+   "source": "maintenance",
+   "template": "cur-mai-3",
+   "question": "أعطني أوامر العمل المفتوحة والمغلقة لهذا الشهر.",
+   "gold": {
+    "rule": "latest",
+    "source": "maintenance"
+   }
+  },
+  {
+   "id": "ho-016-en",
+   "pair": 16,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U27",
+   "source": "maintenance",
+   "template": "cur-mai-4",
+   "question": "How old, on average, are the unit's open work orders?",
+   "gold": {
+    "rule": "latest",
+    "source": "maintenance"
+   }
+  },
+  {
+   "id": "ho-016-ar",
+   "pair": 16,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U27",
+   "source": "maintenance",
+   "template": "cur-mai-4",
+   "question": "ما متوسط عمر أوامر العمل المفتوحة في الوحدة؟",
+   "gold": {
+    "rule": "latest",
+    "source": "maintenance"
+   }
+  },
+  {
+   "id": "ho-017-en",
+   "pair": 17,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U13",
+   "source": "budget",
+   "template": "cur-bud-1",
+   "question": "What percentage of its monthly budget has the unit executed?",
+   "gold": {
+    "rule": "latest",
+    "source": "budget"
+   }
+  },
+  {
+   "id": "ho-017-ar",
+   "pair": 17,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U13",
+   "source": "budget",
+   "template": "cur-bud-1",
+   "question": "ما النسبة المئوية التي نفذتها الوحدة من ميزانيتها الشهرية؟",
+   "gold": {
+    "rule": "latest",
+    "source": "budget"
+   }
+  },
+  {
+   "id": "ho-018-en",
+   "pair": 18,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U23",
+   "source": "budget",
+   "template": "cur-bud-2",
+   "question": "How much has the unit spent against its plan this month?",
+   "gold": {
+    "rule": "latest",
+    "source": "budget"
+   }
+  },
+  {
+   "id": "ho-018-ar",
+   "pair": 18,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U23",
+   "source": "budget",
+   "template": "cur-bud-2",
+   "question": "كم أنفقت الوحدة مقارنة بخطتها هذا الشهر؟",
+   "gold": {
+    "rule": "latest",
+    "source": "budget"
+   }
+  },
+  {
+   "id": "ho-019-en",
+   "pair": 19,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U20",
+   "source": "budget",
+   "template": "cur-bud-3",
+   "question": "Is the unit underspending its budget at the moment?",
+   "gold": {
+    "rule": "latest",
+    "source": "budget"
+   }
+  },
+  {
+   "id": "ho-019-ar",
+   "pair": 19,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U20",
+   "source": "budget",
+   "template": "cur-bud-3",
+   "question": "هل تنفق الوحدة أقل من ميزانيتها في الوقت الحالي؟",
+   "gold": {
+    "rule": "latest",
+    "source": "budget"
+   }
+  },
+  {
+   "id": "ho-020-en",
+   "pair": 20,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U36",
+   "source": "budget",
+   "template": "cur-bud-4",
+   "question": "Report the latest actual versus planned spending.",
+   "gold": {
+    "rule": "latest",
+    "source": "budget"
+   }
+  },
+  {
+   "id": "ho-020-ar",
+   "pair": 20,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U36",
+   "source": "budget",
+   "template": "cur-bud-4",
+   "question": "اعرض أحدث إنفاق فعلي مقابل الإنفاق المخطط.",
+   "gold": {
+    "rule": "latest",
+    "source": "budget"
+   }
+  },
+  {
+   "id": "ho-021-en",
+   "pair": 21,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U40",
+   "source": "budget",
+   "template": "cur-bud-1",
+   "question": "What percentage of its monthly budget has the unit executed?",
+   "gold": {
+    "rule": "latest",
+    "source": "budget"
+   }
+  },
+  {
+   "id": "ho-021-ar",
+   "pair": 21,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U40",
+   "source": "budget",
+   "template": "cur-bud-1",
+   "question": "ما النسبة المئوية التي نفذتها الوحدة من ميزانيتها الشهرية؟",
+   "gold": {
+    "rule": "latest",
+    "source": "budget"
+   }
+  },
+  {
+   "id": "ho-022-en",
+   "pair": 22,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U44",
+   "source": "budget",
+   "template": "cur-bud-2",
+   "question": "How much has the unit spent against its plan this month?",
+   "gold": {
+    "rule": "latest",
+    "source": "budget"
+   }
+  },
+  {
+   "id": "ho-022-ar",
+   "pair": 22,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U44",
+   "source": "budget",
+   "template": "cur-bud-2",
+   "question": "كم أنفقت الوحدة مقارنة بخطتها هذا الشهر؟",
+   "gold": {
+    "rule": "latest",
+    "source": "budget"
+   }
+  },
+  {
+   "id": "ho-023-en",
+   "pair": 23,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U33",
+   "source": "budget",
+   "template": "cur-bud-3",
+   "question": "Is the unit underspending its budget at the moment?",
+   "gold": {
+    "rule": "latest",
+    "source": "budget"
+   }
+  },
+  {
+   "id": "ho-023-ar",
+   "pair": 23,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U33",
+   "source": "budget",
+   "template": "cur-bud-3",
+   "question": "هل تنفق الوحدة أقل من ميزانيتها في الوقت الحالي؟",
+   "gold": {
+    "rule": "latest",
+    "source": "budget"
+   }
+  },
+  {
+   "id": "ho-024-en",
+   "pair": 24,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U11",
+   "source": "budget",
+   "template": "cur-bud-4",
+   "question": "Report the latest actual versus planned spending.",
+   "gold": {
+    "rule": "latest",
+    "source": "budget"
+   }
+  },
+  {
+   "id": "ho-024-ar",
+   "pair": 24,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U11",
+   "source": "budget",
+   "template": "cur-bud-4",
+   "question": "اعرض أحدث إنفاق فعلي مقابل الإنفاق المخطط.",
+   "gold": {
+    "rule": "latest",
+    "source": "budget"
+   }
+  },
+  {
+   "id": "ho-025-en",
+   "pair": 25,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U30",
+   "source": "personnel",
+   "template": "cur-per-1",
+   "question": "How many authorised positions are filled at present?",
+   "gold": {
+    "rule": "latest",
+    "source": "personnel"
+   }
+  },
+  {
+   "id": "ho-025-ar",
+   "pair": 25,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U30",
+   "source": "personnel",
+   "template": "cur-per-1",
+   "question": "كم وظيفة معتمدة مشغولة حاليًا؟",
+   "gold": {
+    "rule": "latest",
+    "source": "personnel"
+   }
+  },
+  {
+   "id": "ho-026-en",
+   "pair": 26,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U34",
+   "source": "personnel",
+   "template": "cur-per-2",
+   "question": "What is the unit's current manning percentage?",
+   "gold": {
+    "rule": "latest",
+    "source": "personnel"
+   }
+  },
+  {
+   "id": "ho-026-ar",
+   "pair": 26,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U34",
+   "source": "personnel",
+   "template": "cur-per-2",
+   "question": "ما نسبة شغل الوظائف في الوحدة الآن؟",
+   "gold": {
+    "rule": "latest",
+    "source": "personnel"
+   }
+  },
+  {
+   "id": "ho-027-en",
+   "pair": 27,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U08",
+   "source": "personnel",
+   "template": "cur-per-3",
+   "question": "How many of the unit's people are fully trained now?",
+   "gold": {
+    "rule": "latest",
+    "source": "personnel"
+   }
+  },
+  {
+   "id": "ho-027-ar",
+   "pair": 27,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U08",
+   "source": "personnel",
+   "template": "cur-per-3",
+   "question": "كم عدد أفراد الوحدة المدربين بالكامل الآن؟",
+   "gold": {
+    "rule": "latest",
+    "source": "personnel"
+   }
+  },
+  {
+   "id": "ho-028-en",
+   "pair": 28,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U18",
+   "source": "personnel",
+   "template": "cur-per-4",
+   "question": "Give me the latest staffing figures.",
+   "gold": {
+    "rule": "latest",
+    "source": "personnel"
+   }
+  },
+  {
+   "id": "ho-028-ar",
+   "pair": 28,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U18",
+   "source": "personnel",
+   "template": "cur-per-4",
+   "question": "أعطني أحدث أرقام التوظيف.",
+   "gold": {
+    "rule": "latest",
+    "source": "personnel"
+   }
+  },
+  {
+   "id": "ho-029-en",
+   "pair": 29,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U17",
+   "source": "personnel",
+   "template": "cur-per-1",
+   "question": "How many authorised positions are filled at present?",
+   "gold": {
+    "rule": "latest",
+    "source": "personnel"
+   }
+  },
+  {
+   "id": "ho-029-ar",
+   "pair": 29,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U17",
+   "source": "personnel",
+   "template": "cur-per-1",
+   "question": "كم وظيفة معتمدة مشغولة حاليًا؟",
+   "gold": {
+    "rule": "latest",
+    "source": "personnel"
+   }
+  },
+  {
+   "id": "ho-030-en",
+   "pair": 30,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U49",
+   "source": "personnel",
+   "template": "cur-per-2",
+   "question": "What is the unit's current manning percentage?",
+   "gold": {
+    "rule": "latest",
+    "source": "personnel"
+   }
+  },
+  {
+   "id": "ho-030-ar",
+   "pair": 30,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U49",
+   "source": "personnel",
+   "template": "cur-per-2",
+   "question": "ما نسبة شغل الوظائف في الوحدة الآن؟",
+   "gold": {
+    "rule": "latest",
+    "source": "personnel"
+   }
+  },
+  {
+   "id": "ho-031-en",
+   "pair": 31,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U46",
+   "source": "personnel",
+   "template": "cur-per-3",
+   "question": "How many of the unit's people are fully trained now?",
+   "gold": {
+    "rule": "latest",
+    "source": "personnel"
+   }
+  },
+  {
+   "id": "ho-031-ar",
+   "pair": 31,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U46",
+   "source": "personnel",
+   "template": "cur-per-3",
+   "question": "كم عدد أفراد الوحدة المدربين بالكامل الآن؟",
+   "gold": {
+    "rule": "latest",
+    "source": "personnel"
+   }
+  },
+  {
+   "id": "ho-032-en",
+   "pair": 32,
+   "language": "en",
+   "stratum": "current",
+   "unit": "U04",
+   "source": "personnel",
+   "template": "cur-per-4",
+   "question": "Give me the latest staffing figures.",
+   "gold": {
+    "rule": "latest",
+    "source": "personnel"
+   }
+  },
+  {
+   "id": "ho-032-ar",
+   "pair": 32,
+   "language": "ar",
+   "stratum": "current",
+   "unit": "U04",
+   "source": "personnel",
+   "template": "cur-per-4",
+   "question": "أعطني أحدث أرقام التوظيف.",
+   "gold": {
+    "rule": "latest",
+    "source": "personnel"
+   }
+  },
+  {
+   "id": "ho-033-en",
+   "pair": 33,
+   "language": "en",
+   "stratum": "named_month",
+   "unit": "U21",
+   "source": "readiness",
+   "template": "month-rea-1-name",
+   "question": "What was the unit's readiness rate in January 2022?",
+   "gold": {
+    "rule": "card",
+    "source": "readiness",
+    "month": "2022-01"
+   }
+  },
+  {
+   "id": "ho-033-ar",
+   "pair": 33,
+   "language": "ar",
+   "stratum": "named_month",
+   "unit": "U21",
+   "source": "readiness",
+   "template": "month-rea-1-name",
+   "question": "ما كان معدل جاهزية الوحدة في يناير 2022؟",
+   "gold": {
+    "rule": "card",
+    "source": "readiness",
+    "month": "2022-01"
+   }
+  },
+  {
+   "id": "ho-034-en",
+   "pair": 34,
+   "language": "en",
+   "stratum": "named_month",
+   "unit": "U14",
+   "source": "readiness",
+   "template": "month-rea-1-iso",
+   "question": "What was the unit's readiness rate in 2024-04?",
+   "gold": {
+    "rule": "card",
+    "source": "readiness",
+    "month": "2024-04"
+   }
+  },
+  {
+   "id": "ho-034-ar",
+   "pair": 34,
+   "language": "ar",
+   "stratum": "named_month",
+   "unit": "U14",
+   "source": "readiness",
+   "template": "month-rea-1-iso",
+   "question": "ما كان معدل جاهزية الوحدة في 2024-04؟",
+   "gold": {
+    "rule": "card",
+    "source": "readiness",
+    "month": "2024-04"
+   }
+  },
+  {
+   "id": "ho-035-en",
+   "pair": 35,
+   "language": "en",
+   "stratum": "named_month",
+   "unit": "U31",
+   "source": "readiness",
+   "template": "month-rea-2-name",
+   "question": "How many of the assigned assets were mission capable in February 2025?",
+   "gold": {
+    "rule": "card",
+    "source": "readiness",
+    "month": "2025-02"
+   }
+  },
+  {
+   "id": "ho-035-ar",
+   "pair": 35,
+   "language": "ar",
+   "stratum": "named_month",
+   "unit": "U31",
+   "source": "readiness",
+   "template": "month-rea-2-name",
+   "question": "كم عدد الأصول المخصصة التي كانت قادرة على تنفيذ المهام في فبراير 2025؟",
+   "gold": {
+    "rule": "card",
+    "source": "readiness",
+    "month": "2025-02"
+   }
+  },
+  {
+   "id": "ho-036-en",
+   "pair": 36,
+   "language": "en",
+   "stratum": "named_month",
+   "unit": "U07",
+   "source": "readiness",
+   "template": "month-rea-2-iso",
+   "question": "How many of the assigned assets were mission capable in 2025-07?",
+   "gold": {
+    "rule": "card",
+    "source": "readiness",
+    "month": "2025-07"
+   }
+  },
+  {
+   "id": "ho-036-ar",
+   "pair": 36,
+   "language": "ar",
+   "stratum": "named_month",
+   "unit": "U07",
+   "source": "readiness",
+   "template": "month-rea-2-iso",
+   "question": "كم عدد الأصول المخصصة التي كانت قادرة على تنفيذ المهام في 2025-07؟",
+   "gold": {
+    "rule": "card",
+    "source": "readiness",
+    "month": "2025-07"
+   }
+  },
+  {
+   "id": "ho-037-en",
+   "pair": 37,
+   "language": "en",
+   "stratum": "named_month",
+   "unit": "U32",
+   "source": "maintenance",
+   "template": "month-mai-1-name",
+   "question": "How many work orders were still open in October 2022?",
+   "gold": {
+    "rule": "card",
+    "source": "maintenance",
+    "month": "2022-10"
+   }
+  },
+  {
+   "id": "ho-037-ar",
+   "pair": 37,
+   "language": "ar",
+   "stratum": "named_month",
+   "unit": "U32",
+   "source": "maintenance",
+   "template": "month-mai-1-name",
+   "question": "كم أمر عمل كان لا يزال مفتوحًا في أكتوبر 2022؟",
+   "gold": {
+    "rule": "card",
+    "source": "maintenance",
+    "month": "2022-10"
+   }
+  },
+  {
+   "id": "ho-038-en",
+   "pair": 38,
+   "language": "en",
+   "stratum": "named_month",
+   "unit": "U22",
+   "source": "maintenance",
+   "template": "month-mai-1-iso",
+   "question": "How many work orders were still open in 2026-05?",
+   "gold": {
+    "rule": "card",
+    "source": "maintenance",
+    "month": "2026-05"
+   }
+  },
+  {
+   "id": "ho-038-ar",
+   "pair": 38,
+   "language": "ar",
+   "stratum": "named_month",
+   "unit": "U22",
+   "source": "maintenance",
+   "template": "month-mai-1-iso",
+   "question": "كم أمر عمل كان لا يزال مفتوحًا في 2026-05؟",
+   "gold": {
+    "rule": "card",
+    "source": "maintenance",
+    "month": "2026-05"
+   }
+  },
+  {
+   "id": "ho-039-en",
+   "pair": 39,
+   "language": "en",
+   "stratum": "named_month",
+   "unit": "U43",
+   "source": "maintenance",
+   "template": "month-mai-2-name",
+   "question": "What maintenance backlog did the unit report for July 2023?",
+   "gold": {
+    "rule": "card",
+    "source": "maintenance",
+    "month": "2023-07"
+   }
+  },
+  {
+   "id": "ho-039-ar",
+   "pair": 39,
+   "language": "ar",
+   "stratum": "named_month",
+   "unit": "U43",
+   "source": "maintenance",
+   "template": "month-mai-2-name",
+   "question": "ما تراكم الصيانة الذي أبلغت عنه الوحدة عن يوليو 2023؟",
+   "gold": {
+    "rule": "card",
+    "source": "maintenance",
+    "month": "2023-07"
+   }
+  },
+  {
+   "id": "ho-040-en",
+   "pair": 40,
+   "language": "en",
+   "stratum": "named_month",
+   "unit": "U50",
+   "source": "maintenance",
+   "template": "month-mai-2-iso",
+   "question": "What maintenance backlog did the unit report for 2026-06?",
+   "gold": {
+    "rule": "card",
+    "source": "maintenance",
+    "month": "2026-06"
+   }
+  },
+  {
+   "id": "ho-040-ar",
+   "pair": 40,
+   "language": "ar",
+   "stratum": "named_month",
+   "unit": "U50",
+   "source": "maintenance",
+   "template": "month-mai-2-iso",
+   "question": "ما تراكم الصيانة الذي أبلغت عنه الوحدة عن 2026-06؟",
+   "gold": {
+    "rule": "card",
+    "source": "maintenance",
+    "month": "2026-06"
+   }
+  },
+  {
+   "id": "ho-041-en",
+   "pair": 41,
+   "language": "en",
+   "stratum": "named_month",
+   "unit": "U16",
+   "source": "budget",
+   "template": "month-bud-1-name",
+   "question": "What share of the planned budget was spent in October 2024?",
+   "gold": {
+    "rule": "card",
+    "source": "budget",
+    "month": "2024-10"
+   }
+  },
+  {
+   "id": "ho-041-ar",
+   "pair": 41,
+   "language": "ar",
+   "stratum": "named_month",
+   "unit": "U16",
+   "source": "budget",
+   "template": "month-bud-1-name",
+   "question": "ما نسبة الميزانية المخططة التي صُرفت في أكتوبر 2024؟",
+   "gold": {
+    "rule": "card",
+    "source": "budget",
+    "month": "2024-10"
+   }
+  },
+  {
+   "id": "ho-042-en",
+   "pair": 42,
+   "language": "en",
+   "stratum": "named_month",
+   "unit": "U33",
+   "source": "budget",
+   "template": "month-bud-1-iso",
+   "question": "What share of the planned budget was spent in 2024-10?",
+   "gold": {
+    "rule": "card",
+    "source": "budget",
+    "month": "2024-10"
+   }
+  },
+  {
+   "id": "ho-042-ar",
+   "pair": 42,
+   "language": "ar",
+   "stratum": "named_month",
+   "unit": "U33",
+   "source": "budget",
+   "template": "month-bud-1-iso",
+   "question": "ما نسبة الميزانية المخططة التي صُرفت في 2024-10؟",
+   "gold": {
+    "rule": "card",
+    "source": "budget",
+    "month": "2024-10"
+   }
+  },
+  {
+   "id": "ho-043-en",
+   "pair": 43,
+   "language": "en",
+   "stratum": "named_month",
+   "unit": "U36",
+   "source": "budget",
+   "template": "month-bud-2-name",
+   "question": "How did actual spending compare with the plan in August 2022?",
+   "gold": {
+    "rule": "card",
+    "source": "budget",
+    "month": "2022-08"
+   }
+  },
+  {
+   "id": "ho-043-ar",
+   "pair": 43,
+   "language": "ar",
+   "stratum": "named_month",
+   "unit": "U36",
+   "source": "budget",
+   "template": "month-bud-2-name",
+   "question": "كيف قارن الإنفاق الفعلي بالخطة في أغسطس 2022؟",
+   "gold": {
+    "rule": "card",
+    "source": "budget",
+    "month": "2022-08"
+   }
+  },
+  {
+   "id": "ho-044-en",
+   "pair": 44,
+   "language": "en",
+   "stratum": "named_month",
+   "unit": "U23",
+   "source": "budget",
+   "template": "month-bud-2-iso",
+   "question": "How did actual spending compare with the plan in 2025-10?",
+   "gold": {
+    "rule": "card",
+    "source": "budget",
+    "month": "2025-10"
+   }
+  },
+  {
+   "id": "ho-044-ar",
+   "pair": 44,
+   "language": "ar",
+   "stratum": "named_month",
+   "unit": "U23",
+   "source": "budget",
+   "template": "month-bud-2-iso",
+   "question": "كيف قارن الإنفاق الفعلي بالخطة في 2025-10؟",
+   "gold": {
+    "rule": "card",
+    "source": "budget",
+    "month": "2025-10"
+   }
+  },
+  {
+   "id": "ho-045-en",
+   "pair": 45,
+   "language": "en",
+   "stratum": "named_month",
+   "unit": "U18",
+   "source": "personnel",
+   "template": "month-per-1-name",
+   "question": "How many authorised posts were filled in January 2022?",
+   "gold": {
+    "rule": "card",
+    "source": "personnel",
+    "month": "2022-01"
+   }
+  },
+  {
+   "id": "ho-045-ar",
+   "pair": 45,
+   "language": "ar",
+   "stratum": "named_month",
+   "unit": "U18",
+   "source": "personnel",
+   "template": "month-per-1-name",
+   "question": "كم وظيفة معتمدة كانت مشغولة في يناير 2022؟",
+   "gold": {
+    "rule": "card",
+    "source": "personnel",
+    "month": "2022-01"
+   }
+  },
+  {
+   "id": "ho-046-en",
+   "pair": 46,
+   "language": "en",
+   "stratum": "named_month",
+   "unit": "U48",
+   "source": "personnel",
+   "template": "month-per-1-iso",
+   "question": "How many authorised posts were filled in 2025-04?",
+   "gold": {
+    "rule": "card",
+    "source": "personnel",
+    "month": "2025-04"
+   }
+  },
+  {
+   "id": "ho-046-ar",
+   "pair": 46,
+   "language": "ar",
+   "stratum": "named_month",
+   "unit": "U48",
+   "source": "personnel",
+   "template": "month-per-1-iso",
+   "question": "كم وظيفة معتمدة كانت مشغولة في 2025-04؟",
+   "gold": {
+    "rule": "card",
+    "source": "personnel",
+    "month": "2025-04"
+   }
+  },
+  {
+   "id": "ho-047-en",
+   "pair": 47,
+   "language": "en",
+   "stratum": "named_month",
+   "unit": "U27",
+   "source": "personnel",
+   "template": "month-per-2-name",
+   "question": "How many people were fully trained in April 2025?",
+   "gold": {
+    "rule": "card",
+    "source": "personnel",
+    "month": "2025-04"
+   }
+  },
+  {
+   "id": "ho-047-ar",
+   "pair": 47,
+   "language": "ar",
+   "stratum": "named_month",
+   "unit": "U27",
+   "source": "personnel",
+   "template": "month-per-2-name",
+   "question": "كم عدد الأفراد المدربين بالكامل في أبريل 2025؟",
+   "gold": {
+    "rule": "card",
+    "source": "personnel",
+    "month": "2025-04"
+   }
+  },
+  {
+   "id": "ho-048-en",
+   "pair": 48,
+   "language": "en",
+   "stratum": "named_month",
+   "unit": "U47",
+   "source": "personnel",
+   "template": "month-per-2-iso",
+   "question": "How many people were fully trained in 2022-10?",
+   "gold": {
+    "rule": "card",
+    "source": "personnel",
+    "month": "2022-10"
+   }
+  },
+  {
+   "id": "ho-048-ar",
+   "pair": 48,
+   "language": "ar",
+   "stratum": "named_month",
+   "unit": "U47",
+   "source": "personnel",
+   "template": "month-per-2-iso",
+   "question": "كم عدد الأفراد المدربين بالكامل في 2022-10؟",
+   "gold": {
+    "rule": "card",
+    "source": "personnel",
+    "month": "2022-10"
+   }
+  },
+  {
+   "id": "ho-049-en",
+   "pair": 49,
+   "language": "en",
+   "stratum": "document",
+   "unit": "U14",
+   "source": "document",
+   "template": "doc-DOC-PLN-001#c1",
+   "question": "How does the reporting standard define readiness?",
+   "gold": {
+    "rule": "chunk",
+    "chunk": "DOC-PLN-001#c1"
+   }
+  },
+  {
+   "id": "ho-049-ar",
+   "pair": 49,
+   "language": "ar",
+   "stratum": "document",
+   "unit": "U14",
+   "source": "document",
+   "template": "doc-DOC-PLN-001#c1",
+   "question": "كيف يعرّف معيار الإبلاغ الجاهزية؟",
+   "gold": {
+    "rule": "chunk",
+    "chunk": "DOC-PLN-101#c1"
+   }
+  },
+  {
+   "id": "ho-050-en",
+   "pair": 50,
+   "language": "en",
+   "stratum": "document",
+   "unit": "U50",
+   "source": "document",
+   "template": "doc-DOC-PLN-001#c2",
+   "question": "By what date must a unit submit its monthly readiness record?",
+   "gold": {
+    "rule": "chunk",
+    "chunk": "DOC-PLN-001#c2"
+   }
+  },
+  {
+   "id": "ho-050-ar",
+   "pair": 50,
+   "language": "ar",
+   "stratum": "document",
+   "unit": "U50",
+   "source": "document",
+   "template": "doc-DOC-PLN-001#c2",
+   "question": "ما الموعد النهائي لتقديم سجل الجاهزية الشهري؟",
+   "gold": {
+    "rule": "chunk",
+    "chunk": "DOC-PLN-101#c2"
+   }
+  },
+  {
+   "id": "ho-051-en",
+   "pair": 51,
+   "language": "en",
+   "stratum": "document",
+   "unit": "U40",
+   "source": "document",
+   "template": "doc-DOC-PLN-001#c3",
+   "question": "Which other sources are reviewed together with readiness?",
+   "gold": {
+    "rule": "chunk",
+    "chunk": "DOC-PLN-001#c3"
+   }
+  },
+  {
+   "id": "ho-051-ar",
+   "pair": 51,
+   "language": "ar",
+   "stratum": "document",
+   "unit": "U40",
+   "source": "document",
+   "template": "doc-DOC-PLN-001#c3",
+   "question": "ما المصادر الأخرى التي تُراجع مع الجاهزية؟",
+   "gold": {
+    "rule": "chunk",
+    "chunk": "DOC-PLN-101#c3"
+   }
+  },
+  {
+   "id": "ho-052-en",
+   "pair": 52,
+   "language": "en",
+   "stratum": "document",
+   "unit": "U07",
+   "source": "document",
+   "template": "doc-DOC-PLN-001#c4",
+   "question": "What happens to records that fail validation?",
+   "gold": {
+    "rule": "chunk",
+    "chunk": "DOC-PLN-001#c4"
+   }
+  },
+  {
+   "id": "ho-052-ar",
+   "pair": 52,
+   "language": "ar",
+   "stratum": "document",
+   "unit": "U07",
+   "source": "document",
+   "template": "doc-DOC-PLN-001#c4",
+   "question": "ماذا يحدث للسجلات التي تفشل في التحقق؟",
+   "gold": {
+    "rule": "chunk",
+    "chunk": "DOC-PLN-101#c4"
+   }
+  },
+  {
+   "id": "ho-053-en",
+   "pair": 53,
+   "language": "en",
+   "stratum": "document",
+   "unit": "U47",
+   "source": "document",
+   "template": "doc-DOC-PLN-004#c2",
+   "question": "When is a forecast flagged?",
+   "gold": {
+    "rule": "chunk",
+    "chunk": "DOC-PLN-004#c2"
+   }
+  },
+  {
+   "id": "ho-053-ar",
+   "pair": 53,
+   "language": "ar",
+   "stratum": "document",
+   "unit": "U47",
+   "source": "document",
+   "template": "doc-DOC-PLN-004#c2",
+   "question": "متى يُعلَّم التوقع بإشارة؟",
+   "gold": {
+    "rule": "chunk",
+    "chunk": "DOC-PLN-104#c2"
+   }
+  },
+  {
+   "id": "ho-054-en",
+   "pair": 54,
+   "language": "en",
+   "stratum": "document",
+   "unit": "U30",
+   "source": "document",
+   "template": "doc-DOC-BDG-002#c1",
+   "question": "When is low budget execution reviewed with the finance planner?",
+   "gold": {
+    "rule": "chunk",
+    "chunk": "DOC-BDG-002#c1"
+   }
+  },
+  {
+   "id": "ho-054-ar",
+   "pair": 54,
+   "language": "ar",
+   "stratum": "document",
+   "unit": "U30",
+   "source": "document",
+   "template": "doc-DOC-BDG-002#c1",
+   "question": "متى يُراجع انخفاض تنفيذ الميزانية مع مخطط المالية؟",
+   "gold": {
+    "rule": "chunk",
+    "chunk": "DOC-BDG-102#c1"
+   }
+  },
+  {
+   "id": "ho-055-en",
+   "pair": 55,
+   "language": "en",
+   "stratum": "document",
+   "unit": "U13",
+   "source": "document",
+   "template": "doc-DOC-BDG-002#c2",
+   "question": "What must a unit do when its staffing is below 85%?",
+   "gold": {
+    "rule": "chunk",
+    "chunk": "DOC-BDG-002#c2"
+   }
+  },
+  {
+   "id": "ho-055-ar",
+   "pair": 55,
+   "language": "ar",
+   "stratum": "document",
+   "unit": "U13",
+   "source": "document",
+   "template": "doc-DOC-BDG-002#c2",
+   "question": "ماذا يجب على الوحدة أن تفعل عندما يقل توظيفها عن 85%؟",
+   "gold": {
+    "rule": "chunk",
+    "chunk": "DOC-BDG-102#c2"
+   }
+  },
+  {
+   "id": "ho-056-en",
+   "pair": 56,
+   "language": "en",
+   "stratum": "document",
+   "unit": "U44",
+   "source": "document",
+   "template": "doc-DOC-BDG-002#c3",
+   "question": "May a brief claim that budget figures caused a change in readiness?",
+   "gold": {
+    "rule": "chunk",
+    "chunk": "DOC-BDG-002#c3"
+   }
+  },
+  {
+   "id": "ho-056-ar",
+   "pair": 56,
+   "language": "ar",
+   "stratum": "document",
+   "unit": "U44",
+   "source": "document",
+   "template": "doc-DOC-BDG-002#c3",
+   "question": "هل يجوز للموجز أن يدعي أن أرقام الميزانية سببت تغيرًا في الجاهزية؟",
+   "gold": {
+    "rule": "chunk",
+    "chunk": "DOC-BDG-102#c3"
+   }
+  },
+  {
+   "id": "ho-057-en",
+   "pair": 57,
+   "language": "en",
+   "stratum": "document",
+   "unit": "U15",
+   "source": "document",
+   "template": "doc-DOC-MNT-007#c1",
+   "question": "How is the maintenance backlog in days calculated?",
+   "gold": {
+    "rule": "chunk",
+    "chunk": "DOC-MNT-007#c1"
+   }
+  },
+  {
+   "id": "ho-057-ar",
+   "pair": 57,
+   "language": "ar",
+   "stratum": "document",
+   "unit": "U15",
+   "source": "document",
+   "template": "doc-DOC-MNT-007#c1",
+   "question": "كيف يُحسب تراكم الصيانة بالأيام؟",
+   "gold": {
+    "rule": "chunk",
+    "chunk": "DOC-MNT-107#c1"
+   }
+  },
+  {
+   "id": "ho-058-en",
+   "pair": 58,
+   "language": "en",
+   "stratum": "document",
+   "unit": "U18",
+   "source": "document",
+   "template": "doc-DOC-MNT-007#c3",
+   "question": "How should planners combine the maintenance backlog with the readiness forecast?",
+   "gold": {
+    "rule": "chunk",
+    "chunk": "DOC-MNT-007#c3"
+   }
+  },
+  {
+   "id": "ho-058-ar",
+   "pair": 58,
+   "language": "ar",
+   "stratum": "document",
+   "unit": "U18",
+   "source": "document",
+   "template": "doc-DOC-MNT-007#c3",
+   "question": "كيف ينبغي للمخططين الجمع بين تراكم الصيانة وتوقع الجاهزية؟",
+   "gold": {
+    "rule": "chunk",
+    "chunk": "DOC-MNT-107#c3"
+   }
+  }
+ ]
+}
