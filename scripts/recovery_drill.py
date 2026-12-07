@@ -92,16 +92,20 @@ class Api:
         """The API's own readiness (/health/ready), asked inside the api container as Docker's health check does:
         the edge does not publish health endpoints, so the same path through the edge is the web app (always 200)."""
         start = time.monotonic()
+        # The call is timed inside the container, so docker exec's own start-up is not counted.
         probe = (
-            "import urllib.request, urllib.error\n"
-            "try:\n    print(urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=10).status)\n"
-            "except urllib.error.HTTPError as e:\n    print(e.code)\n"
+            "import time, urllib.request, urllib.error\n"
+            "t = time.perf_counter()\n"
+            "try:\n    code = urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=10).status\n"
+            "except urllib.error.HTTPError as e:\n    code = e.code\n"
+            "print(code, round(time.perf_counter() - t, 3))\n"
         )
         out = subprocess.run(
             [*self.compose, "exec", "-T", "api", "python", "-c", probe], capture_output=True, text=True, check=False
-        )
-        code = int(out.stdout.strip()) if out.stdout.strip().isdigit() else 0
-        return code, time.monotonic() - start
+        ).stdout.split()
+        if len(out) == 2 and out[0].isdigit():
+            return int(out[0]), float(out[1])
+        return 0, time.monotonic() - start
 
 
 def container_state(name: str) -> str:
@@ -168,15 +172,17 @@ def rc2_database_outage(api: Api, compose: list[str]) -> dict[str, Any]:
     while time.monotonic() - stopped < 20:
         t = time.monotonic()
         try:
-            code = api.http.get("/units").status_code
+            code: int | str = api.http.get("/units").status_code
         except httpx.HTTPError as exc:
             code = f"error {type(exc).__name__}"
-        ready, _ = api.ready()
-        during.append({"units": code, "ready": ready, "seconds": round(time.monotonic() - t, 2)})
+        units_s = time.monotonic() - t
+        ready, ready_s = api.ready()
+        during.append({"units": code, "units_s": round(units_s, 2), "ready": ready, "ready_s": round(ready_s, 2)})
         time.sleep(2)
     units = sorted({str(d["units"]) for d in during})
     ready = sorted({str(d["ready"]) for d in during})
-    log(f"  during the outage: /units {units}, /health/ready {ready}, slowest {max(d['seconds'] for d in during)} s")
+    slowest = max(max(d["units_s"], d["ready_s"]) for d in during)
+    log(f"  during the outage ({len(during)} samples): /units {units}, /health/ready {ready}, slowest single call {slowest} s")
     subprocess.run([*compose, "start", "db"], check=True, cwd=ROOT, capture_output=True)
     back = time.monotonic()
     recovered = None
@@ -188,13 +194,14 @@ def rc2_database_outage(api: Api, compose: list[str]) -> dict[str, Any]:
     log(f"  readiness, sign-in and a forecast work again {secs(recovered)} s after the database restarted")
     job, took = api.wait_job(api.ask("U01", "What is the readiness forecast after the database outage?"), 90)
     log(f"  job after the outage: {job['status']} in {round(took, 1)} s")
-    fast = all(d["seconds"] < 6 for d in during)
+    fast = all(d["units_s"] < 6 and d["ready_s"] < 6 for d in during)
     only_503 = all(d["units"] == 503 and d["ready"] == 503 for d in during)
     return {
         "id": "RC-2",
         "failure": "database stopped for 20 s",
         "during_outage": sorted({f"/units {d['units']}, /health/ready {d['ready']}" for d in during}),
-        "slowest_answer_during_outage_s": max(d["seconds"] for d in during),
+        "slowest_call_during_outage_s": slowest,
+        "samples": during,
         "recovered_s": None if recovered is None else round(recovered, 1),
         "job_after": job["status"],
         "pass": fast and only_503 and recovered is not None and recovered <= 30 and job["status"] == "succeeded",
@@ -262,7 +269,9 @@ def main() -> int:
         "| --- | --- | --- | --- |",
     ]
     for r in results:
-        observed = "; ".join(f"{k.replace('_', ' ')}: {v}" for k, v in r.items() if k not in ("id", "failure", "pass"))
+        observed = "; ".join(
+            f"{k.replace('_', ' ')}: {v}" for k, v in r.items() if k not in ("id", "failure", "pass", "samples")
+        )
         lines.append(f"| {r['id']} | {r['failure']} | {observed} | {'pass' if r['pass'] else '**fail**'} |")
     lines += ["", "```", *LOG, "```"]
     args.out.with_suffix(".md").write_text("\n".join(lines) + "\n")
