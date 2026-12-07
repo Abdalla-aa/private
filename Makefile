@@ -91,7 +91,7 @@ dev-down: ## stop the native stack
 	scripts/dev-stack.sh down
 
 # ------------------------------------------------------------------ quality gates
-.PHONY: test test-backend test-forecast test-web lint audit e2e load eval eval-heldout api-docs
+.PHONY: test test-backend test-forecast test-web lint audit e2e load eval eval-heldout api-docs validate validate-stack validate-recovery validate-load
 test: test-forecast test-backend test-web ## all unit and integration tests
 
 test-backend: ## backend unit + integration tests with coverage (integration needs PostgreSQL)
@@ -128,6 +128,19 @@ load: ## mixed-workload and brief-burst load test against BASE_URL
 eval: ## forecast evaluation, then the assistant evaluation against BASE_URL (results in eval/results)
 	cd forecast && uv run --frozen python ../eval/forecast_eval.py
 	cd backend && uv run --frozen python ../eval/assistant_eval.py --base-url $(BASE_URL)
+
+# ------------------------------------------------------------------ validation evidence (VALIDATION.md)
+validate: ## every unit, integration and web test with JUnit XML and coverage in eval/results/validation, then the summary
+	scripts/validate.sh tests; rc=$$?; scripts/validate.sh summary; exit $$rc
+
+validate-stack: ## smoke, browser end-to-end and security checks against the running stack (eval/results/validation)
+	PORT=$(PORT) OFFLINE=$(OFFLINE) scripts/validate.sh stack; rc=$$?; scripts/validate.sh summary; exit $$rc
+
+validate-recovery: ## recovery drill RC-1..RC-3 on the running stack (needs a Linux Docker host)
+	PORT=$(PORT) OFFLINE=$(OFFLINE) scripts/validate.sh recovery
+
+validate-load: ## load test (NFR-01) with container CPU and memory sampled every 5 s; about 14 minutes
+	PORT=$(PORT) OFFLINE=$(OFFLINE) scripts/validate.sh load
 
 eval-heldout: ## held-out retrieval test of policy r2 on the running stack, once per embedder (eval/PREREGISTRATION.md)
 	$(PY) eval/heldout/heldout_eval.py --compose "docker compose $(ENV_FILES)" $(HELDOUT_ARGS)

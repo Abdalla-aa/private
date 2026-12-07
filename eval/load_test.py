@@ -374,9 +374,10 @@ def main() -> int:
     parser.add_argument("--burst-duration", type=float, default=180)
     parser.add_argument("--skip-burst", action="store_true")
     parser.add_argument("--markdown-only", action="store_true", help="rewrite load_test.md from load_test.json")
+    parser.add_argument("--out", type=Path, default=RESULTS / "load_test", help="file stem of the results (.json, .md)")
     args = parser.parse_args()
     if args.markdown_only:
-        (RESULTS / "load_test.md").write_text(markdown(json.loads((RESULTS / "load_test.json").read_text())))
+        args.out.with_suffix(".md").write_text(markdown(json.loads(args.out.with_suffix(".json").read_text())))
         return 0
     base = args.base_url.rstrip("/")
     verify: ssl.SSLContext | bool = ssl.create_default_context(cafile=args.ca) if Path(args.ca).exists() else False
@@ -416,9 +417,9 @@ def main() -> int:
             )
     finally:
         accounts.cleanup()
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    (RESULTS / "load_test.json").write_text(json.dumps(report, indent=2))
-    (RESULTS / "load_test.md").write_text(markdown(report))
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.with_suffix(".json").write_text(json.dumps(report, indent=2))
+    args.out.with_suffix(".md").write_text(markdown(report))
     print(json.dumps({k: report[k] for k in report if k in ("sign_in", "mixed", "burst")}, indent=2))
     return 0
 

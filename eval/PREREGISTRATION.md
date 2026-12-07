@@ -75,3 +75,15 @@ measurement of it. Relevance needs human raters and is not scored.
 Thresholds, cases, prompt, retrieval, models and model settings do not change after a result is seen. If a run
 exposes a defect (a crash or a wrong setting rather than a weak answer), the defect is recorded, fixed and the run
 repeated, and both runs are reported.
+
+## 4. Recovery drill (added 2026-12-07, before the drill first ran)
+
+`scripts/recovery_drill.py` injects three failures into the running stack. The criteria follow from the
+architecture's failure handling (I13: a failure is visible and bounded; the reaper fails stale jobs; 503 only when
+the database is down; the labelled seasonal-naive fallback when the forecast service is unavailable):
+
+| ID | Failure injected | Pass when |
+| --- | --- | --- |
+| RC-1 | The worker process is killed (SIGKILL) while a job runs | The worker is healthy again within 60 s; the interrupted job ends as `failed` / `worker_interrupted` within 120 s (it never stays "running"); the next job succeeds |
+| RC-2 | The database is stopped for 20 s | Every API call during the outage returns within 6 s (the pool waits 5 s for a connection) with 503, never 500; within 30 s of the database returning, readiness, sign-in, a forecast and a job work, with no other container restarted |
+| RC-3 | The forecast service is stopped | A forecast read on a cache miss returns within 3 s (NFR-01b) with the labelled fallback (`fallback: true`); after the service returns, the next miss is served by it (`fallback: false`) |

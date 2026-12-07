@@ -16,6 +16,7 @@ import argparse
 import ssl
 import sys
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import httpx
@@ -30,10 +31,34 @@ class SmokeError(Exception):
     pass
 
 
+CHECKS: list[tuple[str, bool, str, float]] = []  # name, passed, detail, seconds since the previous check
+_CLOCK = [time.perf_counter()]
+
+
 def check(name: str, ok: bool, detail: str = "") -> None:
+    now = time.perf_counter()
+    CHECKS.append((name, ok, detail, now - _CLOCK[0]))
+    _CLOCK[0] = now
     print(f"{PASS if ok else FAIL} {name}{f'  ({detail})' if detail else ''}", flush=True)
     if not ok:
         raise SmokeError(name)
+
+
+def write_junit(path: Path, error: str | None) -> None:
+    """The checks as a JUnit file (one test case each), for the validation summary; an aborted run adds an error."""
+    suite = ET.Element("testsuite", name="smoke", tests=str(len(CHECKS) + (1 if error else 0)))
+    for name, ok, detail, seconds in CHECKS:
+        case = ET.SubElement(suite, "testcase", classname="smoke", name=name, time=f"{seconds:.3f}")
+        if not ok:
+            ET.SubElement(case, "failure", message=detail or name)
+    if error and (not CHECKS or CHECKS[-1][1]):
+        ET.SubElement(ET.SubElement(suite, "testcase", classname="smoke", name="run"), "error", message=error)
+    suite.set("failures", str(sum(1 for c in CHECKS if not c[1])))
+    suite.set("errors", "1" if error and (not CHECKS or CHECKS[-1][1]) else "0")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    root = ET.Element("testsuites")
+    root.append(suite)
+    ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 
 
 def read_accounts(path: Path) -> dict[str, str]:
@@ -164,13 +189,18 @@ def main() -> int:
         "--ca", default=str(ROOT / "secrets" / "certs" / "tls.crt"), help="CA or certificate to trust; 'insecure' to skip"
     )
     parser.add_argument("--unit", default="U01")
+    parser.add_argument("--junit", type=Path, help="also write the checks as a JUnit XML file")
     args = parser.parse_args()
     verify: ssl.SSLContext | bool = False if args.ca == "insecure" else ssl.create_default_context(cafile=args.ca)
     try:
         run(args.base_url.rstrip("/"), read_accounts(Path(args.accounts)), verify, args.unit)
     except (SmokeError, httpx.HTTPError, KeyError) as exc:
         print(f"\nsmoke test failed: {exc}", file=sys.stderr)
+        if args.junit:
+            write_junit(args.junit, f"{type(exc).__name__}: {exc}")
         return 1
+    if args.junit:
+        write_junit(args.junit, None)
     print("\nsmoke test passed")
     return 0
 
