@@ -1,0 +1,27 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+.......................                                                  [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  /home/claude/work/rfa/forecast/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_app.py::test_calibration_endpoint
+tests/test_models.py::test_ties_go_to_the_simpler_model
+  /home/claude/work/rfa/forecast/.venv/lib/python3.13/site-packages/statsmodels/tsa/exponential_smoothing/ets.py:1027: ConvergenceWarning: Maximum Likelihood optimization failed to converge. Check mle_retvals
+    mlefit = super().fit(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+
+Name                       Stmts   Miss Branch BrPart  Cover
+------------------------------------------------------------
+rfa_forecast/__init__.py       1      0      0      0   100%
+rfa_forecast/__main__.py       6      6      2      0     0%
+rfa_forecast/app.py           83      6      8      1    92%
+rfa_forecast/models.py       123      3     28      4    95%
+------------------------------------------------------------
+TOTAL                        213     15     38      5    91%
+Coverage XML written to file ../eval/results/validation/coverage-forecast.xml
+Coverage JSON written to file ../eval/results/validation/coverage-forecast.json
+23 passed, 3 warnings in 11.90s

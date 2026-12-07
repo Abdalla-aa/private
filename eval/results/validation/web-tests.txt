@@ -1,0 +1,167 @@
+
+ RUN  v5.0.5 /home/claude/work/rfa/frontend
+      Coverage enabled with v8
+
+ ✓ src/pages/AssistantPage.test.tsx (7 tests) 2559ms
+   ✓ assistant (7)
+     ✓ submits with an idempotency key, follows the queue and shows the checked answer 1900ms
+stderr | src/App.test.tsx > session gate > signs in, recovers the CSRF token and opens the first assigned unit
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/App.test.tsx > session gate > returns to the requested page after signing in, and only to internal pages
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/App.test.tsx > session gate > forces a password change before anything else, with client-side checks
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/App.test.tsx > roles > keeps a leader away from the assistant
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/App.test.tsx > roles > hides the assistant when it is switched off
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/App.test.tsx > roles > redirects an unassigned unit to the start page
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+ ✓ src/App.test.tsx (10 tests) 1406ms
+   ✓ session gate (6)
+     ✓ forces a password change before anything else, with client-side checks 476ms
+ ✓ src/pages/BriefPage.test.tsx (6 tests) 567ms
+stderr | src/pages/UnitPage.test.tsx > unit page > states that there is no flag when the interval stays above the threshold
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/pages/UnitPage.test.tsx > unit page > states that there is no flag when the interval stays above the threshold
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/pages/UnitPage.test.tsx > unit page > flags a lower bound below the threshold (FR-05)
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/pages/UnitPage.test.tsx > unit page > flags a lower bound below the threshold (FR-05)
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/pages/UnitPage.test.tsx > unit page > prefers the stronger flag when the whole interval is below
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/pages/UnitPage.test.tsx > unit page > prefers the stronger flag when the whole interval is below
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/pages/UnitPage.test.tsx > unit page > labels a fallback forecast
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/pages/UnitPage.test.tsx > unit page > labels a fallback forecast
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/pages/UnitPage.test.tsx > unit page > requests the chosen horizon and shows the forecast as a table with provenance
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/pages/UnitPage.test.tsx > unit page > requests the chosen horizon and shows the forecast as a table with provenance
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/pages/UnitPage.test.tsx > unit page > requests the chosen horizon and shows the forecast as a table with provenance
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/pages/UnitPage.test.tsx > unit page > requests the chosen horizon and shows the forecast as a table with provenance
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/pages/UnitPage.test.tsx > unit page > requests the chosen horizon and shows the forecast as a table with provenance
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/pages/UnitPage.test.tsx > unit page > renders in Arabic, right to left
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/pages/UnitPage.test.tsx > unit page > renders in Arabic, right to left
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | src/pages/UnitPage.test.tsx > unit page > renders in Arabic, right to left
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+ ✓ src/pages/UnitPage.test.tsx (6 tests) 470ms
+ ✓ src/pages/BriefsPage.test.tsx (5 tests) 466ms
+ ✓ src/lib/lib.test.ts (19 tests) 66ms
+ ✓ src/i18n/i18n.test.ts (4 tests) 65ms
+ ✓ src/api/client.test.ts (7 tests) 20ms
+
+ Test Files  8 passed (8)
+      Tests  64 passed (64)
+   Start at  21:56:11
+   Duration  14.04s (tests 45%, environment 29%, setup 10%, import 9%, transform 4%, worker 2%)
+
+Environment  jsdom was created 8 times · 3.70s total, 29% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+JUNIT report written to /home/claude/work/rfa/eval/results/validation/junit-web.xml
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+
+=============================== Coverage summary ===============================
+Statements   : 83.14% ( 656/789 )
+Branches     : 74.93% ( 574/766 )
+Functions    : 79.59% ( 238/299 )
+Lines        : 85.05% ( 586/689 )
+================================================================================

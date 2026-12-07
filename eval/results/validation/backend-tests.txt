@@ -1,0 +1,68 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+........................................................................ [ 33%]
+........................................................................ [ 67%]
+.....................................................................    [100%]
+=============================== warnings summary ===============================
+tests/integration/test_api_assistant.py::test_forecast_view_from_prewarmed_cache
+  /home/claude/work/rfa/backend/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+
+Name                           Stmts   Miss Branch BrPart  Cover
+----------------------------------------------------------------
+rfa/__init__.py                    1      0      0      0   100%
+rfa/ai/cards.py                   75      1     20      1    98%
+rfa/ai/embed.py                   64      2     10      1    96%
+rfa/ai/factory.py                 13     13      4      0     0%
+rfa/ai/llm.py                    131      9     24      6    90%
+rfa/ai/prompt.py                  90     12     22      3    81%
+rfa/ai/retrieval.py              111      3     32      4    95%
+rfa/ai/validator.py              121      1     42      2    98%
+rfa/api/app.py                   118      9      8      1    92%
+rfa/api/deps.py                   33      0      6      0   100%
+rfa/api/routers/admin.py          46      2      0      0    96%
+rfa/api/routers/assistant.py      34      1      0      0    97%
+rfa/api/routers/auth.py           30      0      0      0   100%
+rfa/api/routers/briefs.py         42      0      0      0   100%
+rfa/api/routers/units.py          29      1      2      1    94%
+rfa/cli.py                       220    109     46      5    44%
+rfa/config.py                     88      5      6      1    91%
+rfa/contracts.py                 309      0      0      0   100%
+rfa/db.py                         52      7      4      0    88%
+rfa/errors.py                     20      4      2      0    73%
+rfa/forecasting/client.py         59      3     12      1    94%
+rfa/ingestion/generator.py       123      2     20      2    97%
+rfa/ingestion/pipeline.py        301     25    102     13    89%
+rfa/ingestion/validation.py       88      7     32      3    92%
+rfa/logs.py                       31      1     10      2    93%
+rfa/metrics.py                    17      0      0      0   100%
+rfa/repositories/briefs.py        46      0      2      0   100%
+rfa/repositories/data.py          37      3      2      0    92%
+rfa/repositories/evidence.py      46      1      6      1    96%
+rfa/repositories/jobs.py          40      1      2      0    98%
+rfa/repositories/ops.py           47      0      2      0   100%
+rfa/repositories/users.py         58      2      6      1    95%
+rfa/scheduler/jobs.py            110     23     14      4    75%
+rfa/scheduler/main.py             63     63     10      0     0%
+rfa/security/passwords.py         50      0     10      0   100%
+rfa/security/tokens.py            18      0      0      0   100%
+rfa/services/admin.py            155     32     24      7    76%
+rfa/services/assistant.py        134      8     40      3    94%
+rfa/services/auth.py              77      6     14      2    91%
+rfa/services/briefs.py           179     20     60      9    86%
+rfa/services/calibration.py       48      5     10      3    86%
+rfa/services/context.py           28      0      0      0   100%
+rfa/services/forecasting.py      125      7     16      4    92%
+rfa/services/readiness.py         43      3     10      3    89%
+rfa/worker/main.py                55     55     12      0     0%
+rfa/worker/processor.py          191     12     24      2    93%
+----------------------------------------------------------------
+TOTAL                           3796    458    668     85    86%
+
+10 empty files skipped.
+Coverage XML written to file ../eval/results/validation/coverage-backend.xml
+Coverage JSON written to file ../eval/results/validation/coverage-backend.json
+213 passed, 1 warning in 38.01s

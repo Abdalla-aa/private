@@ -1,0 +1,75 @@
+{
+ "suites": [
+  {
+   "suite": "Backend unit",
+   "run": 119,
+   "passed": 119,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 2.2,
+   "failures": [],
+   "file": "junit-backend.xml"
+  },
+  {
+   "suite": "Backend integration",
+   "run": 94,
+   "passed": 94,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 33.5,
+   "failures": [],
+   "file": "junit-backend.xml"
+  },
+  {
+   "suite": "Forecast service",
+   "run": 23,
+   "passed": 23,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 10.0,
+   "failures": [],
+   "file": "junit-forecast.xml"
+  },
+  {
+   "suite": "Web app (Vitest)",
+   "run": 64,
+   "passed": 64,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 5.6,
+   "failures": [],
+   "file": "junit-web.xml"
+  },
+  {
+   "suite": "End to end (Playwright, through TLS)",
+   "run": 18,
+   "passed": 18,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 48.2,
+   "failures": [],
+   "file": "junit-e2e.xml"
+  },
+  {
+   "suite": "Smoke (deployed stack)",
+   "run": 23,
+   "passed": 23,
+   "failed": 0,
+   "skipped": 0,
+   "seconds": 6.9,
+   "failures": [],
+   "file": "junit-smoke.xml"
+  }
+ ],
+ "total": {
+  "run": 341,
+  "passed": 341,
+  "failed": 0,
+  "skipped": 0
+ },
+ "coverage": {
+  "Backend": "85.9% lines and branches (87.9% lines, 74.1% branches)",
+  "Forecast service": "91.2% lines and branches (93.0% lines, 81.6% branches)",
+  "Web app (Vitest)": "85.0% lines, 83.1% statements, 74.9% branches"
+ }
+}

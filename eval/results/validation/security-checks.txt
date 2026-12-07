@@ -1,0 +1,20 @@
+PASS  TLS: tls1.2 refused -> refused
+PASS  TLS: tls1.3 accepted -> accepted (TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384)
+PASS  Headers: strict-transport-security present -> max-age=31536000
+PASS  Headers: content-security-policy present -> default-src 'self'; script-src 'self'; style-src 'self' 'sha
+PASS  Headers: x-content-type-options present -> nosniff
+PASS  Headers: x-frame-options present -> DENY
+PASS  Headers: referrer-policy present -> no-referrer
+PASS  Headers: server version not disclosed -> nginx
+PASS  Access: no session: unit list refused -> 401
+PASS  Session: cookie flags HttpOnly, Secure, SameSite=Strict -> HttpOnly, Secure, SameSite=Strict
+PASS  Session: state change without CSRF token refused -> 403
+PASS  Sign-in: 30 rapid sign-in attempts are rate-limited (60/min, burst 10) -> 29 of 30 answered 429
+PASS  Database: API role without a unit scope sees no unit rows (forced RLS) -> 0, 0
+PASS  Database: tables with forced row-level security -> 16
+PASS  Repository: pip-audit (backend) -> No known vulnerabilities found
+PASS  Repository: pip-audit (forecast) -> No known vulnerabilities found
+PASS  Repository: pnpm audit (production dependencies) -> No known vulnerabilities found
+PASS  Repository: secret scan of tracked files -> secret scan passed: 272 tracked files, 8 patterns, no findings
+PASS  Repository: container network plan (F.3) -> network check passed: 17 networks, 14 services
+PASS  Network: internal containers cannot reach the internet -> 5 pass, 0 fail
