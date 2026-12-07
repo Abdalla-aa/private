@@ -11,7 +11,7 @@
 # PORT (default 443) and OFFLINE=1 work as in the Makefile; `make validate`, `make validate-stack` etc. call this.
 # A failing test does not stop the run: every suite runs, and the summary reports what failed.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 OUT=eval/results/validation
 PORT="${PORT:-443}"
 BASE="https://localhost:$PORT"
