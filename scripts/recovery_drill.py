@@ -55,9 +55,9 @@ def sh(cmd: list[str]) -> str:
 class Api:
     """A signed-in session (CSRF token kept) with short timeouts, so a hang shows up as a failure."""
 
-    def __init__(self, base: str, verify: ssl.SSLContext | bool, user: str, password: str) -> None:
+    def __init__(self, base: str, verify: ssl.SSLContext | bool, user: str, password: str, compose: list[str]) -> None:
         self.http = httpx.Client(base_url=f"{base}/api/v1", verify=verify, timeout=10)
-        self.base, self.verify, self.user, self.password = base, verify, user, password
+        self.base, self.verify, self.user, self.password, self.compose = base, verify, user, password, compose
         self.csrf = ""
         self.login()
 
@@ -89,11 +89,18 @@ class Api:
         return self.job(job_id), time.monotonic() - start
 
     def ready(self) -> tuple[int, float]:
+        """The API's own readiness (/health/ready), asked inside the api container as Docker's health check does:
+        the edge does not publish health endpoints, so the same path through the edge is the web app (always 200)."""
         start = time.monotonic()
-        try:
-            code = httpx.get(f"{self.base}/health/ready", verify=self.verify, timeout=10).status_code
-        except httpx.HTTPError:
-            code = 0
+        probe = (
+            "import urllib.request, urllib.error\n"
+            "try:\n    print(urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=10).status)\n"
+            "except urllib.error.HTTPError as e:\n    print(e.code)\n"
+        )
+        out = subprocess.run(
+            [*self.compose, "exec", "-T", "api", "python", "-c", probe], capture_output=True, text=True, check=False
+        )
+        code = int(out.stdout.strip()) if out.stdout.strip().isdigit() else 0
         return code, time.monotonic() - start
 
 
@@ -145,7 +152,7 @@ def rc1_worker_crash(api: Api) -> dict[str, Any]:
     return {
         "id": "RC-1",
         "failure": "worker process killed during a job",
-        "worker_healthy_s": healthy_after,
+        "worker_healthy_s": None if healthy_after is None else round(healthy_after, 1),
         "interrupted_job": f"{job['status']} ({job.get('error_code')})",
         "interrupted_job_final_s": round(waited, 1),
         "next_job": nxt["status"],
@@ -238,7 +245,7 @@ def main() -> int:
     compose = shlex.split(args.compose)
     verify = ssl.create_default_context(cafile=args.ca)
     acc = {p[0]: p[2] for p in (line.split() for line in Path(args.accounts).read_text().splitlines()) if len(p) >= 3}
-    api = Api(args.base_url.rstrip("/"), verify, "analyst.a", acc["analyst.a"])
+    api = Api(args.base_url.rstrip("/"), verify, "analyst.a", acc["analyst.a"], compose)
     results = [rc1_worker_crash(api), rc2_database_outage(api, compose), rc3_forecast_outage(api, compose)]
     report = {
         "run_at": datetime.now(UTC).isoformat(timespec="seconds"),
