@@ -65,4 +65,4 @@ TOTAL                           3796    458    668     85    86%
 10 empty files skipped.
 Coverage XML written to file ../eval/results/validation/coverage-backend.xml
 Coverage JSON written to file ../eval/results/validation/coverage-backend.json
-213 passed, 1 warning in 38.01s
+213 passed, 1 warning in 47.53s

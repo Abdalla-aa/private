@@ -4,12 +4,12 @@
 ✓ analyst signs in
 ✓ session and unit scope  (units U01,U02,U03,U12,U35, model mock)
 ✓ readiness history  (60 months to 2026-10)
-✓ 6-month forecast with an 80% interval  (ETS(A,N,N), cache hit, fallback False, 59 ms)
+✓ 6-month forecast with an 80% interval  (ETS(A,N,N), cache hit, fallback False, 55 ms)
 ✓ unassigned unit looks missing
 ✓ en question accepted  (queue position 1)
-✓ en answer checked and cited  (mock-deterministic, 2157 ms, label: Template answer from the mock model (no )
+✓ en answer checked and cited  (mock-deterministic, 2107 ms, label: Template answer from the mock model (no )
 ✓ ar question accepted  (queue position 1)
-✓ ar answer checked and cited  (mock-deterministic, 2055 ms, label: إجابة قالبية من النموذج التجريبي (بدون ذ)
+✓ ar answer checked and cited  (mock-deterministic, 2194 ms, label: إجابة قالبية من النموذج التجريبي (بدون ذ)
 ✓ brief created from the English answer
 ✓ author cannot approve (four-eyes)
 ✓ second analyst signs in
@@ -18,8 +18,8 @@
 ✓ leader sees the approved revision
 ✓ leader cannot use the assistant
 ✓ admin signs in
-✓ audit trail records the approval  (125 recent events)
-✓ data quality report  (snapshot synth-v1, probes 15/17)
+✓ audit trail records the approval  (200 recent events)
+✓ data quality report  (snapshot synth-v1, probes 50/52)
 ✓ sign-out revokes the session
 
 smoke test passed

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="64" failures="0" errors="0" time="5.618301889">
-    <testsuite name="src/App.test.tsx" timestamp="2026-12-07T17:56:25.903Z" hostname="vm" tests="10" failures="0" errors="0" skipped="0" time="1.405922646">
-        <testcase classname="src/App.test.tsx" name="session gate &gt; shows sign-in when there is no session and explains a wrong password" time="0.284351876">
+<testsuites name="vitest tests" tests="64" failures="0" errors="0" time="6.537137842">
+    <testsuite name="src/App.test.tsx" timestamp="2026-12-07T18:31:56.953Z" hostname="vm" tests="10" failures="0" errors="0" skipped="0" time="1.887540654">
+        <testcase classname="src/App.test.tsx" name="session gate &gt; shows sign-in when there is no session and explains a wrong password" time="0.383603934">
         </testcase>
-        <testcase classname="src/App.test.tsx" name="session gate &gt; signs in, recovers the CSRF token and opens the first assigned unit" time="0.235992382">
+        <testcase classname="src/App.test.tsx" name="session gate &gt; signs in, recovers the CSRF token and opens the first assigned unit" time="0.285862216">
             <system-err>
 The width(0) and height(0) of chart should be greater than 0,
        please check the style of container, or the props width(100%) and height(100%),
@@ -12,7 +12,7 @@ The width(0) and height(0) of chart should be greater than 0,
 
             </system-err>
         </testcase>
-        <testcase classname="src/App.test.tsx" name="session gate &gt; returns to the requested page after signing in, and only to internal pages" time="0.213201875">
+        <testcase classname="src/App.test.tsx" name="session gate &gt; returns to the requested page after signing in, and only to internal pages" time="0.275633122">
             <system-err>
 The width(0) and height(0) of chart should be greater than 0,
        please check the style of container, or the props width(100%) and height(100%),
@@ -21,9 +21,9 @@ The width(0) and height(0) of chart should be greater than 0,
 
             </system-err>
         </testcase>
-        <testcase classname="src/App.test.tsx" name="session gate &gt; ignores a next parameter that points elsewhere" time="0.000693558">
+        <testcase classname="src/App.test.tsx" name="session gate &gt; ignores a next parameter that points elsewhere" time="0.001075597">
         </testcase>
-        <testcase classname="src/App.test.tsx" name="session gate &gt; forces a password change before anything else, with client-side checks" time="0.476310698">
+        <testcase classname="src/App.test.tsx" name="session gate &gt; forces a password change before anything else, with client-side checks" time="0.698863101">
             <system-err>
 The width(0) and height(0) of chart should be greater than 0,
        please check the style of container, or the props width(100%) and height(100%),
@@ -32,11 +32,11 @@ The width(0) and height(0) of chart should be greater than 0,
 
             </system-err>
         </testcase>
-        <testcase classname="src/App.test.tsx" name="session gate &gt; returns to sign-in with a notice when the session ends" time="0.033479348">
+        <testcase classname="src/App.test.tsx" name="session gate &gt; returns to sign-in with a notice when the session ends" time="0.062705664">
         </testcase>
-        <testcase classname="src/App.test.tsx" name="roles &gt; sends an administrator to the data quality page" time="0.052165502">
+        <testcase classname="src/App.test.tsx" name="roles &gt; sends an administrator to the data quality page" time="0.057147463">
         </testcase>
-        <testcase classname="src/App.test.tsx" name="roles &gt; keeps a leader away from the assistant" time="0.037417695">
+        <testcase classname="src/App.test.tsx" name="roles &gt; keeps a leader away from the assistant" time="0.044831743">
             <system-err>
 The width(0) and height(0) of chart should be greater than 0,
        please check the style of container, or the props width(100%) and height(100%),
@@ -45,7 +45,7 @@ The width(0) and height(0) of chart should be greater than 0,
 
             </system-err>
         </testcase>
-        <testcase classname="src/App.test.tsx" name="roles &gt; hides the assistant when it is switched off" time="0.039724349">
+        <testcase classname="src/App.test.tsx" name="roles &gt; hides the assistant when it is switched off" time="0.041807184">
             <system-err>
 The width(0) and height(0) of chart should be greater than 0,
        please check the style of container, or the props width(100%) and height(100%),
@@ -54,7 +54,7 @@ The width(0) and height(0) of chart should be greater than 0,
 
             </system-err>
         </testcase>
-        <testcase classname="src/App.test.tsx" name="roles &gt; redirects an unassigned unit to the start page" time="0.030349549">
+        <testcase classname="src/App.test.tsx" name="roles &gt; redirects an unassigned unit to the start page" time="0.032992328">
             <system-err>
 The width(0) and height(0) of chart should be greater than 0,
        please check the style of container, or the props width(100%) and height(100%),
@@ -64,116 +64,116 @@ The width(0) and height(0) of chart should be greater than 0,
             </system-err>
         </testcase>
     </testsuite>
-    <testsuite name="src/api/client.test.ts" timestamp="2026-12-07T17:56:25.906Z" hostname="vm" tests="7" failures="0" errors="0" skipped="0" time="0.020083463">
-        <testcase classname="src/api/client.test.ts" name="api client &gt; sends the CSRF token on state changes only" time="0.013337778">
+    <testsuite name="src/api/client.test.ts" timestamp="2026-12-07T18:31:56.957Z" hostname="vm" tests="7" failures="0" errors="0" skipped="0" time="0.021527523">
+        <testcase classname="src/api/client.test.ts" name="api client &gt; sends the CSRF token on state changes only" time="0.010262169">
         </testcase>
-        <testcase classname="src/api/client.test.ts" name="api client &gt; turns problem documents into ApiError with the stable code and Retry-After" time="0.001449086">
+        <testcase classname="src/api/client.test.ts" name="api client &gt; turns problem documents into ApiError with the stable code and Retry-After" time="0.002256869">
         </testcase>
-        <testcase classname="src/api/client.test.ts" name="api client &gt; uses retry_after_s from the body when there is no header" time="0.001019282">
+        <testcase classname="src/api/client.test.ts" name="api client &gt; uses retry_after_s from the body when there is no header" time="0.001539276">
         </testcase>
-        <testcase classname="src/api/client.test.ts" name="api client &gt; reports an ended session to listeners and forgets the CSRF token" time="0.000694064">
+        <testcase classname="src/api/client.test.ts" name="api client &gt; reports an ended session to listeners and forgets the CSRF token" time="0.001044092">
         </testcase>
-        <testcase classname="src/api/client.test.ts" name="api client &gt; does not treat a wrong password as an ended session" time="0.000710284">
+        <testcase classname="src/api/client.test.ts" name="api client &gt; does not treat a wrong password as an ended session" time="0.001863118">
         </testcase>
-        <testcase classname="src/api/client.test.ts" name="api client &gt; maps network failures and non-JSON gateway errors" time="0.000660643">
+        <testcase classname="src/api/client.test.ts" name="api client &gt; maps network failures and non-JSON gateway errors" time="0.001030947">
         </testcase>
-        <testcase classname="src/api/client.test.ts" name="api client &gt; returns undefined for 204" time="0.000526056">
-        </testcase>
-    </testsuite>
-    <testsuite name="src/i18n/i18n.test.ts" timestamp="2026-12-07T17:56:25.907Z" hostname="vm" tests="4" failures="0" errors="0" skipped="0" time="0.064785051">
-        <testcase classname="src/i18n/i18n.test.ts" name="translations &gt; English and Arabic define the same keys" time="0.057673571">
-        </testcase>
-        <testcase classname="src/i18n/i18n.test.ts" name="translations &gt; Arabic strings are in Arabic script" time="0.000456178">
-        </testcase>
-        <testcase classname="src/i18n/i18n.test.ts" name="translations &gt; uses Arabic plural forms" time="0.004272104">
-        </testcase>
-        <testcase classname="src/i18n/i18n.test.ts" name="translations &gt; switching language sets the document direction and language" time="0.000657401">
+        <testcase classname="src/api/client.test.ts" name="api client &gt; returns undefined for 204" time="0.00096816">
         </testcase>
     </testsuite>
-    <testsuite name="src/lib/lib.test.ts" timestamp="2026-12-07T17:56:25.907Z" hostname="vm" tests="19" failures="0" errors="0" skipped="0" time="0.065659968">
-        <testcase classname="src/lib/lib.test.ts" name="chart data &gt; keeps the last 24 actual months and anchors the forecast at the last actual value" time="0.0044642">
+    <testsuite name="src/i18n/i18n.test.ts" timestamp="2026-12-07T18:31:56.960Z" hostname="vm" tests="4" failures="0" errors="0" skipped="0" time="0.085923135">
+        <testcase classname="src/i18n/i18n.test.ts" name="translations &gt; English and Arabic define the same keys" time="0.07701636">
         </testcase>
-        <testcase classname="src/lib/lib.test.ts" name="chart data &gt; returns only history when there is no forecast" time="0.000299998">
+        <testcase classname="src/i18n/i18n.test.ts" name="translations &gt; Arabic strings are in Arabic script" time="0.000493827">
         </testcase>
-        <testcase classname="src/lib/lib.test.ts" name="chart data &gt; chooses a y-range that contains the threshold and the interval, clamped to 0-100" time="0.000572431">
+        <testcase classname="src/i18n/i18n.test.ts" name="translations &gt; uses Arabic plural forms" time="0.004073101">
         </testcase>
-        <testcase classname="src/lib/lib.test.ts" name="formatting &gt; adds months across year boundaries" time="0.000164693">
-        </testcase>
-        <testcase classname="src/lib/lib.test.ts" name="formatting &gt; formats months and percentages with Latin digits in Arabic" time="0.019238072">
-        </testcase>
-        <testcase classname="src/lib/lib.test.ts" name="router &gt; /" time="0.000388582">
-        </testcase>
-        <testcase classname="src/lib/lib.test.ts" name="router &gt; /signin" time="0.000115608">
-        </testcase>
-        <testcase classname="src/lib/lib.test.ts" name="router &gt; /units/u12" time="0.00010756">
-        </testcase>
-        <testcase classname="src/lib/lib.test.ts" name="router &gt; /assistant" time="0.000163265">
-        </testcase>
-        <testcase classname="src/lib/lib.test.ts" name="router &gt; /assistant/jobs/abc" time="0.000103949">
-        </testcase>
-        <testcase classname="src/lib/lib.test.ts" name="router &gt; /briefs/" time="0.000121226">
-        </testcase>
-        <testcase classname="src/lib/lib.test.ts" name="router &gt; /briefs/xyz" time="0.000096554">
-        </testcase>
-        <testcase classname="src/lib/lib.test.ts" name="router &gt; /operations" time="0.000088132">
-        </testcase>
-        <testcase classname="src/lib/lib.test.ts" name="router &gt; /units" time="0.000088848">
-        </testcase>
-        <testcase classname="src/lib/lib.test.ts" name="router &gt; /briefs/a/b" time="0.000097322">
-        </testcase>
-        <testcase classname="src/lib/lib.test.ts" name="markdown &gt; turns citation markers into buttons" time="0.025234276">
-        </testcase>
-        <testcase classname="src/lib/lib.test.ts" name="markdown &gt; removes script, event handlers and javascript: links" time="0.007956707">
-        </testcase>
-        <testcase classname="src/lib/lib.test.ts" name="error messages &gt; maps codes to the interface language and fills in the wait time" time="0.003431507">
-        </testcase>
-        <testcase classname="src/lib/lib.test.ts" name="error messages &gt; adds the server detail only for validation problems and only in English" time="0.000648336">
+        <testcase classname="src/i18n/i18n.test.ts" name="translations &gt; switching language sets the document direction and language" time="0.001356013">
         </testcase>
     </testsuite>
-    <testsuite name="src/pages/AssistantPage.test.tsx" timestamp="2026-12-07T17:56:25.909Z" hostname="vm" tests="7" failures="0" errors="0" skipped="0" time="2.559185752">
-        <testcase classname="src/pages/AssistantPage.test.tsx" name="assistant &gt; submits with an idempotency key, follows the queue and shows the checked answer" time="1.899518274">
+    <testsuite name="src/lib/lib.test.ts" timestamp="2026-12-07T18:31:56.960Z" hostname="vm" tests="19" failures="0" errors="0" skipped="0" time="0.08750827">
+        <testcase classname="src/lib/lib.test.ts" name="chart data &gt; keeps the last 24 actual months and anchors the forecast at the last actual value" time="0.00509445">
         </testcase>
-        <testcase classname="src/pages/AssistantPage.test.tsx" name="assistant &gt; lets the user cancel a queued question" time="0.049212639">
+        <testcase classname="src/lib/lib.test.ts" name="chart data &gt; returns only history when there is no forecast" time="0.000511358">
         </testcase>
-        <testcase classname="src/pages/AssistantPage.test.tsx" name="assistant &gt; explains a refusal from a full queue with the server&apos;s wait time" time="0.183376182">
+        <testcase classname="src/lib/lib.test.ts" name="chart data &gt; chooses a y-range that contains the threshold and the interval, clamped to 0-100" time="0.000851788">
         </testcase>
-        <testcase classname="src/pages/AssistantPage.test.tsx" name="assistant &gt; reuses the idempotency key when the same request is retried" time="0.188104226">
+        <testcase classname="src/lib/lib.test.ts" name="formatting &gt; adds months across year boundaries" time="0.000283222">
         </testcase>
-        <testcase classname="src/pages/AssistantPage.test.tsx" name="assistant &gt; says when the evidence is not enough, and renders an Arabic answer right to left" time="0.032228371">
+        <testcase classname="src/lib/lib.test.ts" name="formatting &gt; formats months and percentages with Latin digits in Arabic" time="0.027385904">
         </testcase>
-        <testcase classname="src/pages/AssistantPage.test.tsx" name="assistant &gt; shows why a job failed" time="0.017957274">
+        <testcase classname="src/lib/lib.test.ts" name="router &gt; /" time="0.000662501">
         </testcase>
-        <testcase classname="src/pages/AssistantPage.test.tsx" name="assistant &gt; reports a problem with an answer (FR-09)" time="0.186590109">
+        <testcase classname="src/lib/lib.test.ts" name="router &gt; /signin" time="0.000264517">
         </testcase>
-    </testsuite>
-    <testsuite name="src/pages/BriefPage.test.tsx" timestamp="2026-12-07T17:56:25.910Z" hostname="vm" tests="6" failures="0" errors="0" skipped="0" time="0.566844946">
-        <testcase classname="src/pages/BriefPage.test.tsx" name="brief page &gt; tells the author that a second analyst must approve an assistant draft" time="0.16008398">
+        <testcase classname="src/lib/lib.test.ts" name="router &gt; /units/u12" time="0.000207363">
         </testcase>
-        <testcase classname="src/pages/BriefPage.test.tsx" name="brief page &gt; lets a second analyst approve the current revision" time="0.063729085">
+        <testcase classname="src/lib/lib.test.ts" name="router &gt; /assistant" time="0.00024921">
         </testcase>
-        <testcase classname="src/pages/BriefPage.test.tsx" name="brief page &gt; needs a reason to reject" time="0.150680264">
+        <testcase classname="src/lib/lib.test.ts" name="router &gt; /assistant/jobs/abc" time="0.000136697">
         </testcase>
-        <testcase classname="src/pages/BriefPage.test.tsx" name="brief page &gt; saves a revision with If-Match and explains a conflict without losing the text" time="0.089389244">
+        <testcase classname="src/lib/lib.test.ts" name="router &gt; /briefs/" time="0.000109474">
         </testcase>
-        <testcase classname="src/pages/BriefPage.test.tsx" name="brief page &gt; previews sanitised Markdown with citations into the frozen evidence" time="0.081395529">
+        <testcase classname="src/lib/lib.test.ts" name="router &gt; /briefs/xyz" time="0.000118519">
         </testcase>
-        <testcase classname="src/pages/BriefPage.test.tsx" name="brief page &gt; shows a leader the approved revision only, read-only" time="0.019112979">
+        <testcase classname="src/lib/lib.test.ts" name="router &gt; /operations" time="0.000145676">
         </testcase>
-    </testsuite>
-    <testsuite name="src/pages/BriefsPage.test.tsx" timestamp="2026-12-07T17:56:25.911Z" hostname="vm" tests="5" failures="0" errors="0" skipped="0" time="0.465924225">
-        <testcase classname="src/pages/BriefsPage.test.tsx" name="briefs list &gt; shows an analyst every brief with its status, origin and current revision" time="0.141409687">
+        <testcase classname="src/lib/lib.test.ts" name="router &gt; /units" time="0.000102825">
         </testcase>
-        <testcase classname="src/pages/BriefsPage.test.tsx" name="briefs list &gt; filters by status through the API" time="0.06021241">
+        <testcase classname="src/lib/lib.test.ts" name="router &gt; /briefs/a/b" time="0.00010312">
         </testcase>
-        <testcase classname="src/pages/BriefsPage.test.tsx" name="briefs list &gt; creates a template brief and opens it" time="0.183143585">
+        <testcase classname="src/lib/lib.test.ts" name="markdown &gt; turns citation markers into buttons" time="0.033194364">
         </testcase>
-        <testcase classname="src/pages/BriefsPage.test.tsx" name="briefs list &gt; shows a leader approved revisions only, with no drafts or filters" time="0.025586606">
+        <testcase classname="src/lib/lib.test.ts" name="markdown &gt; removes script, event handlers and javascript: links" time="0.010636511">
         </testcase>
-        <testcase classname="src/pages/BriefsPage.test.tsx" name="briefs list &gt; explains a failed load and retries" time="0.053414353">
+        <testcase classname="src/lib/lib.test.ts" name="error messages &gt; maps codes to the interface language and fills in the wait time" time="0.003874236">
+        </testcase>
+        <testcase classname="src/lib/lib.test.ts" name="error messages &gt; adds the server detail only for validation problems and only in English" time="0.000875692">
         </testcase>
     </testsuite>
-    <testsuite name="src/pages/UnitPage.test.tsx" timestamp="2026-12-07T17:56:25.911Z" hostname="vm" tests="6" failures="0" errors="0" skipped="0" time="0.469895838">
-        <testcase classname="src/pages/UnitPage.test.tsx" name="unit page &gt; states that there is no flag when the interval stays above the threshold" time="0.132571312">
+    <testsuite name="src/pages/AssistantPage.test.tsx" timestamp="2026-12-07T18:31:56.964Z" hostname="vm" tests="7" failures="0" errors="0" skipped="0" time="2.717367175">
+        <testcase classname="src/pages/AssistantPage.test.tsx" name="assistant &gt; submits with an idempotency key, follows the queue and shows the checked answer" time="1.975403646">
+        </testcase>
+        <testcase classname="src/pages/AssistantPage.test.tsx" name="assistant &gt; lets the user cancel a queued question" time="0.050527788">
+        </testcase>
+        <testcase classname="src/pages/AssistantPage.test.tsx" name="assistant &gt; explains a refusal from a full queue with the server&apos;s wait time" time="0.245511459">
+        </testcase>
+        <testcase classname="src/pages/AssistantPage.test.tsx" name="assistant &gt; reuses the idempotency key when the same request is retried" time="0.192345153">
+        </testcase>
+        <testcase classname="src/pages/AssistantPage.test.tsx" name="assistant &gt; says when the evidence is not enough, and renders an Arabic answer right to left" time="0.031469675">
+        </testcase>
+        <testcase classname="src/pages/AssistantPage.test.tsx" name="assistant &gt; shows why a job failed" time="0.021893432">
+        </testcase>
+        <testcase classname="src/pages/AssistantPage.test.tsx" name="assistant &gt; reports a problem with an answer (FR-09)" time="0.196930493">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/BriefPage.test.tsx" timestamp="2026-12-07T18:31:56.965Z" hostname="vm" tests="6" failures="0" errors="0" skipped="0" time="0.627769597">
+        <testcase classname="src/pages/BriefPage.test.tsx" name="brief page &gt; tells the author that a second analyst must approve an assistant draft" time="0.142773239">
+        </testcase>
+        <testcase classname="src/pages/BriefPage.test.tsx" name="brief page &gt; lets a second analyst approve the current revision" time="0.077100366">
+        </testcase>
+        <testcase classname="src/pages/BriefPage.test.tsx" name="brief page &gt; needs a reason to reject" time="0.211737184">
+        </testcase>
+        <testcase classname="src/pages/BriefPage.test.tsx" name="brief page &gt; saves a revision with If-Match and explains a conflict without losing the text" time="0.098197145">
+        </testcase>
+        <testcase classname="src/pages/BriefPage.test.tsx" name="brief page &gt; previews sanitised Markdown with citations into the frozen evidence" time="0.077676827">
+        </testcase>
+        <testcase classname="src/pages/BriefPage.test.tsx" name="brief page &gt; shows a leader the approved revision only, read-only" time="0.018381902">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/BriefsPage.test.tsx" timestamp="2026-12-07T18:31:56.966Z" hostname="vm" tests="5" failures="0" errors="0" skipped="0" time="0.462194268">
+        <testcase classname="src/pages/BriefsPage.test.tsx" name="briefs list &gt; shows an analyst every brief with its status, origin and current revision" time="0.172153185">
+        </testcase>
+        <testcase classname="src/pages/BriefsPage.test.tsx" name="briefs list &gt; filters by status through the API" time="0.06403377">
+        </testcase>
+        <testcase classname="src/pages/BriefsPage.test.tsx" name="briefs list &gt; creates a template brief and opens it" time="0.15868635">
+        </testcase>
+        <testcase classname="src/pages/BriefsPage.test.tsx" name="briefs list &gt; shows a leader approved revisions only, with no drafts or filters" time="0.02223508">
+        </testcase>
+        <testcase classname="src/pages/BriefsPage.test.tsx" name="briefs list &gt; explains a failed load and retries" time="0.043036174">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/UnitPage.test.tsx" timestamp="2026-12-07T18:31:56.967Z" hostname="vm" tests="6" failures="0" errors="0" skipped="0" time="0.64730722">
+        <testcase classname="src/pages/UnitPage.test.tsx" name="unit page &gt; states that there is no flag when the interval stays above the threshold" time="0.18921035">
             <system-err>
 The width(0) and height(0) of chart should be greater than 0,
        please check the style of container, or the props width(100%) and height(100%),
@@ -187,7 +187,7 @@ The width(0) and height(0) of chart should be greater than 0,
 
             </system-err>
         </testcase>
-        <testcase classname="src/pages/UnitPage.test.tsx" name="unit page &gt; flags a lower bound below the threshold (FR-05)" time="0.045343357">
+        <testcase classname="src/pages/UnitPage.test.tsx" name="unit page &gt; flags a lower bound below the threshold (FR-05)" time="0.050995164">
             <system-err>
 The width(0) and height(0) of chart should be greater than 0,
        please check the style of container, or the props width(100%) and height(100%),
@@ -201,7 +201,7 @@ The width(0) and height(0) of chart should be greater than 0,
 
             </system-err>
         </testcase>
-        <testcase classname="src/pages/UnitPage.test.tsx" name="unit page &gt; prefers the stronger flag when the whole interval is below" time="0.036986174">
+        <testcase classname="src/pages/UnitPage.test.tsx" name="unit page &gt; prefers the stronger flag when the whole interval is below" time="0.048819052">
             <system-err>
 The width(0) and height(0) of chart should be greater than 0,
        please check the style of container, or the props width(100%) and height(100%),
@@ -215,7 +215,7 @@ The width(0) and height(0) of chart should be greater than 0,
 
             </system-err>
         </testcase>
-        <testcase classname="src/pages/UnitPage.test.tsx" name="unit page &gt; labels a fallback forecast" time="0.034215318">
+        <testcase classname="src/pages/UnitPage.test.tsx" name="unit page &gt; labels a fallback forecast" time="0.053278233">
             <system-err>
 The width(0) and height(0) of chart should be greater than 0,
        please check the style of container, or the props width(100%) and height(100%),
@@ -229,7 +229,7 @@ The width(0) and height(0) of chart should be greater than 0,
 
             </system-err>
         </testcase>
-        <testcase classname="src/pages/UnitPage.test.tsx" name="unit page &gt; requests the chosen horizon and shows the forecast as a table with provenance" time="0.157267594">
+        <testcase classname="src/pages/UnitPage.test.tsx" name="unit page &gt; requests the chosen horizon and shows the forecast as a table with provenance" time="0.240151271">
             <system-err>
 The width(0) and height(0) of chart should be greater than 0,
        please check the style of container, or the props width(100%) and height(100%),
@@ -258,7 +258,7 @@ The width(0) and height(0) of chart should be greater than 0,
 
             </system-err>
         </testcase>
-        <testcase classname="src/pages/UnitPage.test.tsx" name="unit page &gt; renders in Arabic, right to left" time="0.061558061">
+        <testcase classname="src/pages/UnitPage.test.tsx" name="unit page &gt; renders in Arabic, right to left" time="0.062626573">
             <system-err>
 The width(0) and height(0) of chart should be greater than 0,
        please check the style of container, or the props width(100%) and height(100%),
