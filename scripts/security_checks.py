@@ -49,7 +49,8 @@ def tls_checks(host: str, port: int) -> None:
     for version, expect in (("-tls1_2", False), ("-tls1_3", True)):
         code, out = run(["openssl", "s_client", "-connect", f"{host}:{port}", version, "-servername", host], stdin="")
         accepted = code == 0 and "Cipher is (NONE)" not in out and "New, TLSv1" in out
-        protocol = next((line.split(":", 1)[1].strip() for line in out.splitlines() if "Protocol" in line and ":" in line), "-")
+        # openssl prints e.g. "New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384" for a completed handshake
+        protocol = next((line.split("New, ", 1)[1].strip() for line in out.splitlines() if "New, TLSv1" in line), "-")
         record(
             "TLS",
             f"{version[1:].replace('_', '.')} {'accepted' if expect else 'refused'}",
