@@ -1,0 +1,39 @@
+cd backend && uv run --frozen ruff check rfa tests && uv run --frozen ruff format --check rfa tests && uv run --frozen mypy rfa && uv run --frozen lint-imports
+All checks passed!
+82 files already formatted
+Success: no issues found in 56 source files
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 101 files, 413 dependencies.
+-------------------------------------
+
+Layers: routers -> services -> repositories KEPT
+AI and forecasting adapters never import the web layer KEPT
+
+Contracts: 2 kept, 0 broken.
+cd forecast && uv run --frozen ruff check rfa_forecast tests && uv run --frozen ruff format --check rfa_forecast tests && uv run --frozen mypy rfa_forecast
+All checks passed!
+7 files already formatted
+Success: no issues found in 4 source files
+cd forecast && uv run --frozen ruff check ../contracts && uv run --frozen ruff format --check ../contracts
+All checks passed!
+2 files already formatted
+cd frontend && pnpm exec tsc --noEmit && pnpm exec eslint src && pnpm exec prettier --check src
+Checking formatting...
+All matched files use Prettier code style!
+backend/.venv/bin/ruff check scripts eval e2e && backend/.venv/bin/ruff format --check scripts eval e2e
+All checks passed!
+37 files already formatted

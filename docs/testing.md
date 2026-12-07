@@ -1,5 +1,8 @@
 # Testing and evaluation evidence
 
+> The validation of release 1.1.0, with its acceptance criteria, raw JUnit and coverage files, the held-out retrieval
+> test, the real-model run, the recovery drill and the security checks, is in [VALIDATION.md](../VALIDATION.md).
+
 All numbers below come from runs in this repository's verification environment (a 2-CPU, 7 GB cloud sandbox
 without container-registry access, Docker 29.9.2, PostgreSQL 16 with pgvector). Raw outputs are in
 [`eval/results/`](../eval/results/).
@@ -59,6 +62,9 @@ Compose stack and the smoke test exercise instead.
 | Same dry run (the script's secret check refused to pack) | A failing browser test printed the demo passwords: pytest shows fixture values in reports and JUnit XML | Passwords are a string type with a hidden repr; checked with deliberately failing comparisons |
 | Writing the defence guide (checking the kill-switch runbook) | `RFA_ASSISTANT_ENABLED` was read by the backend but never passed into the containers, so the documented kill switch did nothing under Compose | Compose passes it; a unit test checks that every setting in `.env.example` is interpolated by `compose.yaml`; switched off and on again on the running stack (503 `assistant_disabled`) |
 | Assistant evaluation | The "same units, different owner" access case picked a job owned by the reading analyst (harness bug, reported as a failure) | The harness now records each job's owner |
+| Validation security checks (December 2026) | `dompurify` 3.4.17, which sanitises answer and brief text, is affected by GHSA-hrxw-jjj6-2g2j (high) and GHSA-qm7q-q8h9-jg8q (moderate), published after the November audit; RFA does not use the affected `SAFE_FOR_TEMPLATES` option | Upgraded to 3.5.1; edge image rebuilt; all suites and checks re-run (341/341, 20/20) |
+| Same | `filelock` 4.2.10 (30 advisories) through the dev tool `pip-audit`; not in the production images | Upgraded to 4.3.3 in both lockfiles |
+| Recovery drill, runs 1 and 2 | The drill read readiness through the edge (which serves the web app for that path), then added two calls together when timing a sample | Readiness read inside the api container, each call timed on its own; runs kept in `eval/results/validation/` |
 
 ## AI evaluation results
 

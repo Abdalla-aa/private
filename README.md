@@ -17,6 +17,9 @@ must approve before a leader sees it.
 > ("Template answer from the mock model (no AI)"). With the `gpu` profile the same pipeline calls
 > `qwen2.5:7b-instruct-q4_K_M` through Ollama. See [What is real and what is simulated](#what-is-real-and-what-is-simulated).
 
+> **Validation.** [VALIDATION.md](VALIDATION.md) sets out the acceptance criteria and traces every requirement to its
+> tests and raw results, including the real-model run and the held-out retrieval test.
+
 ## Contents
 
 - [Quick start](#quick-start)
@@ -76,7 +79,7 @@ degraded). `make reembed` does the same on demand.
 | Forecasting | **Real** (statsmodels ETS + seasonal naive, policy `auto-cv-v2`) | Final test run once on the held-out months 49-60: MAE 3.98 vs 4.59 for seasonal naive, 80% coverage 84.3%; all gates pass ([results](eval/results/forecast_eval.md)). |
 | Retrieval | **Real**, with a stand-in embedder by default | Hybrid retrieval (vector + English/Arabic full text + ids, reciprocal-rank fusion). Without a GPU, embeddings come from a deterministic hashing embedder (`hashing-1024 (mock)`) instead of `bge-m3`. |
 | Language model | **Mock by default; real with the `gpu` profile** | `MockChat` builds a schema-valid answer from the retrieved evidence by keyword rules. It is labelled everywhere. `OllamaChat` (JSON-schema output, seed, deadlines) is the production adapter, tested against a mocked Ollama API. |
-| Output checks | **Real** | Eight checks (schema, language, citations, evidence scope, numbers, forecast values, claim count, answerability) run on every answer, mock or not. |
+| Output checks | **Real** | Eight checks (JSON, schema, language, script ratio, citations only of evidence shown, evidence from the job's unit only, forecast values, numbers grounded in the cited evidence) run on every answer, mock or not ([validator](backend/rfa/ai/validator.py)). |
 | Security controls | **Real** | Argon2id with a concurrency cap, opaque sessions, CSRF, PostgreSQL row-level security, four-eyes trigger, TLS 1.3, strict CSP, internal networks. |
 | Monitoring | **Real configuration, verified with stand-in images** | Prometheus scrapes all seven targets and evaluates the alert rules; Alertmanager's SMTP relay is a placeholder (`deploy/monitoring/alertmanager.yml`). |
 | Host hardening | **Scripts provided, not exercised** | Disk encryption, the host egress firewall (`deploy/host/egress-rules.sh`) and backups to the lab NAS belong to the lab host and could not be run in the verification sandbox. |
@@ -153,7 +156,9 @@ service), `probe_password` (availability probe) and `certs/tls.crt|tls.key`.
 | `make audit` | pip-audit for both Python services, pnpm audit, secret scan | no known vulnerabilities, no secrets |
 | Clean clone (NFR-07) | the quick start above, timed on a fresh clone | 2 min 59 s to a passing smoke test ([record](eval/results/clean-clone.txt)) |
 | `scripts/demo/record.py` | records the captioned demonstration against a running stack (`compose.py` renders it) | `rfa-demo.mp4`, 6 min 20 s |
-| `make verify-mac` | on a Mac with Docker Desktop and Ollama: everything above that needs a stack, then the real-model evaluation | see below |
+| `make verify-mac` | on a Mac with Docker and Ollama: everything above that needs a stack, then the held-out retrieval test with bge-m3 and the real-model evaluation | see below |
+| `make validate`, `validate-stack`, `validate-recovery`, `validate-load` | the validation runs behind [VALIDATION.md](VALIDATION.md): JUnit XML, coverage, browser and smoke tests, security checks, recovery drill, load test with resource sampling | [eval/results/validation/](eval/results/validation/) |
+| `make eval-heldout` | the pre-registered held-out retrieval test ([eval/PREREGISTRATION.md](eval/PREREGISTRATION.md)), once per embedder | [eval/results/heldout/](eval/results/heldout/) |
 
 **Verifying on your own machine.** `make verify-mac` ([scripts/verify_on_mac.sh](scripts/verify_on_mac.sh)) builds the
 images from the official base images and runs the quick start, smoke, network, egress and browser tests with the mock
@@ -212,6 +217,7 @@ docs/        architecture of the implemented system, traceability, runbooks, AI-
 
 - [Implemented architecture and diagram](docs/architecture.md)
 - [API reference](docs/api.md) (generated from the code)
+- [Validation: acceptance criteria, traceability, test and evaluation results](VALIDATION.md) and the [pre-registration](eval/PREREGISTRATION.md)
 - [Proposal-to-implementation traceability matrix](docs/traceability.md)
 - [Testing and evaluation evidence](docs/testing.md) and [evaluation guide](eval/README.md)
 - [Operations runbooks](docs/runbooks/)
