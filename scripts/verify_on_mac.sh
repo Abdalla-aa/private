@@ -243,7 +243,15 @@ echo "ok: tools, Docker ($((mem / 1000000000)) GB of memory), disk, port $PORT"
 say "Phase A: official base images, labelled mock model"
 python_env() { (cd backend && uv sync --frozen); }
 step python-env yes python_env
-step build yes make build
+# One retry: a failed download (the usual cause of a failed build on a laptop's network) does not end the run, and
+# the layers already built are reused.
+build_images() {
+  make build && return 0
+  echo "build failed; retrying once in 20 s (the layers already built are reused)"
+  sleep 20
+  make build
+}
+step build yes build_images
 STACK=mock-model # from here on, containers may be running even if a step fails
 step up yes make up PORT="$PORT"
 step seed yes make seed PORT="$PORT"
