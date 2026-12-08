@@ -96,6 +96,11 @@ the pipeline, not a language model):
 | Adversarial cases passing | all | 5/5 | 5/5 |
 | Retrieval recall@5 (gold evidence) | reported | 95.8% | 75.0% |
 
+With the real model (Qwen2.5-7B-Instruct and bge-m3 on a Mac, December 2026), the same harness gives a different
+picture: English meets 4 of these 5 gates and Arabic 3, because the model refuses most answerable questions with the
+validated prompt (coverage 3.3 % / 50.0 %). The full comparison, the four runs and the exploratory prompt v5 are in
+[`VALIDATION.md`](../VALIDATION.md), section 3.4.
+
 ## Reproducing the evidence
 
 ```bash

@@ -6,7 +6,7 @@ status and evidence are in [docs/traceability.md](docs/traceability.md).
 
 ## [Unreleased]
 
-## [1.1.0] - 2026-12-07
+## [1.1.0] - 2026-12-08
 
 The validation deliverable: [VALIDATION.md](VALIDATION.md), with the evidence the instructor's feedback asked for.
 

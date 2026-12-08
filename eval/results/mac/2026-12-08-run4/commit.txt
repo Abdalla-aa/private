@@ -1,0 +1,2 @@
+commit 4d0ae436221bff07a7dec6b9c3903db74bb16220 (2026-12-08T15:27:46+04:00) Real-model run 3: keep its results; fix output check 4, which let Arabic answers in Chinese through
+make verify-mac exit 0 after 14 min

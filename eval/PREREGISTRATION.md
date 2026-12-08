@@ -97,6 +97,7 @@ Raw files for every run are in `eval/results/mac/`.
 | 1 | 2026-12-07 | Stopped at the image build: the Docker VM's resolver failed while `uv` downloaded packages. No test ran. The Mac launcher now restarts Colima with public DNS servers and retries the build once. |
 | 2 | 2026-12-07 | Completed. Held-out test HO-1 to HO-3 passed with bge-m3. Assistant gates failed on answer coverage (English 3.3 %, Arabic 40.0 %); schema, supported claims and correct refusal passed. |
 | 3 | 2026-12-08 | Completed on commit `8729bfd`, with the four defects below fixed. No fallback forecasts; calibration and pre-warm took 7.5 s and 2.7 s. Coverage still failed (3.3 % / 50.0 %), and one Arabic adversarial case failed: the refusal switched to Chinese. That exposed defect 5. |
+| 4 | 2026-12-08 | Completed on commit `4d0ae43`, with defect 5 fixed. **The result:** English meets 4 of the 5 gates and Arabic 3. Coverage fails (3.3 % / 50.0 %), and Arabic schema pass fails (80.0 %) because check 4 now stops the 10 refusals that switch to Chinese. Correct refusal 100 % / 90.0 %, supported claims 100 % / 95.5 %, adversarial 5/5 in both. |
 
 Run 2 exposed four defects under section 3 (wrong settings or wrong scoring, not weak answers). Each is fixed, and
 the evaluation is repeated with the same cases, thresholds, prompt v4, retrieval, models and model settings:
@@ -121,6 +122,10 @@ Run 3 exposed a fifth defect, in the product:
    Arabic answers in run 2 and 10 in run 3, all refusals with prompt v4 (none with v5). The harness noticed only the
    one in the adversarial set, where the language is scored. Check 4 now counts every letter, and the run is
    repeated as run 4.
+
+Run 4 exposed no further defect, and its result is the evaluation's result. Nothing in sections 1 to 4 was changed
+at any point. The prompt-v5 runs (in runs 3 and 4) are exploratory and are reported apart: coverage 86.7 % /
+83.3 % and no switching to Chinese, but supported claims 61.9 % / 75.6 %.
 
 The low answer coverage is not one of these defects. Of the 60 answerable questions, the model itself chose
 `insufficient_evidence` for 42 (26 English, 16 Arabic); the checks turned one more English answer into a refusal

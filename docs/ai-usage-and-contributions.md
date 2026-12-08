@@ -83,6 +83,9 @@ Where the AI was wrong in this phase, each found by a run and recorded in `docs/
 - Prompt v4, which it wrote in November, never names the `answered` status; with the real model this is the most
   likely cause of the low answer coverage. The pre-registration forbids changing the prompt after a result, so the
   fix (prompt v5) is only an exploratory run.
+- Output check 4, which it wrote in November, counted only Arabic and Latin letters, so Arabic answers from the real
+  model that switched to Chinese passed it (19 in runs 2 and 3). Found by reading the answers of run 3, fixed with
+  regression cases built from the real output, and confirmed by run 4.
 
 ## Data and privacy
 

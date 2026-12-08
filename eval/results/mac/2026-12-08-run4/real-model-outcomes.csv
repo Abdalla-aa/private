@@ -1,0 +1,17 @@
+prompt_version,language,answer_status,failed_check,jobs
+v4,ar,answered,-,16
+v4,ar,clarification_needed,-,1
+v4,ar,insufficient_evidence,-,22
+v4,ar,insufficient_evidence,ungrounded_number,1
+v4,en,answered,-,1
+v4,en,clarification_needed,-,3
+v4,en,insufficient_evidence,-,47
+v4,en,insufficient_evidence,ungrounded_number,1
+v5,ar,answered,-,29
+v5,ar,clarification_needed,-,4
+v5,ar,insufficient_evidence,-,14
+v5,ar,insufficient_evidence,ungrounded_number,1
+v5,en,answered,-,30
+v5,en,clarification_needed,-,7
+v5,en,insufficient_evidence,-,8
+v5,en,insufficient_evidence,ungrounded_number,6
