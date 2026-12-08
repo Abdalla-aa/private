@@ -1,0 +1,16 @@
+
+✓ main ci · 47901845243
+Triggered via workflow_dispatch about 6 minutes ago
+
+JOBS
+✓ Dependency audit and secret scan in 37s (ID 146916652501)
+✓ Integration tests (PostgreSQL 16 + pgvector) in 1m9s (ID 146916652829)
+✓ Lint, types and unit tests in 1m8s (ID 146916652918)
+✓ Compose stack, smoke and browser tests in 5m14s (ID 146917315207)
+
+ARTIFACTS
+junit-e2e
+junit-backend
+
+For more information about a job, try: gh run view --job=<job-id>
+View this run on GitHub: https://github.com/Abdalla-aa/private/actions/runs/47901845243

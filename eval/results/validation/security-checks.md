@@ -1,4 +1,4 @@
-# Security checks (2026-12-07T18:33:02+00:00, https://localhost:8443)
+# Security checks (2026-12-08T03:11:21+00:00, https://localhost:8443)
 
 20 of 20 checks pass.
 
@@ -21,6 +21,6 @@
 | Repository | pip-audit (backend) | No known vulnerabilities found | pass |
 | Repository | pip-audit (forecast) | No known vulnerabilities found | pass |
 | Repository | pnpm audit (production dependencies) | No known vulnerabilities found | pass |
-| Repository | secret scan of tracked files | secret scan passed: 316 tracked files, 8 patterns, no findings | pass |
+| Repository | secret scan of tracked files | secret scan passed: 359 tracked files, 8 patterns, no findings | pass |
 | Repository | container network plan (F.3) | network check passed: 17 networks, 14 services | pass |
 | Network | internal containers cannot reach the internet | 5 pass, 0 fail | pass |

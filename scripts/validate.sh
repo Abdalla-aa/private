@@ -20,7 +20,10 @@ ENV_FILES=""
 [[ -n "${OFFLINE:-}" ]] && ENV_FILES+=" --env-file .env.offline"
 COMPOSE="docker compose$ENV_FILES"
 PY=backend/.venv/bin/python
-PROBE_IMAGE="${EGRESS_PROBE_IMAGE:-curlimages/curl:8.23.0}"
+# The egress probe needs an image with curl: the official curl image, or the nginx stand-in when registries are
+# unreachable (OFFLINE=1). A probe that cannot start counts as a failure, never as isolation.
+if [[ -n "${OFFLINE:-}" ]]; then PROBE_DEFAULT=rfa-local/nginx:1.24.0-noble; else PROBE_DEFAULT=curlimages/curl:8.23.0; fi
+PROBE_IMAGE="${EGRESS_PROBE_IMAGE:-$PROBE_DEFAULT}"
 mkdir -p "$OUT"
 status=0
 

@@ -2,9 +2,9 @@
  RUN  v5.0.5 /home/claude/work/rfa/frontend
       Coverage enabled with v8
 
- ✓ src/pages/AssistantPage.test.tsx (7 tests) 2717ms
+ ✓ src/pages/AssistantPage.test.tsx (7 tests) 2317ms
    ✓ assistant (7)
-     ✓ submits with an idempotency key, follows the queue and shows the checked answer 1975ms
+     ✓ submits with an idempotency key, follows the queue and shows the checked answer 1824ms
 stderr | src/App.test.tsx > session gate > signs in, recovers the CSRF token and opens the first assigned unit
 The width(0) and height(0) of chart should be greater than 0,
        please check the style of container, or the props width(100%) and height(100%),
@@ -41,11 +41,9 @@ The width(0) and height(0) of chart should be greater than 0,
        or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
        height and width.
 
- ✓ src/App.test.tsx (10 tests) 1888ms
+ ✓ src/App.test.tsx (10 tests) 1190ms
    ✓ session gate (6)
-     ✓ shows sign-in when there is no session and explains a wrong password 384ms
-     ✓ forces a password change before anything else, with client-side checks 699ms
- ✓ src/pages/BriefPage.test.tsx (6 tests) 628ms
+     ✓ forces a password change before anything else, with client-side checks 428ms
 stderr | src/pages/UnitPage.test.tsx > unit page > states that there is no flag when the interval stays above the threshold
 The width(0) and height(0) of chart should be greater than 0,
        please check the style of container, or the props width(100%) and height(100%),
@@ -142,18 +140,19 @@ The width(0) and height(0) of chart should be greater than 0,
        or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
        height and width.
 
- ✓ src/pages/UnitPage.test.tsx (6 tests) 647ms
- ✓ src/pages/BriefsPage.test.tsx (5 tests) 462ms
- ✓ src/lib/lib.test.ts (19 tests) 88ms
- ✓ src/i18n/i18n.test.ts (4 tests) 86ms
- ✓ src/api/client.test.ts (7 tests) 22ms
+ ✓ src/pages/UnitPage.test.tsx (6 tests) 379ms
+ ✓ src/pages/BriefPage.test.tsx (6 tests) 423ms
+ ✓ src/pages/BriefsPage.test.tsx (5 tests) 321ms
+ ✓ src/lib/lib.test.ts (19 tests) 55ms
+ ✓ src/i18n/i18n.test.ts (4 tests) 42ms
+ ✓ src/api/client.test.ts (7 tests) 13ms
 
  Test Files  8 passed (8)
       Tests  64 passed (64)
-   Start at  22:31:40
-   Duration  16.51s (tests 44%, environment 31%, setup 11%, import 10%, worker 2%, transform 2%)
+   Start at  07:06:46
+   Duration  10.64s (tests 50%, environment 28%, setup 10%, import 9%, worker 2%, transform 1%)
 
-Environment  jsdom was created 8 times · 4.52s total, 31% of tracked time
+Environment  jsdom was created 8 times · 2.70s total, 28% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
 

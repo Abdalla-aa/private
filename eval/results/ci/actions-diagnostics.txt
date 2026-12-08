@@ -1,0 +1,11 @@
+== Actions permissions
+{"enabled":true,"allowed_actions":"all","sha_pinning_required":false}
+== Workflows
+ci	active	444588237
+Dependabot Updates	active	444588389
+
+== Recent runs
+completed	startup_failure	npm_and_yarn in /frontend - Update #1766896460	Dependabot Updates	main	dynamic	47899703306	2m57s	2026-12-07T19:14:02Z
+completed	startup_failure	github_actions in /. - Update #1766896408	Dependabot Updates	main	dynamic	47899703049	3m20s	2026-12-07T19:14:02Z
+completed	startup_failure	uv in /backend, /forecast - Update #1766896434	Dependabot Updates	main	dynamic	47899703016	3m1s	2026-12-07T19:14:02Z
+https://github.com/Abdalla-aa/private/actions/runs/47901845243

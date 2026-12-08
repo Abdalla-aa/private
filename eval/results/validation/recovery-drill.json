@@ -1,13 +1,13 @@
 {
- "run_at": "2026-12-07T18:07:57+00:00",
+ "run_at": "2026-12-08T03:13:50+00:00",
  "base_url": "https://localhost:8443",
  "results": [
   {
    "id": "RC-1",
    "failure": "worker process killed during a job",
-   "worker_healthy_s": 6.4,
+   "worker_healthy_s": 6.3,
    "interrupted_job": "failed (worker_interrupted)",
-   "interrupted_job_final_s": 83.3,
+   "interrupted_job_final_s": 68.7,
    "next_job": "succeeded",
    "pass": true
   },
@@ -17,11 +17,11 @@
    "during_outage": [
     "/units 503, /health/ready 503"
    ],
-   "slowest_call_during_outage_s": 5.03,
+   "slowest_call_during_outage_s": 5.02,
    "samples": [
     {
      "units": 503,
-     "units_s": 5.01,
+     "units_s": 5.0,
      "ready": 503,
      "ready_s": 5.02
     },
@@ -29,33 +29,33 @@
      "units": 503,
      "units_s": 5.01,
      "ready": 503,
-     "ready_s": 5.03
+     "ready_s": 5.02
     }
    ],
-   "recovered_s": 3.6,
+   "recovered_s": 3.8,
    "job_after": "succeeded",
    "pass": true
   },
   {
    "id": "RC-3",
    "failure": "forecast service stopped",
-   "while_down": "HTTP 200, fallback True, 0.04 s",
+   "while_down": "HTTP 200, fallback True, 0.11 s",
    "after_restart": "HTTP 200, fallback False, 0.64 s",
    "pass": true
   }
  ],
  "log": [
-  "    0.2s  RC-1: submit a job, kill the worker process while the job runs",
-  "    0.5s    killed worker pid 5913 while the job was 'running'",
-  "    6.9s    worker healthy again after 6.4 s (restart count 3)",
-  "   90.3s    interrupted job final state: failed / worker_interrupted (83.3 s after the restart)",
-  "   92.9s    next job: succeeded in 2.6 s",
-  "   92.9s  RC-2: stop the database for 20 s",
-  "  118.2s    during the outage (2 samples): /units ['503'], /health/ready ['503'], slowest single call 5.03 s",
-  "  122.1s    readiness, sign-in and a forecast work again 3.6 s after the database restarted",
-  "  126.9s    job after the outage: succeeded in 4.6 s",
-  "  126.9s  RC-3: stop the forecast service; read a forecast on a cache miss",
-  "  127.7s    service down: HTTP 200 in 0.04 s, fallback=True, cache=miss",
-  "  139.1s    service back: HTTP 200 in 0.64 s, fallback=False, cache=miss"
+  "    0.1s  RC-1: submit a job, kill the worker process while the job runs",
+  "    0.4s    killed worker pid 8001 while the job was 'running'",
+  "    6.7s    worker healthy again after 6.3 s (restart count 1)",
+  "   75.5s    interrupted job final state: failed / worker_interrupted (68.7 s after the restart)",
+  "   77.6s    next job: succeeded in 2.1 s",
+  "   77.6s  RC-2: stop the database for 20 s",
+  "  102.5s    during the outage (2 samples): /units ['503'], /health/ready ['503'], slowest single call 5.02 s",
+  "  106.5s    readiness, sign-in and a forecast work again 3.8 s after the database restarted",
+  "  108.6s    job after the outage: succeeded in 2.1 s",
+  "  108.6s  RC-3: stop the forecast service; read a forecast on a cache miss",
+  "  109.8s    service down: HTTP 200 in 0.11 s, fallback=True, cache=miss",
+  "  122.1s    service back: HTTP 200 in 0.64 s, fallback=False, cache=miss"
  ]
 }

@@ -1,252 +1,252 @@
 creating load-test accounts ...
 measuring sign-in latency ...
 mixed workload: 20 clients, >= 600 s and >= 100 jobs
-      5 s  requests    142  jobs    0  failures 0
-     10 s  requests    215  jobs    2  failures 0
-     15 s  requests    307  jobs    3  failures 0
-     20 s  requests    397  jobs    4  failures 0
-     25 s  requests    496  jobs    5  failures 0
-     30 s  requests    561  jobs    6  failures 0
-     35 s  requests    655  jobs    6  failures 0
-     40 s  requests    743  jobs    8  failures 0
-     45 s  requests    827  jobs   10  failures 0
-     50 s  requests    903  jobs   10  failures 0
-     55 s  requests    982  jobs   10  failures 0
-     60 s  requests   1074  jobs   12  failures 0
-     65 s  requests   1162  jobs   13  failures 0
-     70 s  requests   1241  jobs   14  failures 0
-     75 s  requests   1320  jobs   16  failures 0
-     80 s  requests   1400  jobs   16  failures 0
-     85 s  requests   1497  jobs   18  failures 0
-     90 s  requests   1568  jobs   18  failures 0
-     95 s  requests   1646  jobs   18  failures 0
-    100 s  requests   1744  jobs   20  failures 0
-    105 s  requests   1827  jobs   20  failures 0
-    110 s  requests   1913  jobs   22  failures 0
-    115 s  requests   1997  jobs   22  failures 0
-    120 s  requests   2080  jobs   24  failures 0
-    125 s  requests   2181  jobs   24  failures 0
-    130 s  requests   2269  jobs   26  failures 0
-    135 s  requests   2345  jobs   26  failures 0
-    140 s  requests   2426  jobs   26  failures 0
-    145 s  requests   2506  jobs   28  failures 0
-    150 s  requests   2581  jobs   28  failures 0
-    155 s  requests   2671  jobs   30  failures 0
-    160 s  requests   2770  jobs   30  failures 0
-    165 s  requests   2872  jobs   32  failures 0
-    170 s  requests   2946  jobs   32  failures 0
-    175 s  requests   3024  jobs   34  failures 0
-    180 s  requests   3116  jobs   34  failures 0
-    185 s  requests   3208  jobs   35  failures 0
-    190 s  requests   3291  jobs   36  failures 0
-    195 s  requests   3386  jobs   37  failures 0
-    200 s  requests   3477  jobs   38  failures 0
-    205 s  requests   3551  jobs   39  failures 0
-    210 s  requests   3628  jobs   40  failures 0
-    215 s  requests   3719  jobs   40  failures 0
-    220 s  requests   3801  jobs   42  failures 0
-    225 s  requests   3897  jobs   42  failures 0
-    230 s  requests   3977  jobs   44  failures 0
-    235 s  requests   4050  jobs   44  failures 0
-    240 s  requests   4140  jobs   46  failures 0
-    245 s  requests   4229  jobs   46  failures 0
-    250 s  requests   4319  jobs   48  failures 0
-    255 s  requests   4414  jobs   48  failures 0
-    260 s  requests   4506  jobs   50  failures 0
-    265 s  requests   4589  jobs   50  failures 0
-    270 s  requests   4674  jobs   52  failures 0
-    275 s  requests   4760  jobs   52  failures 0
-    280 s  requests   4846  jobs   54  failures 0
-    285 s  requests   4925  jobs   55  failures 0
-    290 s  requests   4999  jobs   55  failures 0
-    295 s  requests   5081  jobs   57  failures 0
-    300 s  requests   5180  jobs   57  failures 0
-    305 s  requests   5266  jobs   58  failures 0
-    310 s  requests   5350  jobs   59  failures 0
-    315 s  requests   5437  jobs   59  failures 0
-    320 s  requests   5519  jobs   61  failures 0
-    325 s  requests   5596  jobs   61  failures 0
-    330 s  requests   5680  jobs   63  failures 0
-    335 s  requests   5763  jobs   63  failures 0
-    340 s  requests   5848  jobs   63  failures 0
-    345 s  requests   5935  jobs   65  failures 0
-    350 s  requests   6029  jobs   65  failures 0
-    355 s  requests   6113  jobs   67  failures 0
-    360 s  requests   6194  jobs   67  failures 0
-    365 s  requests   6291  jobs   69  failures 0
-    370 s  requests   6370  jobs   69  failures 0
-    375 s  requests   6462  jobs   70  failures 0
-    380 s  requests   6547  jobs   71  failures 0
-    385 s  requests   6631  jobs   72  failures 0
-    390 s  requests   6712  jobs   73  failures 0
-    395 s  requests   6821  jobs   75  failures 0
-    400 s  requests   6897  jobs   75  failures 0
-    405 s  requests   6988  jobs   76  failures 0
-    410 s  requests   7072  jobs   77  failures 0
-    415 s  requests   7151  jobs   78  failures 0
-    420 s  requests   7244  jobs   80  failures 0
-    425 s  requests   7336  jobs   80  failures 0
-    430 s  requests   7420  jobs   81  failures 0
-    435 s  requests   7502  jobs   82  failures 0
-    440 s  requests   7595  jobs   83  failures 0
-    445 s  requests   7674  jobs   84  failures 0
-    450 s  requests   7759  jobs   84  failures 0
-    455 s  requests   7850  jobs   86  failures 0
-    460 s  requests   7938  jobs   86  failures 0
-    465 s  requests   8019  jobs   87  failures 0
-    470 s  requests   8106  jobs   88  failures 0
-    475 s  requests   8195  jobs   89  failures 0
-    480 s  requests   8287  jobs   90  failures 0
-    485 s  requests   8378  jobs   91  failures 0
-    490 s  requests   8465  jobs   92  failures 0
-    495 s  requests   8562  jobs   92  failures 0
-    500 s  requests   8653  jobs   94  failures 0
-    505 s  requests   8739  jobs   94  failures 0
-    510 s  requests   8829  jobs   95  failures 0
-    515 s  requests   8905  jobs   96  failures 0
-    520 s  requests   8987  jobs   97  failures 0
-    525 s  requests   9070  jobs   98  failures 0
-    530 s  requests   9157  jobs   99  failures 0
-    535 s  requests   9241  jobs  100  failures 0
-    540 s  requests   9333  jobs  100  failures 0
-    545 s  requests   9421  jobs  102  failures 0
-    550 s  requests   9514  jobs  102  failures 0
-    555 s  requests   9586  jobs  104  failures 0
-    560 s  requests   9678  jobs  104  failures 0
-    565 s  requests   9770  jobs  105  failures 0
-    570 s  requests   9852  jobs  107  failures 0
-    575 s  requests   9946  jobs  107  failures 0
-    580 s  requests  10025  jobs  109  failures 0
-    585 s  requests  10110  jobs  109  failures 0
-    590 s  requests  10194  jobs  110  failures 0
-    595 s  requests  10286  jobs  111  failures 0
-    600 s  requests  10360  jobs  112  failures 0
+      5 s  requests    143  jobs    2  failures 0
+     10 s  requests    229  jobs    2  failures 0
+     15 s  requests    323  jobs    4  failures 0
+     20 s  requests    390  jobs    4  failures 0
+     25 s  requests    497  jobs    5  failures 0
+     30 s  requests    576  jobs    6  failures 0
+     35 s  requests    667  jobs    6  failures 0
+     40 s  requests    745  jobs    8  failures 0
+     45 s  requests    838  jobs    8  failures 0
+     50 s  requests    930  jobs   10  failures 0
+     55 s  requests   1015  jobs   10  failures 0
+     60 s  requests   1103  jobs   12  failures 0
+     65 s  requests   1185  jobs   12  failures 0
+     70 s  requests   1277  jobs   14  failures 0
+     75 s  requests   1349  jobs   14  failures 0
+     80 s  requests   1449  jobs   16  failures 0
+     85 s  requests   1531  jobs   16  failures 0
+     90 s  requests   1623  jobs   18  failures 0
+     95 s  requests   1717  jobs   18  failures 0
+    100 s  requests   1801  jobs   19  failures 0
+    105 s  requests   1885  jobs   20  failures 0
+    110 s  requests   1969  jobs   20  failures 0
+    115 s  requests   2050  jobs   22  failures 0
+    120 s  requests   2134  jobs   23  failures 0
+    125 s  requests   2221  jobs   23  failures 0
+    130 s  requests   2305  jobs   24  failures 0
+    135 s  requests   2392  jobs   25  failures 0
+    140 s  requests   2495  jobs   27  failures 0
+    145 s  requests   2580  jobs   27  failures 0
+    150 s  requests   2659  jobs   28  failures 0
+    155 s  requests   2755  jobs   29  failures 0
+    160 s  requests   2844  jobs   30  failures 0
+    165 s  requests   2915  jobs   31  failures 0
+    170 s  requests   3021  jobs   32  failures 0
+    175 s  requests   3105  jobs   33  failures 0
+    180 s  requests   3196  jobs   33  failures 0
+    185 s  requests   3278  jobs   35  failures 0
+    190 s  requests   3372  jobs   35  failures 0
+    195 s  requests   3453  jobs   37  failures 0
+    200 s  requests   3541  jobs   38  failures 0
+    205 s  requests   3629  jobs   38  failures 0
+    210 s  requests   3715  jobs   39  failures 0
+    215 s  requests   3809  jobs   41  failures 0
+    220 s  requests   3894  jobs   41  failures 0
+    225 s  requests   3979  jobs   42  failures 0
+    230 s  requests   4063  jobs   43  failures 0
+    235 s  requests   4160  jobs   43  failures 0
+    240 s  requests   4234  jobs   45  failures 0
+    245 s  requests   4323  jobs   46  failures 0
+    250 s  requests   4410  jobs   47  failures 0
+    255 s  requests   4491  jobs   47  failures 0
+    260 s  requests   4576  jobs   49  failures 0
+    265 s  requests   4675  jobs   49  failures 0
+    270 s  requests   4768  jobs   51  failures 0
+    275 s  requests   4853  jobs   51  failures 0
+    280 s  requests   4941  jobs   52  failures 0
+    285 s  requests   5028  jobs   53  failures 0
+    290 s  requests   5114  jobs   54  failures 0
+    295 s  requests   5207  jobs   55  failures 0
+    300 s  requests   5294  jobs   57  failures 0
+    305 s  requests   5375  jobs   57  failures 0
+    310 s  requests   5468  jobs   59  failures 0
+    315 s  requests   5557  jobs   60  failures 0
+    320 s  requests   5635  jobs   60  failures 0
+    325 s  requests   5724  jobs   62  failures 0
+    330 s  requests   5801  jobs   63  failures 0
+    335 s  requests   5904  jobs   64  failures 0
+    340 s  requests   5983  jobs   64  failures 0
+    345 s  requests   6078  jobs   66  failures 0
+    350 s  requests   6173  jobs   66  failures 0
+    355 s  requests   6262  jobs   68  failures 0
+    360 s  requests   6339  jobs   68  failures 0
+    365 s  requests   6443  jobs   69  failures 0
+    370 s  requests   6532  jobs   70  failures 0
+    375 s  requests   6622  jobs   71  failures 0
+    380 s  requests   6703  jobs   72  failures 0
+    385 s  requests   6789  jobs   73  failures 0
+    390 s  requests   6879  jobs   74  failures 0
+    395 s  requests   6969  jobs   74  failures 0
+    400 s  requests   7051  jobs   76  failures 0
+    405 s  requests   7141  jobs   77  failures 0
+    410 s  requests   7222  jobs   78  failures 0
+    415 s  requests   7308  jobs   79  failures 0
+    420 s  requests   7397  jobs   80  failures 0
+    425 s  requests   7490  jobs   81  failures 0
+    430 s  requests   7579  jobs   82  failures 0
+    435 s  requests   7675  jobs   83  failures 0
+    440 s  requests   7754  jobs   83  failures 0
+    445 s  requests   7849  jobs   84  failures 0
+    450 s  requests   7926  jobs   85  failures 0
+    455 s  requests   8019  jobs   86  failures 0
+    460 s  requests   8104  jobs   87  failures 0
+    465 s  requests   8182  jobs   87  failures 0
+    470 s  requests   8260  jobs   89  failures 0
+    475 s  requests   8358  jobs   90  failures 0
+    480 s  requests   8438  jobs   91  failures 0
+    485 s  requests   8523  jobs   91  failures 0
+    490 s  requests   8616  jobs   93  failures 0
+    495 s  requests   8692  jobs   93  failures 0
+    500 s  requests   8796  jobs   95  failures 0
+    505 s  requests   8885  jobs   95  failures 0
+    510 s  requests   8973  jobs   97  failures 0
+    515 s  requests   9057  jobs   97  failures 0
+    520 s  requests   9145  jobs   99  failures 0
+    525 s  requests   9230  jobs   99  failures 0
+    530 s  requests   9329  jobs  100  failures 0
+    535 s  requests   9412  jobs  101  failures 0
+    540 s  requests   9504  jobs  102  failures 0
+    545 s  requests   9589  jobs  103  failures 0
+    550 s  requests   9677  jobs  104  failures 0
+    555 s  requests   9757  jobs  105  failures 0
+    560 s  requests   9838  jobs  106  failures 0
+    565 s  requests   9938  jobs  106  failures 0
+    570 s  requests  10030  jobs  108  failures 0
+    575 s  requests  10108  jobs  108  failures 0
+    580 s  requests  10193  jobs  110  failures 0
+    585 s  requests  10288  jobs  110  failures 0
+    590 s  requests  10366  jobs  112  failures 0
+    595 s  requests  10449  jobs  113  failures 0
+    600 s  requests  10541  jobs  113  failures 0
 brief burst: 6 brief users for 180 s
-      5 s  requests     32  jobs    2  failures 0
-     10 s  requests     62  jobs    8  failures 0
-     15 s  requests     91  jobs   14  failures 0
-     20 s  requests    115  jobs   18  failures 0
-     25 s  requests    143  jobs   23  failures 0
-     30 s  requests    171  jobs   28  failures 0
-     35 s  requests    200  jobs   33  failures 0
-     40 s  requests    226  jobs   38  failures 0
-     45 s  requests    252  jobs   42  failures 0
-     50 s  requests    281  jobs   48  failures 0
-     55 s  requests    306  jobs   52  failures 0
-     60 s  requests    336  jobs   58  failures 0
-     65 s  requests    361  jobs   62  failures 0
-     70 s  requests    391  jobs   68  failures 0
-     75 s  requests    416  jobs   72  failures 0
-     80 s  requests    444  jobs   77  failures 0
-     85 s  requests    472  jobs   82  failures 0
-     90 s  requests    500  jobs   87  failures 0
-     95 s  requests    525  jobs   92  failures 0
-    100 s  requests    553  jobs   96  failures 0
-    105 s  requests    581  jobs  102  failures 0
-    110 s  requests    608  jobs  108  failures 0
-    115 s  requests    636  jobs  112  failures 0
-    120 s  requests    661  jobs  116  failures 0
-    125 s  requests    690  jobs  122  failures 0
-    130 s  requests    717  jobs  126  failures 0
-    135 s  requests    744  jobs  132  failures 0
-    140 s  requests    771  jobs  136  failures 0
-    145 s  requests    800  jobs  142  failures 0
-    150 s  requests    826  jobs  146  failures 0
-    155 s  requests    852  jobs  151  failures 0
-    160 s  requests    881  jobs  156  failures 0
-    165 s  requests    910  jobs  162  failures 0
-    170 s  requests    937  jobs  166  failures 0
-    175 s  requests    963  jobs  171  failures 0
-    180 s  requests    992  jobs  176  failures 0
+      5 s  requests     34  jobs    2  failures 0
+     10 s  requests     64  jobs    8  failures 0
+     15 s  requests     93  jobs   14  failures 0
+     20 s  requests    120  jobs   18  failures 0
+     25 s  requests    152  jobs   24  failures 0
+     30 s  requests    177  jobs   28  failures 0
+     35 s  requests    206  jobs   32  failures 0
+     40 s  requests    235  jobs   38  failures 0
+     45 s  requests    264  jobs   42  failures 0
+     50 s  requests    292  jobs   48  failures 0
+     55 s  requests    320  jobs   52  failures 0
+     60 s  requests    349  jobs   58  failures 0
+     65 s  requests    375  jobs   62  failures 0
+     70 s  requests    404  jobs   68  failures 0
+     75 s  requests    430  jobs   73  failures 0
+     80 s  requests    458  jobs   78  failures 0
+     85 s  requests    483  jobs   82  failures 0
+     90 s  requests    513  jobs   88  failures 0
+     95 s  requests    538  jobs   92  failures 0
+    100 s  requests    565  jobs   98  failures 0
+    105 s  requests    592  jobs  102  failures 0
+    110 s  requests    621  jobs  108  failures 0
+    115 s  requests    648  jobs  112  failures 0
+    120 s  requests    673  jobs  116  failures 0
+    125 s  requests    703  jobs  122  failures 0
+    130 s  requests    730  jobs  127  failures 0
+    135 s  requests    758  jobs  132  failures 0
+    140 s  requests    785  jobs  138  failures 0
+    145 s  requests    812  jobs  142  failures 0
+    150 s  requests    839  jobs  147  failures 0
+    155 s  requests    868  jobs  152  failures 0
+    160 s  requests    893  jobs  156  failures 0
+    165 s  requests    922  jobs  162  failures 0
+    170 s  requests    948  jobs  167  failures 0
+    175 s  requests    976  jobs  172  failures 0
+    180 s  requests   1002  jobs  177  failures 0
 {
   "sign_in": {
     "n": 20,
-    "p50_ms": 191,
-    "p95_ms": 211,
-    "max_ms": 285
+    "p50_ms": 106,
+    "p95_ms": 135,
+    "max_ms": 286
   },
   "mixed": {
-    "requests": 10364,
+    "requests": 10542,
     "technical_failures": 0,
     "technical_failure_rate": 0.0,
     "refusals": {},
     "classes": {
       "dashboard": {
-        "n": 9368,
-        "p50_ms": 9,
-        "p95_ms": 52,
-        "p99_ms": 58,
-        "max_ms": 394,
-        "mean_ms": 20
+        "n": 9548,
+        "p50_ms": 5,
+        "p95_ms": 10,
+        "p99_ms": 48,
+        "max_ms": 291,
+        "mean_ms": 7
       },
       "forecast_hit": {
-        "n": 493,
-        "p50_ms": 12,
-        "p95_ms": 53,
-        "p99_ms": 58,
-        "max_ms": 76,
-        "mean_ms": 17
+        "n": 501,
+        "p50_ms": 8,
+        "p95_ms": 49,
+        "p99_ms": 52,
+        "max_ms": 59,
+        "mean_ms": 13
       },
       "forecast_miss": {
-        "n": 31,
-        "p50_ms": 849,
-        "p95_ms": 2673,
-        "p99_ms": 2909,
-        "max_ms": 2909,
-        "mean_ms": 1395
+        "n": 24,
+        "p50_ms": 360,
+        "p95_ms": 1415,
+        "p99_ms": 1466,
+        "max_ms": 1466,
+        "mean_ms": 515
       },
       "job_status": {
-        "n": 339,
-        "p50_ms": 9,
-        "p95_ms": 30,
-        "p99_ms": 53,
-        "max_ms": 59,
-        "mean_ms": 12
+        "n": 335,
+        "p50_ms": 5,
+        "p95_ms": 45,
+        "p99_ms": 49,
+        "max_ms": 53,
+        "mean_ms": 9
       },
       "submit_ack": {
-        "n": 113,
-        "p50_ms": 20,
-        "p95_ms": 64,
-        "p99_ms": 214,
-        "max_ms": 215,
-        "mean_ms": 28
+        "n": 114,
+        "p50_ms": 12,
+        "p95_ms": 54,
+        "p99_ms": 92,
+        "max_ms": 121,
+        "mean_ms": 19
       }
     },
     "jobs": {
-      "finished": 113,
+      "finished": 114,
       "outcomes": {
-        "succeeded": 113
+        "succeeded": 114
       },
-      "end_to_end_p50_s": 3.05,
-      "end_to_end_p95_s": 3.1,
-      "end_to_end_max_s": 5.32
+      "end_to_end_p50_s": 3.03,
+      "end_to_end_p95_s": 3.08,
+      "end_to_end_max_s": 4.2
     },
     "sample_errors": [],
-    "duration_s": 602
+    "duration_s": 601
   },
   "burst": {
-    "requests": 1001,
+    "requests": 1008,
     "technical_failures": 0,
     "technical_failure_rate": 0.0,
     "refusals": {
-      "assistant_busy": 109
+      "assistant_busy": 133
     },
     "classes": {
       "job_status": {
-        "n": 706,
-        "p50_ms": 9,
-        "p95_ms": 16,
-        "p99_ms": 51,
-        "max_ms": 60,
-        "mean_ms": 11
+        "n": 689,
+        "p50_ms": 6,
+        "p95_ms": 46,
+        "p99_ms": 49,
+        "max_ms": 54,
+        "mean_ms": 9
       },
       "submit_ack": {
-        "n": 289,
-        "p50_ms": 13,
-        "p95_ms": 55,
-        "p99_ms": 57,
+        "n": 313,
+        "p50_ms": 8,
+        "p95_ms": 51,
+        "p99_ms": 55,
         "max_ms": 60,
-        "mean_ms": 19
+        "mean_ms": 16
       }
     },
     "jobs": {
@@ -254,9 +254,9 @@ brief burst: 6 brief users for 180 s
       "outcomes": {
         "succeeded": 180
       },
-      "end_to_end_p50_s": 4.06,
-      "end_to_end_p95_s": 4.11,
-      "end_to_end_max_s": 5.17
+      "end_to_end_p50_s": 4.04,
+      "end_to_end_p95_s": 4.12,
+      "end_to_end_max_s": 5.12
     },
     "sample_errors": [],
     "duration_s": 183

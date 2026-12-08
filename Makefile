@@ -58,7 +58,7 @@ check-networks: ## verify container network membership against the architecture 
 	python3 scripts/check_networks.py
 
 egress-test: ## from inside every running container, check that the internet is unreachable (F.3)
-	RFA_HTTPS_PORT=$(PORT) scripts/egress_test.sh $(EGRESS_PROBE_IMAGE)
+	RFA_HTTPS_PORT=$(PORT) scripts/egress_test.sh $(or $(EGRESS_PROBE_IMAGE),$(if $(OFFLINE),rfa-local/nginx:1.24.0-noble))
 
 verify-mac: ## Mac with Docker Desktop + Ollama: official images, all stack tests, then the real-model evaluation (~1 h)
 	scripts/verify_on_mac.sh $(VERIFY_ARGS)

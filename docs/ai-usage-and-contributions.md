@@ -67,9 +67,22 @@ modify every component. The work was divided as follows.
 | Publication and CI | Created the GitHub repository and chose what the commits show *(author to confirm)* | Wrote `Publish to GitHub.command`; read the CI result |
 | VALIDATION.md and the updated report | Reviews, edits and owns the text *(author to confirm)* | Drafted them from the raw results |
 
-Where the AI was wrong in this phase: its first recovery-drill script read the API's readiness through the edge,
-which serves the web app for that path, and then summed two calls when timing a sample. Both runs are kept in
-`eval/results/validation/` with notes, and the criteria did not change.
+| Diagnosis of the real-model run | Ran `Collect real-model answers.command` to export the run's answers *(author to confirm)* | Read every answer, found that the model refused answerable questions by its own choice, traced it to prompt v4, rescored the run after two scoring fixes and added the labelled exploratory prompt v5 |
+
+Where the AI was wrong in this phase, each found by a run and recorded in `docs/testing.md`:
+
+- Its first recovery-drill script read the API's readiness through the edge, which serves the web app for that
+  path, and then summed two calls when timing a sample. Both runs are kept in `eval/results/validation/` with
+  notes, and the criteria did not change.
+- Its Mac script started the real-model evaluation before the re-embedded snapshot's forecasts were calibrated, so
+  half the answers used the fallback forecast; and the Compose file it wrote let OpenBLAS start a thread per visible
+  CPU under a 2-CPU quota, which made the forecast service up to 5.4 times slower on the Mac.
+- Its evaluation harness compared versioned evidence ids, which hid every re-embedded card from recall@5, and read
+  the unit code "U20" as a number, which failed two correct refusals. Run 2 was rescored from the same answers, and
+  both scores are reported (`eval/PREREGISTRATION.md`, section 5).
+- Prompt v4, which it wrote in November, never names the `answered` status; with the real model this is the most
+  likely cause of the low answer coverage. The pre-registration forbids changing the prompt after a result, so the
+  fix (prompt v5) is only an exploratory run.
 
 ## Data and privacy
 
