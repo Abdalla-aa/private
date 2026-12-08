@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!DOCTYPE coverage SYSTEM "http://cobertura.sourceforge.net/xml/coverage-04.dtd">
-<coverage lines-valid="689" lines-covered="586" line-rate="0.8504999999999999" branches-valid="766" branches-covered="574" branch-rate="0.7493000000000001" timestamp="1796699217116" complexity="0" version="0.1">
+<coverage lines-valid="689" lines-covered="586" line-rate="0.8504999999999999" branches-valid="766" branches-covered="574" branch-rate="0.7493000000000001" timestamp="1796729597406" complexity="0" version="0.1">
   <sources>
     <source>/home/claude/work/rfa/frontend</source>
   </sources>

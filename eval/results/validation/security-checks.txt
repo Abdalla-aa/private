@@ -15,6 +15,6 @@ PASS  Database: tables with forced row-level security -> 16
 PASS  Repository: pip-audit (backend) -> No known vulnerabilities found
 PASS  Repository: pip-audit (forecast) -> No known vulnerabilities found
 PASS  Repository: pnpm audit (production dependencies) -> No known vulnerabilities found
-PASS  Repository: secret scan of tracked files -> secret scan passed: 359 tracked files, 8 patterns, no findings
+PASS  Repository: secret scan of tracked files -> secret scan passed: 398 tracked files, 8 patterns, no findings
 PASS  Repository: container network plan (F.3) -> network check passed: 17 networks, 14 services
 PASS  Network: internal containers cannot reach the internet -> 5 pass, 0 fail

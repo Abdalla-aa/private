@@ -1,7 +1,8 @@
 warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
 ........................................................................ [ 33%]
 ........................................................................ [ 66%]
-........................................................................ [100%]
+........................................................................ [ 99%]
+..                                                                       [100%]
 =============================== warnings summary ===============================
 tests/integration/test_api_assistant.py::test_forecast_view_from_prewarmed_cache
   /home/claude/work/rfa/backend/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
@@ -20,7 +21,7 @@ rfa/ai/factory.py                 13     13      4      0     0%
 rfa/ai/llm.py                    131      9     24      6    90%
 rfa/ai/prompt.py                  96     12     24      3    82%
 rfa/ai/retrieval.py              111      3     32      4    95%
-rfa/ai/validator.py              121      1     42      2    98%
+rfa/ai/validator.py              124      2     42      2    98%
 rfa/api/app.py                   118      9      8      1    92%
 rfa/api/deps.py                   33      0      6      0   100%
 rfa/api/routers/admin.py          46      2      0      0    96%
@@ -60,9 +61,9 @@ rfa/services/readiness.py         43      3     10      3    89%
 rfa/worker/main.py                55     55     12      0     0%
 rfa/worker/processor.py          191     12     24      2    93%
 ----------------------------------------------------------------
-TOTAL                           3803    458    670     85    86%
+TOTAL                           3806    459    670     85    86%
 
 10 empty files skipped.
 Coverage XML written to file ../eval/results/validation/coverage-backend.xml
 Coverage JSON written to file ../eval/results/validation/coverage-backend.json
-216 passed, 1 warning in 26.66s
+218 passed, 1 warning in 38.92s

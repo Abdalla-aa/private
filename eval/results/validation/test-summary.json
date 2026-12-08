@@ -2,11 +2,11 @@
  "suites": [
   {
    "suite": "Backend unit",
-   "run": 122,
-   "passed": 122,
+   "run": 124,
+   "passed": 124,
    "failed": 0,
    "skipped": 0,
-   "seconds": 1.8,
+   "seconds": 2.8,
    "failures": [],
    "file": "junit-backend.xml"
   },
@@ -16,7 +16,7 @@
    "passed": 94,
    "failed": 0,
    "skipped": 0,
-   "seconds": 23.1,
+   "seconds": 33.8,
    "failures": [],
    "file": "junit-backend.xml"
   },
@@ -26,7 +26,7 @@
    "passed": 23,
    "failed": 0,
    "skipped": 0,
-   "seconds": 7.9,
+   "seconds": 10.3,
    "failures": [],
    "file": "junit-forecast.xml"
   },
@@ -36,7 +36,7 @@
    "passed": 64,
    "failed": 0,
    "skipped": 0,
-   "seconds": 4.7,
+   "seconds": 6.0,
    "failures": [],
    "file": "junit-web.xml"
   },
@@ -46,7 +46,7 @@
    "passed": 18,
    "failed": 0,
    "skipped": 0,
-   "seconds": 40.3,
+   "seconds": 51.9,
    "failures": [],
    "file": "junit-e2e.xml"
   },
@@ -56,19 +56,19 @@
    "passed": 23,
    "failed": 0,
    "skipped": 0,
-   "seconds": 7.1,
+   "seconds": 7.4,
    "failures": [],
    "file": "junit-smoke.xml"
   }
  ],
  "total": {
-  "run": 344,
-  "passed": 344,
+  "run": 346,
+  "passed": 346,
   "failed": 0,
   "skipped": 0
  },
  "coverage": {
-  "Backend": "85.9% lines and branches (88.0% lines, 74.2% branches)",
+  "Backend": "85.9% lines and branches (87.9% lines, 74.2% branches)",
   "Forecast service": "91.2% lines and branches (93.0% lines, 81.6% branches)",
   "Web app (Vitest)": "85.0% lines, 83.1% statements, 74.9% branches"
  }

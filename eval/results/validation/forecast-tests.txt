@@ -24,4 +24,4 @@ rfa_forecast/models.py       123      3     28      4    95%
 TOTAL                        213     15     38      5    91%
 Coverage XML written to file ../eval/results/validation/coverage-forecast.xml
 Coverage JSON written to file ../eval/results/validation/coverage-forecast.json
-23 passed, 3 warnings in 9.46s
+23 passed, 3 warnings in 19.78s
