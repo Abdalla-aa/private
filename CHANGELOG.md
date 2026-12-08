@@ -38,6 +38,10 @@ The validation deliverable: [VALIDATION.md](VALIDATION.md), with the evidence th
   thread per visible CPU slowed calibration and pre-warm up to 5.4 times on an 8-CPU Docker VM.
 - Evaluation harness: recall@5 compares evidence ids without the version suffix, and unit codes such as U20 are no
   longer read as numbers.
+- Output check 4 counts every letter, whatever its script: Arabic answers from the real model that switched to
+  Chinese passed it, because only Arabic and Latin letters were counted.
+- `make verify-mac` loads the chat model with the worker's context size, so the first timed question no longer
+  waits for Ollama to reload it.
 
 ## [1.0.0] - 2026-11-19
 

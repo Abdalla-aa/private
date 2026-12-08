@@ -311,9 +311,11 @@ if [ "$SKIP_MODEL" = no ]; then
   step container-reaches-ollama yes container_reaches_ollama
 
   # Load both models now and keep them loaded, so the first questions are not timed with the model load.
+  # Load the chat model with the worker's context size (num_ctx 4096): Ollama reloads a model when a request asks
+  # for another context, and runs 2 and 3 paid that reload on the first timed question (the smoke test).
   warm_up() {
     curl -fsS -m 300 "$OLLAMA_URL/api/generate" -d "{\"model\": \"$CHAT_MODEL\", \"prompt\": \"Reply OK\",
-      \"stream\": false, \"keep_alive\": \"60m\", \"options\": {\"num_predict\": 4}}" >/dev/null &&
+      \"stream\": false, \"keep_alive\": \"60m\", \"options\": {\"num_predict\": 4, \"num_ctx\": 4096}}" >/dev/null &&
       curl -fsS -m 300 "$OLLAMA_URL/api/embed" -d "{\"model\": \"$EMBED_MODEL\", \"input\": [\"warm up\"],
       \"keep_alive\": \"60m\"}" >/dev/null && echo "both models loaded"
   }
@@ -367,7 +369,7 @@ if [ "$SKIP_MODEL" = no ]; then
       state=$(docker compose exec -T db psql -U postgres -d rfa -At -c "$query" 2>/dev/null || true)
       read -r rows units warm <<<"${state:-0 1 0}"
       if [ "${rows:-0}" -eq 12 ] && [ "${warm:-0}" -ge "${units:-1}" ]; then
-        echo "current snapshot calibrated (12 horizons) and pre-warmed ($warm of $units units) after $((i * 10)) s"
+        echo "current snapshot calibrated (12 horizons) and pre-warmed ($warm of $units units) after $(((i - 1) * 10)) s"
         docker compose exec -T db psql -U postgres -d rfa -At -c "$stats" | sed 's/^/  /'
         docker compose logs --no-color scheduler 2>/dev/null | grep -E '"(calibration|prewarm)' | tail -4 | cut -c1-300
         sleep 15 # let requests the pre-warm abandoned finish before the timed questions start

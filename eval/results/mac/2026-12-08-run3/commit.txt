@@ -1,0 +1,2 @@
+commit 8729bfdb75ab441ebc0e9d1292bc9bf733daa48c (2026-12-08T07:03:23+04:00) Real-model run 2: fix the defects it exposed, keep its results, add an exploratory prompt v5
+make verify-mac exit 0 after 14 min

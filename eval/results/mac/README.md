@@ -14,6 +14,7 @@ Ollama 0.40.19 runs on the Mac itself and uses the GPU through Metal; the contai
 | --- | --- | --- |
 | [2026-12-07-run1](2026-12-07-run1/) | `a84c284` | Stopped at the image build after 4 min: the VM's resolver failed during `uv sync` (`logs/build.log`). No test ran. |
 | [2026-12-07-run2](2026-12-07-run2/) | `3538385` | Completed in 17 min. Phase A passed; held-out retrieval passed with bge-m3; assistant gates failed on answer coverage. Four defects found (forecast readiness, BLAS threads, two scoring defects). |
+| [2026-12-08-run3](2026-12-08-run3/) | `8729bfd` | Completed in 14 min with the four defects fixed: no fallback forecasts, and calibration and pre-warm took 7.5 s and 2.7 s instead of 62.1 s and 300 s. Coverage still failed; an Arabic refusal that switched to Chinese exposed a fifth defect, in output check 4. Includes the exploratory prompt-v5 run. |
 
 What each run folder holds:
 

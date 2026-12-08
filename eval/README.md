@@ -88,7 +88,11 @@ apart:
 python eval/rescore.py --run eval/results/mac/2026-12-07-run2/assistant_eval_qwen.json \
     --answers eval/results/mac/2026-12-07-run2/real-model-answers.csv --out eval/results/mac/2026-12-07-run2/rescored
 python eval/ollama_latency.py eval/results/mac/2026-12-07-run2/ollama-server.log.gz --since 23:51:40 --until 23:55:00
+backend/.venv/bin/python eval/replay_script_check.py eval/results/mac/2026-12-08-run3/real-model-answers.csv
 ```
+
+`replay_script_check.py` runs the product's current script check (check 4) over a run's stored summaries; it
+showed which real-model answers the fixed check rejects (section 5 of the pre-registration).
 
 ## Load test
 

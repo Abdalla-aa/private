@@ -71,6 +71,7 @@ Compose stack and the smoke test exercise instead.
 | Same | The forecast service ran one OpenBLAS thread per visible CPU (8) under a 2-CPU quota: calibration 62.1 s and pre-warm 300 s on the Mac against 38.7 s and 55.7 s on a 2-vCPU sandbox; a 0.5-CPU quota with 2 threads doubled both in a sandbox test | One BLAS/OpenMP thread per process in every service (`compose.yaml`) |
 | Same (evaluation harness) | Recall@5 compared versioned evidence ids, so cards re-embedded with bge-m3 (`@v2`) never matched the gold (`@v1`) | Ids compared without the version suffix; run 2 rescored (`eval/rescore.py`): 12.5 % -> 100 % EN, 4.2 % -> 91.7 % AR |
 | Same (evaluation harness) | The number reader took the unit code "U20" for a number and failed a correct refusal in each language | Unit codes, aliases and forecast value names are skipped, as in the product's check 8; adversarial 4/5 -> 5/5 on rescoring |
+| Mac validation run 3 | Check 4 (script share) counted only Arabic and Latin letters, so Arabic refusals that switched to Chinese after two words ("لا يوجد足夠的证据...") passed as 100 % Arabic: 9 of 50 Arabic answers in run 2 and 10 in run 3 | Every letter counts (`validator.script_ok`); regression cases replay the real output; `eval/replay_script_check.py` shows the fixed check rejects exactly those 19 summaries and no other |
 
 ## AI evaluation results
 

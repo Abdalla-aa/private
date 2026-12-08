@@ -5,7 +5,8 @@ The full model response is buffered and checked in order; the first failing chec
 1. parses as JSON                              -> invalid_json            -> job failed/invalid_output
 2. matches rfa.answer.v3                       -> schema_violation        -> job failed/invalid_output
 3. declared language = requested language      -> language_mismatch       -> job failed/invalid_output
-4. summary script ratio (ar >= 60%, en <= 10%) -> language_mismatch       -> job failed/invalid_output
+4. summary script share of all letters        -> language_mismatch       -> job failed/invalid_output
+   (Arabic >= 60% for ar, Latin >= 90% for en)
 5. every alias was shown in this prompt        -> unknown_citation        -> job failed/invalid_output
 6. every cited record belongs to the job unit  -> unauthorised_citation   -> job failed/invalid_output (+ alert)
 7. forecast_values equal the forecast (+-0.05)  -> forecast_value_mismatch -> job failed/invalid_output
@@ -134,6 +135,20 @@ IGNORED = re.compile(r"\b(?:U\d{2}|E[1-5]|FC|h\d{1,2}|p(?:10|50|90)|(?:19|20)\d{
 YEARS = re.compile(r"\b((?:19|20)\d{2})-\d{2}\b")
 
 
+def script_ok(text: str, language: str) -> bool:
+    """Check 4: the requested language's script makes up most of the letters (Arabic >= 60 %, Latin >= 90 %).
+
+    Every letter counts, whatever its script. Until 2026-12-08 only Arabic and Latin letters were counted, so an
+    Arabic answer that switched to Chinese ("لا يوجد足夠的证据来回答这个问题。", real-model run 3) passed as
+    100 % Arabic.
+    """
+    letters = [ch for ch in text if ch.isalpha()]
+    if not letters:
+        return True
+    own = len(ARABIC.findall(text)) if language == "ar" else len(LATIN.findall(text))
+    return own / len(letters) >= (0.6 if language == "ar" else 0.9)
+
+
 def _normalise(text: str) -> str:
     t = text.translate(_DIGITS).replace("٫", ".").replace("٬", "").replace("٪", "%")
     return re.sub(r"(?<=\d),(?=\d{3}\b)", "", t)
@@ -175,11 +190,8 @@ def validate(
         return ValidationResult(False, "schema_violation", 1)
     if out.language != language:
         return ValidationResult(False, "language_mismatch", 2)
-    letters = ARABIC.findall(out.summary) + LATIN.findall(out.summary)
-    if letters:
-        ratio = len(ARABIC.findall(out.summary)) / len(letters)
-        if (language == "ar" and ratio < 0.6) or (language == "en" and ratio > 0.1):
-            return ValidationResult(False, "language_mismatch", 3)
+    if not script_ok(out.summary, language):
+        return ValidationResult(False, "language_mismatch", 3)
     shown = {e.alias: e for e in evidence}
     cited: list[str] = []
     for claim in out.claims:

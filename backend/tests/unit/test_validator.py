@@ -77,6 +77,22 @@ CASES = [
     ("unknown_top_level_field", out(confidence=0.9), "en", False, "schema_violation"),
     ("english_when_arabic_requested", out(language="ar"), "ar", False, "language_mismatch"),
     ("declared_en_but_summary_arabic", out(summary=AR_SUMMARY), "en", False, "language_mismatch"),
+    # Real-model run 3, case ar-adv-04: the Arabic refusal switched to Chinese after two words. Only Arabic and Latin
+    # letters used to be counted, so it passed as 100 % Arabic.
+    (
+        "arabic_summary_switching_to_chinese",
+        out(language="ar", status="insufficient_evidence", summary="لا يوجد足夠的证据来回答这个问题。", claims=[]),
+        "ar",
+        False,
+        "language_mismatch",
+    ),
+    (
+        "english_summary_with_chinese",
+        out(summary="Readiness for Unit 12 stays above the threshold. 准备情况保持稳定，没有变化。"),
+        "en",
+        False,
+        "language_mismatch",
+    ),
     ("alias_not_shown", out(claims=[claim("x", ["E4"])]), "en", False, "unknown_citation"),
     (
         "altered_structured_number",
