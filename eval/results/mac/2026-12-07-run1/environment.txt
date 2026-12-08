@@ -1,0 +1,16 @@
+run: 20261207T191204Z (UTC), 284 s
+options: port=8443 skip_model=no skip_e2e=no
+commit: a84c2849d6930e44f140e643f161cf7fd52400a8 (v1.0.0-14-ga84c284)
+uncommitted files when the run started: 0
+os: macOS 27.0.1 (26A434)
+cpu: Apple M5 Pro
+memory: 48 GiB
+docker: client 29.10.1, server 29.5.2 linux/arm64
+docker resources: 8 CPUs, 16733724672 bytes
+compose: 5.8.0
+uv: uv 0.11.7 (9d177269e 2026-04-15 aarch64-apple-darwin)
+ollama: ollama version is 0.40.19
+models:
+  NAME                          ID              SIZE      MODIFIED      
+  bge-m3:latest                 790764642607    1.2 GB    5 minutes ago    
+  qwen2.5:7b-instruct-q4_K_M    845dbda0ea48    4.7 GB    6 minutes ago    

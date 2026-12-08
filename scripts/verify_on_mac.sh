@@ -4,6 +4,7 @@
 #   scripts/verify_on_mac.sh                # both phases, about 45-75 minutes (most of it the 100-case evaluation)
 #   scripts/verify_on_mac.sh --skip-model   # phase A only
 #   scripts/verify_on_mac.sh --skip-e2e     # no browser tests (saves the Chromium download)
+#   scripts/verify_on_mac.sh --skip-exploratory  # no exploratory prompt-v5 run after the evaluation
 #   scripts/verify_on_mac.sh --yes          # do not ask before removing an existing RFA stack and its data
 #   PORT=9443 scripts/verify_on_mac.sh      # another HTTPS port for the edge (default 8443)
 #
@@ -13,7 +14,8 @@
 # Phase B, real models: Ollama on this machine serves qwen2.5:7b-instruct-q4_K_M and bge-m3 (on the Mac's GPU).
 #   deploy/verify/compose.host-ollama.yaml points the worker, scheduler and tools at it; the scheduler re-embeds the
 #   evidence with bge-m3 when it restarts. Then the held-out retrieval test with bge-m3, the smoke test again and the
-#   100-case assistant evaluation.
+#   100-case assistant evaluation (prompt v4, pre-registered), then the same cases with prompt v5 as a labelled
+#   exploratory run. The held-out set runs once per embedder: a result already committed is reported, not re-run.
 #
 # Everything is written to .dev/verify/<UTC time>/ and packed as .dev/verify/rfa-verify-<UTC time>.tar.gz, after a
 # check that no password or key from secrets/ is inside. Send that file back. The stack keeps running afterwards
@@ -34,11 +36,13 @@ PROBE_IMAGE="curlimages/curl:8.23.0"
 OVERRIDE="deploy/verify/compose.host-ollama.yaml"
 SKIP_MODEL=no
 SKIP_E2E=no
+SKIP_EXPLORATORY=no
 ASSUME_YES=no
 for arg in "$@"; do
   case "$arg" in
     --skip-model) SKIP_MODEL=yes ;;
     --skip-e2e) SKIP_E2E=yes ;;
+    --skip-exploratory) SKIP_EXPLORATORY=yes ;;
     --yes | -y) ASSUME_YES=yes ;;
     -h | --help) sed -n '2,20p' "$0"; exit 0 ;;
     *) echo "unknown option: $arg (see --help)" >&2; exit 2 ;;
@@ -114,8 +118,10 @@ collect() {
   } >"$OUT/images.txt"
   docker compose ps -a >"$OUT/compose-ps.txt" 2>&1 || true
   docker compose logs --no-color --tail=400 >"$OUT/container-logs.txt" 2>&1 || true
-  for f in assistant_eval_qwen.json assistant_eval_qwen.md; do
-    [ -f "eval/results/$f" ] && cp "eval/results/$f" "$OUT/"
+  for f in assistant_eval_qwen assistant_eval_qwen_v5_exploratory; do
+    for ext in json md; do
+      [ -f "eval/results/$f.$ext" ] && cp "eval/results/$f.$ext" "$OUT/"
+    done
   done
   {
     echo "# RFA verification run $STAMP"
@@ -130,9 +136,15 @@ collect() {
     done
     if [ -f "$OUT/assistant_eval_qwen.md" ]; then
       echo
-      echo "## Assistant evaluation with the real model"
+      echo "## Assistant evaluation with the real model (prompt v4, pre-registered)"
       echo
       sed -n '1,40p' "$OUT/assistant_eval_qwen.md"
+    fi
+    if [ -f "$OUT/assistant_eval_qwen_v5_exploratory.md" ]; then
+      echo
+      echo "## Exploratory: the same cases with prompt v5 (not pre-registered, no gate)"
+      echo
+      sed -n '1,40p' "$OUT/assistant_eval_qwen_v5_exploratory.md"
     fi
   } >"$OUT/summary.md"
 }
@@ -265,8 +277,20 @@ browser_tests() {
       --evidence-dir "$OUT/e2e")
 }
 [ "$SKIP_E2E" = yes ] || step browser-tests no browser_tests
-heldout() { backend/.venv/bin/python eval/heldout/heldout_eval.py --results-dir "$OUT/heldout"; }
-step heldout-hashing no heldout
+# The held-out set runs once per embedder (eval/PREREGISTRATION.md). When the repository already holds the result
+# for an embedder, the step copies that committed result into this run's folder instead of running the set again.
+heldout() {
+  local committed="eval/results/heldout/retrieval-$1.json"
+  if [ -f "$committed" ]; then
+    mkdir -p "$OUT/heldout"
+    cp "$committed" "${committed%.json}.md" "$OUT/heldout/"
+    echo "not run again: $committed is committed (commit $(git log -1 --format=%h -- "$committed")); the held-out"
+    echo "set runs once per embedder, so this run reports that result"
+    return 0
+  fi
+  backend/.venv/bin/python eval/heldout/heldout_eval.py --results-dir "$OUT/heldout"
+}
+step heldout-hashing no heldout hashing-1024
 
 # ------------------------------------------------------------------ phase B: real models through host Ollama
 if [ "$SKIP_MODEL" = no ]; then
@@ -322,13 +346,87 @@ if [ "$SKIP_MODEL" = no ]; then
     return 1
   }
   step reembed-with-bge-m3 yes wait_for_reembedding
-  step heldout-bge-m3 no heldout
+
+  # Re-embedding publishes a new snapshot, which the scheduler then calibrates and pre-warms (one forecast per unit).
+  # Until both are done, forecasts fall back to the seasonal-naive stand-in, and the pre-warm keeps the forecast
+  # service busy. The first real-model run (2026-12-07) started the evaluation 30 s after the re-embedding, so 50 of
+  # its 101 jobs used the fallback (defect recorded in docs/testing.md). Wait for both, then show how long they took.
+  wait_for_forecasts() {
+    local query="SELECT (SELECT count(*) FROM forecast_calibration c JOIN data_snapshot d
+          ON d.snapshot_version = c.snapshot_version AND d.is_current) || ' ' ||
+        (SELECT count(DISTINCT r.unit_id) FROM readiness_monthly r JOIN data_snapshot d
+          ON d.snapshot_version = r.snapshot_version AND d.is_current JOIN unit u ON u.id = r.unit_id AND u.is_active)
+        || ' ' || (SELECT count(DISTINCT f.unit_id) FROM forecast_run f JOIN data_snapshot d
+          ON d.snapshot_version = f.snapshot_version AND d.is_current WHERE NOT f.fallback)"
+    local stats="SELECT d.snapshot_version || ': ' || count(*) || ' forecasts, duration p50 ' ||
+        percentile_cont(0.5) WITHIN GROUP (ORDER BY f.duration_ms)::int || ' ms, max ' || max(f.duration_ms) || ' ms'
+        FROM forecast_run f JOIN data_snapshot d ON d.snapshot_version = f.snapshot_version
+        WHERE NOT f.fallback GROUP BY d.snapshot_version ORDER BY 1"
+    local i state rows units warm
+    for i in $(seq 1 180); do
+      state=$(docker compose exec -T db psql -U postgres -d rfa -At -c "$query" 2>/dev/null || true)
+      read -r rows units warm <<<"${state:-0 1 0}"
+      if [ "${rows:-0}" -eq 12 ] && [ "${warm:-0}" -ge "${units:-1}" ]; then
+        echo "current snapshot calibrated (12 horizons) and pre-warmed ($warm of $units units) after $((i * 10)) s"
+        docker compose exec -T db psql -U postgres -d rfa -At -c "$stats" | sed 's/^/  /'
+        docker compose logs --no-color scheduler 2>/dev/null | grep -E '"(calibration|prewarm)' | tail -4 | cut -c1-300
+        sleep 15 # let requests the pre-warm abandoned finish before the timed questions start
+        return 0
+      fi
+      [ $((i % 6)) -eq 0 ] && echo "waiting for calibration and pre-warm ($((i * 10)) s): calibration rows $rows of 12, units $warm of $units"
+      sleep 10
+    done
+    echo "not calibrated and pre-warmed after 30 min; scheduler log:"
+    docker compose logs --no-color --tail=40 scheduler
+    return 1
+  }
+  step forecasts-ready yes wait_for_forecasts
+  step heldout-bge-m3 no heldout bge-m3
   step smoke-real-model no make smoke PORT="$PORT"
   assistant_eval() {
     (cd backend && uv run --frozen python ../eval/assistant_eval.py --base-url "https://localhost:$PORT" \
       --out assistant_eval_qwen)
   }
   step assistant-eval-real-model no assistant_eval
+
+  # Exploratory, not pre-registered: the same 100 cases with prompt v5 (the answer format and the meaning of each
+  # status written out). Its numbers are reported apart and count towards no gate (VALIDATION.md 3.4). The worker
+  # is recreated with RFA_PROMPT_VERSION=v5 for this step only and set back to v4 afterwards.
+  exploratory_v5() {
+    local rc=0
+    RFA_PROMPT_VERSION=v5 RFA_HTTPS_PORT="$PORT" docker compose up -d --wait --no-deps worker || return 1
+    docker compose exec -T worker printenv RFA_PROMPT_VERSION | grep -qx v5 || { echo "worker is not on v5"; return 1; }
+    (cd backend && uv run --frozen python ../eval/assistant_eval.py --base-url "https://localhost:$PORT" \
+      --out assistant_eval_qwen_v5_exploratory \
+      --note "Exploratory run, not pre-registered: prompt v5 on the same 100 cases after the v4 results were seen. It counts towards no gate.") || rc=$?
+    RFA_PROMPT_VERSION=v4 RFA_HTTPS_PORT="$PORT" docker compose up -d --wait --no-deps worker || rc=1
+    return "$rc"
+  }
+  [ "$SKIP_EXPLORATORY" = yes ] || step assistant-eval-v5-exploratory no exploratory_v5
+
+  # Every real-model job: question, prompt version, status, checks, summary, claims and any rejected raw output, so
+  # the answers can be studied without the database (the secret check below covers these files too).
+  export_answers() {
+    local jobs="SELECT j.created_at, r.checks->'prompt'->>'prompt_version' AS prompt_version, j.language, j.unit_id,
+        j.question, j.status AS job_status, j.error_code, r.model, r.output->>'status' AS answer_status,
+        r.checks->>'passed' AS checks_passed, r.checks->>'failed_check' AS failed_check,
+        r.output->>'summary' AS summary, r.output->'claims' AS claims, r.forecast->>'fallback' AS forecast_fallback,
+        r.checks->'prompt' AS prompt_report, x.failure_code AS raw_failure_code, x.raw_text
+      FROM assistant_job j LEFT JOIN assistant_result r ON r.job_id = j.id
+      LEFT JOIN assistant_result_raw x ON x.job_id = j.id
+      WHERE coalesce(r.model, '') NOT LIKE 'mock%' AND j.created_at > (SELECT min(j2.created_at) FROM assistant_job j2
+        JOIN assistant_result r2 ON r2.job_id = j2.id WHERE r2.model NOT LIKE 'mock%') ORDER BY j.created_at"
+    local outcomes="SELECT r.checks->'prompt'->>'prompt_version' AS prompt_version, j.language,
+        r.output->>'status' AS answer_status, coalesce(r.checks->>'failed_check', '-') AS failed_check, count(*) AS jobs
+      FROM assistant_job j JOIN assistant_result r ON r.job_id = j.id WHERE r.model NOT LIKE 'mock%'
+      GROUP BY 1, 2, 3, 4 ORDER BY 1, 2, 3, 4"
+    docker compose exec -T db psql -U postgres -d rfa -v ON_ERROR_STOP=1 -q \
+      -c "\\copy ($jobs) TO STDOUT WITH CSV HEADER" >"$OUT/real-model-answers.csv" &&
+      docker compose exec -T db psql -U postgres -d rfa -v ON_ERROR_STOP=1 -q \
+        -c "\\copy ($outcomes) TO STDOUT WITH CSV HEADER" >"$OUT/real-model-outcomes.csv" &&
+      cat "$OUT/real-model-outcomes.csv"
+  }
+  step export-answers no export_answers
 fi
 
 finish 0

@@ -64,11 +64,31 @@ case set. The remaining misses are near neighbours (for example the *Forecast fl
 *Escalation*) and mostly Arabic, where PostgreSQL's Arabic stemmer and the hashing embedder are weakest; both should
 be re-measured with `bge-m3`.
 
-**Running the model evaluation.** On a machine with Ollama (the GPU host, or a laptop as in validation V3b), start
-the stack with `RFA_LLM_MODE=ollama` and `RFA_EMBED_MODE=ollama`, re-embed the cards and documents with `bge-m3`
-(the scheduler does this when it restarts with the new model, or run `make reembed`), and run the same
-command with `--out assistant_eval_qwen`. Human relevance ratings (15 answers per language, gate >= 4/5) are
-recorded separately; the harness does not score relevance.
+**Running the model evaluation.** `make verify-mac` (scripts/verify_on_mac.sh) does it on a Mac with Ollama:
+it switches the stack to `qwen2.5:7b-instruct-q4_K_M` and `bge-m3`, waits until the scheduler has re-embedded the
+evidence and has calibrated and pre-warmed the forecasts of the new snapshot, and runs this harness with
+`--out assistant_eval_qwen`. On a GPU host, start the stack with `RFA_LLM_MODE=ollama` and `RFA_EMBED_MODE=ollama`
+and run the same command. Human relevance ratings (15 answers per language, gate >= 4/5) are recorded separately;
+the harness does not score relevance. The criteria were fixed before the first real-model run
+(`eval/PREREGISTRATION.md`); the runs and their raw files are in `eval/results/mac/`.
+
+**Exploratory prompt v5.** After the pre-registered evaluation, the Mac script runs the same 100 cases again with
+`RFA_PROMPT_VERSION=v5` set on the worker only (`--out assistant_eval_qwen_v5_exploratory`, skip it with
+`--skip-exploratory`). v5 adds to v4's rules the answer format and the meaning of each status; v4 states only when
+to refuse, and the model sees the JSON Schema only through Ollama's constrained decoding. The v5 numbers were made
+after the v4 results were seen, on the same cases, so they are reported apart and count towards no gate. v4 stays
+the default.
+
+**Rescoring and model-side latency.** `rescore.py` re-applies a fixed scorer to a finished run without calling the
+model again (the run's report plus the answers exported from its database); `ollama_latency.py` reads the time
+Ollama itself spent per chat and embedding request from its server log, so model time and pipeline time can be told
+apart:
+
+```bash
+python eval/rescore.py --run eval/results/mac/2026-12-07-run2/assistant_eval_qwen.json \
+    --answers eval/results/mac/2026-12-07-run2/real-model-answers.csv --out eval/results/mac/2026-12-07-run2/rescored
+python eval/ollama_latency.py eval/results/mac/2026-12-07-run2/ollama-server.log.gz --since 23:51:40 --until 23:55:00
+```
 
 ## Load test
 

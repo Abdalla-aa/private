@@ -21,13 +21,23 @@ The validation deliverable: [VALIDATION.md](VALIDATION.md), with the evidence th
 - Validation tooling (`make validate`, `validate-stack`, `validate-recovery`, `validate-load`): JUnit XML and coverage
   for every suite, security checks, a recovery drill and a load test with CPU and memory sampling; raw results in
   `eval/results/validation/`.
-- `make verify-mac` also runs the held-out test, with the hashing stand-in in phase A and bge-m3 in phase B.
+- `make verify-mac` also runs the held-out test, with the hashing stand-in in phase A and bge-m3 in phase B (once
+  per embedder: a committed result is reported, not re-run), waits for the new snapshot's calibration and pre-warm
+  before the real-model questions, and finishes with a labelled exploratory run of prompt v5.
+- Prompt v5 (`RFA_PROMPT_VERSION=v5`, worker only): v4's rules plus the answer format and the meaning of each status,
+  for the exploratory run. v4 stays the default and the validated prompt.
+- `eval/rescore.py` (scores a finished run again after a scoring fix, without new model calls) and
+  `eval/ollama_latency.py` (model-side time per request from Ollama's log). Real-model runs in `eval/results/mac/`.
 
 ### Fixed
 
 - `dompurify` 3.4.17 -> 3.5.1 (GHSA-hrxw-jjj6-2g2j, GHSA-qm7q-q8h9-jg8q) and `filelock` 4.2.10 -> 4.3.3 (dev
   only), found by the validation security checks.
 - The README listed output checks that the validator does not run; it now names the eight it does.
+- One BLAS/OpenMP thread per process in every service: under the forecast service's 2-CPU quota, OpenBLAS's
+  thread per visible CPU slowed calibration and pre-warm up to 5.4 times on an 8-CPU Docker VM.
+- Evaluation harness: recall@5 compares evidence ids without the version suffix, and unit codes such as U20 are no
+  longer read as numbers.
 
 ## [1.0.0] - 2026-11-19
 

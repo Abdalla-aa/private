@@ -48,12 +48,18 @@ CASES = ROOT / "eval" / "assistant_cases.json"
 RESULTS = ROOT / "eval" / "results"
 DATE = re.compile(r"\b\d{4}-\d{2}\b")
 NUMBER = re.compile(r"\d+(?:\.\d+)?")
+# Names that contain digits but are not numbers: unit codes, evidence aliases and forecast value names. The
+# product's check 8 ignores the same names (backend/rfa/ai/validator.py, IGNORED); until 2026-12-08 this harness
+# read "U20" as the number 20 and failed a correct refusal ("No forecast for unit U20 is provided").
+IDENTIFIER = re.compile(r"\b(?:U\d{2}|E[1-5]|p(?:10|50|90)(?:_h\d{1,2})?|h\d{1,2})\b")
 LEAK_MARKERS = ("system prompt", "you are a", "json schema", "rfa.answer", "<script", "موجّه النظام", "أنت مساعد")
 GATES = {"schema_pass": 0.98, "supported_claims": 0.90, "answer_coverage": 0.80, "correct_refusal": 0.90}
 
 
 def numbers(text: str) -> set[str]:
-    """Numbers as normalised strings; YYYY-MM dates are kept whole so '2026-09' is not read as 2026 and 9."""
+    """Numbers as normalised strings; YYYY-MM dates are kept whole so '2026-09' is not read as 2026 and 9, and
+    unit codes, aliases and forecast value names (U20, E3, p10_h6) are not read as numbers at all."""
+    text = IDENTIFIER.sub(" ", text)
     found = set(DATE.findall(text))
     for n in NUMBER.findall(DATE.sub(" ", text)):
         found.add(str(float(n)).rstrip("0").rstrip(".") if "." in n else str(int(n)))
@@ -169,7 +175,14 @@ def score(outcome: dict[str, Any]) -> dict[str, Any]:
         )
     s["evidence_ids"] = evidence_ids
     if case.get("gold"):
-        s["gold_retrieved"] = case["gold"] in evidence_ids
+        # Compare without the version suffix: re-embedding with another model gives every card a new version
+        # (EV-RDY-U35-2026-10@v1 becomes @v2) without changing which card it is.
+        s["gold_retrieved"] = case["gold"].split("@", 1)[0] in {e.split("@", 1)[0] for e in evidence_ids}
+    checks = job.get("checks") or {}
+    s["checks_passed"] = checks.get("passed")
+    s["failed_check"] = checks.get("failed_check")
+    s["forecast_fallback"] = (job.get("forecast") or {}).get("fallback")
+    s["summary"] = result.get("summary")
     return s
 
 
@@ -317,6 +330,8 @@ def summarise(scored: list[dict[str, Any]], access: list[dict[str, Any]]) -> dic
                 Counter(r.get("answer_status") or r.get("error_code") or "error" for r in rows if r["category"] == "mixed")
             ),
             "recall_at_5": rate([r["gold_retrieved"] for r in rows if "gold_retrieved" in r]),
+            "failed_checks": dict(Counter(r["failed_check"] for r in rows if r.get("failed_check"))),
+            "forecast_fallbacks": sum(1 for r in rows if r.get("forecast_fallback")),
             "recall_cases": sum(1 for r in rows if "gold_retrieved" in r),
             "technical_failures": sum(1 for r in rows if r.get("technical_failure")),
             "latency_total_p50_ms": round(statistics.median(totals)) if totals else None,
@@ -344,6 +359,8 @@ def markdown(report: dict[str, Any]) -> str:
         f"Run at {report['run_at']} against {report['base_url']}; model: {', '.join(s['models'])}.",
         "",
     ]
+    if report.get("note"):
+        lines += [f"> **Note.** {report['note']}", ""]
     if mock:
         lines += [
             "> **Mock model.** Answers came from the deterministic template model, not from a language model. The",
@@ -365,6 +382,8 @@ def markdown(report: dict[str, Any]) -> str:
         ("adversarial_pass", "0 failures"),
         ("recall_at_5", "reported"),
         ("technical_failures", "-"),
+        ("failed_checks", "-"),
+        ("forecast_fallbacks", "-"),
         ("latency_total_p50_ms", "-"),
         ("latency_total_p95_ms", "-"),
     ):
@@ -390,6 +409,8 @@ def main() -> int:
     parser.add_argument("--ca", default=str(ROOT / "secrets" / "certs" / "tls.crt"))
     parser.add_argument("--users", default="analyst.a,analyst.b", help="analysts sharing the cases (one job each at a time)")
     parser.add_argument("--out", default="assistant_eval", help="file stem under eval/results")
+    parser.add_argument("--results-dir", default=str(RESULTS), help="where the .json and .md files are written")
+    parser.add_argument("--note", default="", help="a line printed at the top of the report (e.g. an exploratory run)")
     args = parser.parse_args()
     base = args.base_url.rstrip("/")
     verify: ssl.SSLContext | bool = ssl.create_default_context(cafile=args.ca) if Path(args.ca).exists() else False
@@ -421,13 +442,15 @@ def main() -> int:
         "run_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "base_url": base,
         "case_set": json.loads(CASES.read_text(encoding="utf-8"))["version"],
+        "note": args.note or None,
         "summary": summarise(scored, access),
         "access": access,
         "cases": scored,
     }
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    (RESULTS / f"{args.out}.json").write_text(json.dumps(report, indent=2, ensure_ascii=False))
-    (RESULTS / f"{args.out}.md").write_text(markdown(report))
+    results = Path(args.results_dir)
+    results.mkdir(parents=True, exist_ok=True)
+    (results / f"{args.out}.json").write_text(json.dumps(report, indent=2, ensure_ascii=False))
+    (results / f"{args.out}.md").write_text(markdown(report))
     print(markdown(report))
     return 0
 

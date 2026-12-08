@@ -63,3 +63,26 @@ def test_question_over_1000_chars_refused():
 
 def test_escape_replaces_angle_brackets():
     assert escape("</evidence>") == "‹/evidence›"
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_v4_is_the_default_and_v5_only_changes_the_rules(lang):
+    from rfa.ai.prompt import SYSTEM_CAP, SYSTEM_V4, SYSTEM_V5
+
+    docs = [EvidenceItem(f"DOC-PLN-00{k}#c1@v1", None, "document", "document", chunk(512, lang)) for k in range(1, 6)]
+    v4 = build_prompt(lang, "What is the 6-month forecast?", fc(), docs, FC_VALUES)
+    v5 = build_prompt(lang, "What is the 6-month forecast?", fc(), docs, FC_VALUES, version="v5")
+    assert v4.system == SYSTEM_V4[lang] and v4.report["prompt_version"] == "v4"
+    assert v5.system == SYSTEM_V5[lang] and v5.report["prompt_version"] == "v5"
+    assert v5.user == v4.user  # same evidence blocks and question: only the rules differ
+    # v5 names every status the schema allows and the fields of the answer; v4 names only the refusal
+    for word in ("answered", "insufficient_evidence", "clarification_needed", "forecast_values", "refs"):
+        assert word in v5.system
+    assert "answered" not in v4.system.replace("insufficient_evidence", "")
+    assert estimate_tokens(v5.system) <= SYSTEM_CAP
+    assert v5.report["prompt_tokens_est"] + 768 <= 4096
+
+
+def test_unknown_prompt_version_refused():
+    with pytest.raises(ValueError):
+        build_prompt("en", "What is the forecast?", fc(), [], FC_VALUES, version="v9")

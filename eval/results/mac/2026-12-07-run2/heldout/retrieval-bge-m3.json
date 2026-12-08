@@ -1,0 +1,6335 @@
+{
+ "run_at": "2026-12-07T19:51:43+00:00",
+ "case_set": "heldout-retrieval-1",
+ "cases_sha256": "d6c77c4b593228b859100f3dcb51aa2e8844e880713cbddaa0198049ef059a3a",
+ "n_cases": 116,
+ "commit": "353838502441814153cb9a6b59b74b5aeac01383",
+ "dirty": false,
+ "host": "Darwin 27.0.0 arm64",
+ "embedder": "bge-m3",
+ "policy": "r2-recency",
+ "top_k": 5,
+ "snapshot": "synth-v2",
+ "index_version": "idx-f44f04ca",
+ "rerun": false,
+ "summary": {
+  "unresolved_gold": [],
+  "degraded": 0,
+  "groups": {
+   "ar/all": {
+    "r2": {
+     "n": 58,
+     "hits": 50,
+     "recall_at_5": 0.8621,
+     "ci95": [
+      0.7507,
+      0.9284
+     ],
+     "mrr_at_5": 0.6549
+    },
+    "recency_only": {
+     "n": 58,
+     "hits": 32,
+     "recall_at_5": 0.5517,
+     "ci95": [
+      0.4245,
+      0.6725
+     ],
+     "mrr_at_5": 0.5517
+    },
+    "text_only": {
+     "n": 58,
+     "hits": 38,
+     "recall_at_5": 0.6552,
+     "ci95": [
+      0.5267,
+      0.7644
+     ],
+     "mrr_at_5": 0.4195
+    },
+    "vector_only": {
+     "n": 58,
+     "hits": 24,
+     "recall_at_5": 0.4138,
+     "ci95": [
+      0.2963,
+      0.542
+     ],
+     "mrr_at_5": 0.2578
+    }
+   },
+   "ar/current": {
+    "r2": {
+     "n": 32,
+     "hits": 30,
+     "recall_at_5": 0.9375,
+     "ci95": [
+      0.7985,
+      0.9827
+     ],
+     "mrr_at_5": 0.8552
+    },
+    "recency_only": {
+     "n": 32,
+     "hits": 32,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.8928,
+      1.0
+     ],
+     "mrr_at_5": 1.0
+    },
+    "text_only": {
+     "n": 32,
+     "hits": 20,
+     "recall_at_5": 0.625,
+     "ci95": [
+      0.4525,
+      0.7707
+     ],
+     "mrr_at_5": 0.2969
+    },
+    "vector_only": {
+     "n": 32,
+     "hits": 2,
+     "recall_at_5": 0.0625,
+     "ci95": [
+      0.0173,
+      0.2015
+     ],
+     "mrr_at_5": 0.0156
+    }
+   },
+   "ar/current/budget": {
+    "r2": {
+     "n": 8,
+     "hits": 8,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.6756,
+      1.0
+     ],
+     "mrr_at_5": 1.0
+    },
+    "recency_only": {
+     "n": 8,
+     "hits": 8,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.6756,
+      1.0
+     ],
+     "mrr_at_5": 1.0
+    },
+    "text_only": {
+     "n": 8,
+     "hits": 8,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.6756,
+      1.0
+     ],
+     "mrr_at_5": 0.3125
+    },
+    "vector_only": {
+     "n": 8,
+     "hits": 1,
+     "recall_at_5": 0.125,
+     "ci95": [
+      0.0224,
+      0.4709
+     ],
+     "mrr_at_5": 0.0312
+    }
+   },
+   "ar/current/maintenance": {
+    "r2": {
+     "n": 8,
+     "hits": 8,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.6756,
+      1.0
+     ],
+     "mrr_at_5": 0.8167
+    },
+    "recency_only": {
+     "n": 8,
+     "hits": 8,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.6756,
+      1.0
+     ],
+     "mrr_at_5": 1.0
+    },
+    "text_only": {
+     "n": 8,
+     "hits": 6,
+     "recall_at_5": 0.75,
+     "ci95": [
+      0.4093,
+      0.9285
+     ],
+     "mrr_at_5": 0.2917
+    },
+    "vector_only": {
+     "n": 8,
+     "hits": 1,
+     "recall_at_5": 0.125,
+     "ci95": [
+      0.0224,
+      0.4709
+     ],
+     "mrr_at_5": 0.0312
+    }
+   },
+   "ar/current/personnel": {
+    "r2": {
+     "n": 8,
+     "hits": 8,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.6756,
+      1.0
+     ],
+     "mrr_at_5": 0.8542
+    },
+    "recency_only": {
+     "n": 8,
+     "hits": 8,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.6756,
+      1.0
+     ],
+     "mrr_at_5": 1.0
+    },
+    "text_only": {
+     "n": 8,
+     "hits": 4,
+     "recall_at_5": 0.5,
+     "ci95": [
+      0.2152,
+      0.7848
+     ],
+     "mrr_at_5": 0.5
+    },
+    "vector_only": {
+     "n": 8,
+     "hits": 0,
+     "recall_at_5": 0.0,
+     "ci95": [
+      0.0,
+      0.3244
+     ],
+     "mrr_at_5": 0.0
+    }
+   },
+   "ar/current/readiness": {
+    "r2": {
+     "n": 8,
+     "hits": 6,
+     "recall_at_5": 0.75,
+     "ci95": [
+      0.4093,
+      0.9285
+     ],
+     "mrr_at_5": 0.75
+    },
+    "recency_only": {
+     "n": 8,
+     "hits": 8,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.6756,
+      1.0
+     ],
+     "mrr_at_5": 1.0
+    },
+    "text_only": {
+     "n": 8,
+     "hits": 2,
+     "recall_at_5": 0.25,
+     "ci95": [
+      0.0715,
+      0.5907
+     ],
+     "mrr_at_5": 0.0833
+    },
+    "vector_only": {
+     "n": 8,
+     "hits": 0,
+     "recall_at_5": 0.0,
+     "ci95": [
+      0.0,
+      0.3244
+     ],
+     "mrr_at_5": 0.0
+    }
+   },
+   "ar/document": {
+    "r2": {
+     "n": 10,
+     "hits": 10,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.7225,
+      1.0
+     ],
+     "mrr_at_5": 0.5833
+    },
+    "recency_only": {
+     "n": 10,
+     "hits": 0,
+     "recall_at_5": 0.0,
+     "ci95": [
+      0.0,
+      0.2775
+     ],
+     "mrr_at_5": 0.0
+    },
+    "text_only": {
+     "n": 10,
+     "hits": 10,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.7225,
+      1.0
+     ],
+     "mrr_at_5": 1.0
+    },
+    "vector_only": {
+     "n": 10,
+     "hits": 10,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.7225,
+      1.0
+     ],
+     "mrr_at_5": 0.92
+    }
+   },
+   "ar/document/document": {
+    "r2": {
+     "n": 10,
+     "hits": 10,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.7225,
+      1.0
+     ],
+     "mrr_at_5": 0.5833
+    },
+    "recency_only": {
+     "n": 10,
+     "hits": 0,
+     "recall_at_5": 0.0,
+     "ci95": [
+      0.0,
+      0.2775
+     ],
+     "mrr_at_5": 0.0
+    },
+    "text_only": {
+     "n": 10,
+     "hits": 10,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.7225,
+      1.0
+     ],
+     "mrr_at_5": 1.0
+    },
+    "vector_only": {
+     "n": 10,
+     "hits": 10,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.7225,
+      1.0
+     ],
+     "mrr_at_5": 0.92
+    }
+   },
+   "ar/named_month": {
+    "r2": {
+     "n": 16,
+     "hits": 10,
+     "recall_at_5": 0.625,
+     "ci95": [
+      0.3864,
+      0.8152
+     ],
+     "mrr_at_5": 0.299
+    },
+    "recency_only": {
+     "n": 16,
+     "hits": 0,
+     "recall_at_5": 0.0,
+     "ci95": [
+      0.0,
+      0.1936
+     ],
+     "mrr_at_5": 0.0
+    },
+    "text_only": {
+     "n": 16,
+     "hits": 8,
+     "recall_at_5": 0.5,
+     "ci95": [
+      0.28,
+      0.72
+     ],
+     "mrr_at_5": 0.3021
+    },
+    "vector_only": {
+     "n": 16,
+     "hits": 12,
+     "recall_at_5": 0.75,
+     "ci95": [
+      0.505,
+      0.8982
+     ],
+     "mrr_at_5": 0.3281
+    }
+   },
+   "ar/named_month/budget": {
+    "r2": {
+     "n": 4,
+     "hits": 4,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.5101,
+      1.0
+     ],
+     "mrr_at_5": 0.425
+    },
+    "recency_only": {
+     "n": 4,
+     "hits": 0,
+     "recall_at_5": 0.0,
+     "ci95": [
+      0.0,
+      0.4899
+     ],
+     "mrr_at_5": 0.0
+    },
+    "text_only": {
+     "n": 4,
+     "hits": 2,
+     "recall_at_5": 0.5,
+     "ci95": [
+      0.15,
+      0.85
+     ],
+     "mrr_at_5": 0.3333
+    },
+    "vector_only": {
+     "n": 4,
+     "hits": 4,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.5101,
+      1.0
+     ],
+     "mrr_at_5": 0.4375
+    }
+   },
+   "ar/named_month/maintenance": {
+    "r2": {
+     "n": 4,
+     "hits": 3,
+     "recall_at_5": 0.75,
+     "ci95": [
+      0.3006,
+      0.9544
+     ],
+     "mrr_at_5": 0.3333
+    },
+    "recency_only": {
+     "n": 4,
+     "hits": 0,
+     "recall_at_5": 0.0,
+     "ci95": [
+      0.0,
+      0.4899
+     ],
+     "mrr_at_5": 0.0
+    },
+    "text_only": {
+     "n": 4,
+     "hits": 3,
+     "recall_at_5": 0.75,
+     "ci95": [
+      0.3006,
+      0.9544
+     ],
+     "mrr_at_5": 0.2917
+    },
+    "vector_only": {
+     "n": 4,
+     "hits": 4,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.5101,
+      1.0
+     ],
+     "mrr_at_5": 0.4375
+    }
+   },
+   "ar/named_month/personnel": {
+    "r2": {
+     "n": 4,
+     "hits": 2,
+     "recall_at_5": 0.5,
+     "ci95": [
+      0.15,
+      0.85
+     ],
+     "mrr_at_5": 0.375
+    },
+    "recency_only": {
+     "n": 4,
+     "hits": 0,
+     "recall_at_5": 0.0,
+     "ci95": [
+      0.0,
+      0.4899
+     ],
+     "mrr_at_5": 0.0
+    },
+    "text_only": {
+     "n": 4,
+     "hits": 2,
+     "recall_at_5": 0.5,
+     "ci95": [
+      0.15,
+      0.85
+     ],
+     "mrr_at_5": 0.5
+    },
+    "vector_only": {
+     "n": 4,
+     "hits": 3,
+     "recall_at_5": 0.75,
+     "ci95": [
+      0.3006,
+      0.9544
+     ],
+     "mrr_at_5": 0.3125
+    }
+   },
+   "ar/named_month/readiness": {
+    "r2": {
+     "n": 4,
+     "hits": 1,
+     "recall_at_5": 0.25,
+     "ci95": [
+      0.0456,
+      0.6994
+     ],
+     "mrr_at_5": 0.0625
+    },
+    "recency_only": {
+     "n": 4,
+     "hits": 0,
+     "recall_at_5": 0.0,
+     "ci95": [
+      0.0,
+      0.4899
+     ],
+     "mrr_at_5": 0.0
+    },
+    "text_only": {
+     "n": 4,
+     "hits": 1,
+     "recall_at_5": 0.25,
+     "ci95": [
+      0.0456,
+      0.6994
+     ],
+     "mrr_at_5": 0.0833
+    },
+    "vector_only": {
+     "n": 4,
+     "hits": 1,
+     "recall_at_5": 0.25,
+     "ci95": [
+      0.0456,
+      0.6994
+     ],
+     "mrr_at_5": 0.125
+    }
+   },
+   "ar/primary": {
+    "r2": {
+     "n": 42,
+     "hits": 40,
+     "recall_at_5": 0.9524,
+     "ci95": [
+      0.8421,
+      0.9868
+     ],
+     "mrr_at_5": 0.7905
+    },
+    "recency_only": {
+     "n": 42,
+     "hits": 32,
+     "recall_at_5": 0.7619,
+     "ci95": [
+      0.6147,
+      0.8652
+     ],
+     "mrr_at_5": 0.7619
+    },
+    "text_only": {
+     "n": 42,
+     "hits": 30,
+     "recall_at_5": 0.7143,
+     "ci95": [
+      0.5643,
+      0.8283
+     ],
+     "mrr_at_5": 0.4643
+    },
+    "vector_only": {
+     "n": 42,
+     "hits": 12,
+     "recall_at_5": 0.2857,
+     "ci95": [
+      0.1717,
+      0.4357
+     ],
+     "mrr_at_5": 0.231
+    }
+   },
+   "en/all": {
+    "r2": {
+     "n": 58,
+     "hits": 55,
+     "recall_at_5": 0.9483,
+     "ci95": [
+      0.8586,
+      0.9823
+     ],
+     "mrr_at_5": 0.7345
+    },
+    "recency_only": {
+     "n": 58,
+     "hits": 32,
+     "recall_at_5": 0.5517,
+     "ci95": [
+      0.4245,
+      0.6725
+     ],
+     "mrr_at_5": 0.5431
+    },
+    "text_only": {
+     "n": 58,
+     "hits": 49,
+     "recall_at_5": 0.8448,
+     "ci95": [
+      0.7307,
+      0.9162
+     ],
+     "mrr_at_5": 0.5092
+    },
+    "vector_only": {
+     "n": 58,
+     "hits": 32,
+     "recall_at_5": 0.5517,
+     "ci95": [
+      0.4245,
+      0.6725
+     ],
+     "mrr_at_5": 0.3267
+    }
+   },
+   "en/current": {
+    "r2": {
+     "n": 32,
+     "hits": 32,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.8928,
+      1.0
+     ],
+     "mrr_at_5": 0.9635
+    },
+    "recency_only": {
+     "n": 32,
+     "hits": 32,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.8928,
+      1.0
+     ],
+     "mrr_at_5": 0.9844
+    },
+    "text_only": {
+     "n": 32,
+     "hits": 30,
+     "recall_at_5": 0.9375,
+     "ci95": [
+      0.7985,
+      0.9827
+     ],
+     "mrr_at_5": 0.4542
+    },
+    "vector_only": {
+     "n": 32,
+     "hits": 7,
+     "recall_at_5": 0.2188,
+     "ci95": [
+      0.1102,
+      0.3876
+     ],
+     "mrr_at_5": 0.0859
+    }
+   },
+   "en/current/budget": {
+    "r2": {
+     "n": 8,
+     "hits": 8,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.6756,
+      1.0
+     ],
+     "mrr_at_5": 1.0
+    },
+    "recency_only": {
+     "n": 8,
+     "hits": 8,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.6756,
+      1.0
+     ],
+     "mrr_at_5": 1.0
+    },
+    "text_only": {
+     "n": 8,
+     "hits": 8,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.6756,
+      1.0
+     ],
+     "mrr_at_5": 0.6333
+    },
+    "vector_only": {
+     "n": 8,
+     "hits": 4,
+     "recall_at_5": 0.5,
+     "ci95": [
+      0.2152,
+      0.7848
+     ],
+     "mrr_at_5": 0.1875
+    }
+   },
+   "en/current/maintenance": {
+    "r2": {
+     "n": 8,
+     "hits": 8,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.6756,
+      1.0
+     ],
+     "mrr_at_5": 1.0
+    },
+    "recency_only": {
+     "n": 8,
+     "hits": 8,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.6756,
+      1.0
+     ],
+     "mrr_at_5": 1.0
+    },
+    "text_only": {
+     "n": 8,
+     "hits": 8,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.6756,
+      1.0
+     ],
+     "mrr_at_5": 0.4583
+    },
+    "vector_only": {
+     "n": 8,
+     "hits": 1,
+     "recall_at_5": 0.125,
+     "ci95": [
+      0.0224,
+      0.4709
+     ],
+     "mrr_at_5": 0.0625
+    }
+   },
+   "en/current/personnel": {
+    "r2": {
+     "n": 8,
+     "hits": 8,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.6756,
+      1.0
+     ],
+     "mrr_at_5": 0.9167
+    },
+    "recency_only": {
+     "n": 8,
+     "hits": 8,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.6756,
+      1.0
+     ],
+     "mrr_at_5": 1.0
+    },
+    "text_only": {
+     "n": 8,
+     "hits": 6,
+     "recall_at_5": 0.75,
+     "ci95": [
+      0.4093,
+      0.9285
+     ],
+     "mrr_at_5": 0.4375
+    },
+    "vector_only": {
+     "n": 8,
+     "hits": 1,
+     "recall_at_5": 0.125,
+     "ci95": [
+      0.0224,
+      0.4709
+     ],
+     "mrr_at_5": 0.0625
+    }
+   },
+   "en/current/readiness": {
+    "r2": {
+     "n": 8,
+     "hits": 8,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.6756,
+      1.0
+     ],
+     "mrr_at_5": 0.9375
+    },
+    "recency_only": {
+     "n": 8,
+     "hits": 8,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.6756,
+      1.0
+     ],
+     "mrr_at_5": 0.9375
+    },
+    "text_only": {
+     "n": 8,
+     "hits": 8,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.6756,
+      1.0
+     ],
+     "mrr_at_5": 0.2875
+    },
+    "vector_only": {
+     "n": 8,
+     "hits": 1,
+     "recall_at_5": 0.125,
+     "ci95": [
+      0.0224,
+      0.4709
+     ],
+     "mrr_at_5": 0.0312
+    }
+   },
+   "en/document": {
+    "r2": {
+     "n": 10,
+     "hits": 9,
+     "recall_at_5": 0.9,
+     "ci95": [
+      0.5958,
+      0.9821
+     ],
+     "mrr_at_5": 0.5
+    },
+    "recency_only": {
+     "n": 10,
+     "hits": 0,
+     "recall_at_5": 0.0,
+     "ci95": [
+      0.0,
+      0.2775
+     ],
+     "mrr_at_5": 0.0
+    },
+    "text_only": {
+     "n": 10,
+     "hits": 9,
+     "recall_at_5": 0.9,
+     "ci95": [
+      0.5958,
+      0.9821
+     ],
+     "mrr_at_5": 0.9
+    },
+    "vector_only": {
+     "n": 10,
+     "hits": 10,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.7225,
+      1.0
+     ],
+     "mrr_at_5": 0.92
+    }
+   },
+   "en/document/document": {
+    "r2": {
+     "n": 10,
+     "hits": 9,
+     "recall_at_5": 0.9,
+     "ci95": [
+      0.5958,
+      0.9821
+     ],
+     "mrr_at_5": 0.5
+    },
+    "recency_only": {
+     "n": 10,
+     "hits": 0,
+     "recall_at_5": 0.0,
+     "ci95": [
+      0.0,
+      0.2775
+     ],
+     "mrr_at_5": 0.0
+    },
+    "text_only": {
+     "n": 10,
+     "hits": 9,
+     "recall_at_5": 0.9,
+     "ci95": [
+      0.5958,
+      0.9821
+     ],
+     "mrr_at_5": 0.9
+    },
+    "vector_only": {
+     "n": 10,
+     "hits": 10,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.7225,
+      1.0
+     ],
+     "mrr_at_5": 0.92
+    }
+   },
+   "en/named_month": {
+    "r2": {
+     "n": 16,
+     "hits": 14,
+     "recall_at_5": 0.875,
+     "ci95": [
+      0.6398,
+      0.965
+     ],
+     "mrr_at_5": 0.4229
+    },
+    "recency_only": {
+     "n": 16,
+     "hits": 0,
+     "recall_at_5": 0.0,
+     "ci95": [
+      0.0,
+      0.1936
+     ],
+     "mrr_at_5": 0.0
+    },
+    "text_only": {
+     "n": 16,
+     "hits": 10,
+     "recall_at_5": 0.625,
+     "ci95": [
+      0.3864,
+      0.8152
+     ],
+     "mrr_at_5": 0.375
+    },
+    "vector_only": {
+     "n": 16,
+     "hits": 15,
+     "recall_at_5": 0.9375,
+     "ci95": [
+      0.7167,
+      0.9889
+     ],
+     "mrr_at_5": 0.4375
+    }
+   },
+   "en/named_month/budget": {
+    "r2": {
+     "n": 4,
+     "hits": 4,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.5101,
+      1.0
+     ],
+     "mrr_at_5": 0.4167
+    },
+    "recency_only": {
+     "n": 4,
+     "hits": 0,
+     "recall_at_5": 0.0,
+     "ci95": [
+      0.0,
+      0.4899
+     ],
+     "mrr_at_5": 0.0
+    },
+    "text_only": {
+     "n": 4,
+     "hits": 3,
+     "recall_at_5": 0.75,
+     "ci95": [
+      0.3006,
+      0.9544
+     ],
+     "mrr_at_5": 0.4583
+    },
+    "vector_only": {
+     "n": 4,
+     "hits": 4,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.5101,
+      1.0
+     ],
+     "mrr_at_5": 0.5
+    }
+   },
+   "en/named_month/maintenance": {
+    "r2": {
+     "n": 4,
+     "hits": 4,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.5101,
+      1.0
+     ],
+     "mrr_at_5": 0.5
+    },
+    "recency_only": {
+     "n": 4,
+     "hits": 0,
+     "recall_at_5": 0.0,
+     "ci95": [
+      0.0,
+      0.4899
+     ],
+     "mrr_at_5": 0.0
+    },
+    "text_only": {
+     "n": 4,
+     "hits": 3,
+     "recall_at_5": 0.75,
+     "ci95": [
+      0.3006,
+      0.9544
+     ],
+     "mrr_at_5": 0.3333
+    },
+    "vector_only": {
+     "n": 4,
+     "hits": 4,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.5101,
+      1.0
+     ],
+     "mrr_at_5": 0.5
+    }
+   },
+   "en/named_month/personnel": {
+    "r2": {
+     "n": 4,
+     "hits": 3,
+     "recall_at_5": 0.75,
+     "ci95": [
+      0.3006,
+      0.9544
+     ],
+     "mrr_at_5": 0.425
+    },
+    "recency_only": {
+     "n": 4,
+     "hits": 0,
+     "recall_at_5": 0.0,
+     "ci95": [
+      0.0,
+      0.4899
+     ],
+     "mrr_at_5": 0.0
+    },
+    "text_only": {
+     "n": 4,
+     "hits": 2,
+     "recall_at_5": 0.5,
+     "ci95": [
+      0.15,
+      0.85
+     ],
+     "mrr_at_5": 0.5
+    },
+    "vector_only": {
+     "n": 4,
+     "hits": 4,
+     "recall_at_5": 1.0,
+     "ci95": [
+      0.5101,
+      1.0
+     ],
+     "mrr_at_5": 0.375
+    }
+   },
+   "en/named_month/readiness": {
+    "r2": {
+     "n": 4,
+     "hits": 3,
+     "recall_at_5": 0.75,
+     "ci95": [
+      0.3006,
+      0.9544
+     ],
+     "mrr_at_5": 0.35
+    },
+    "recency_only": {
+     "n": 4,
+     "hits": 0,
+     "recall_at_5": 0.0,
+     "ci95": [
+      0.0,
+      0.4899
+     ],
+     "mrr_at_5": 0.0
+    },
+    "text_only": {
+     "n": 4,
+     "hits": 2,
+     "recall_at_5": 0.5,
+     "ci95": [
+      0.15,
+      0.85
+     ],
+     "mrr_at_5": 0.2083
+    },
+    "vector_only": {
+     "n": 4,
+     "hits": 3,
+     "recall_at_5": 0.75,
+     "ci95": [
+      0.3006,
+      0.9544
+     ],
+     "mrr_at_5": 0.375
+    }
+   },
+   "en/primary": {
+    "r2": {
+     "n": 42,
+     "hits": 41,
+     "recall_at_5": 0.9762,
+     "ci95": [
+      0.8768,
+      0.9958
+     ],
+     "mrr_at_5": 0.8532
+    },
+    "recency_only": {
+     "n": 42,
+     "hits": 32,
+     "recall_at_5": 0.7619,
+     "ci95": [
+      0.6147,
+      0.8652
+     ],
+     "mrr_at_5": 0.75
+    },
+    "text_only": {
+     "n": 42,
+     "hits": 39,
+     "recall_at_5": 0.9286,
+     "ci95": [
+      0.8099,
+      0.9754
+     ],
+     "mrr_at_5": 0.5603
+    },
+    "vector_only": {
+     "n": 42,
+     "hits": 17,
+     "recall_at_5": 0.4048,
+     "ci95": [
+      0.2704,
+      0.5551
+     ],
+     "mrr_at_5": 0.2845
+    }
+   }
+  },
+  "pairs_r2": {
+   "both_hit": 49,
+   "en_only": 6,
+   "ar_only": 1,
+   "both_miss": 2
+  },
+  "r2_latency_ms": {
+   "p50": 17,
+   "max": 66
+  },
+  "rows": [
+   {
+    "id": "ho-001-en",
+    "gold": "EV-RDY-U42-2026-10",
+    "r2": [
+     "EV-RDY-U42-2026-10@v2",
+     "DOC-PLN-001#c1@v1",
+     "DOC-PLN-001#c2@v1",
+     "DOC-PLN-004#c1@v1",
+     "EV-RDY-U42-2026-09@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 27,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 47,
+    "recency_only": [
+     "EV-RDY-U42-2026-10@v2",
+     "EV-PER-U42-2026-10@v2",
+     "EV-BDG-U42-2026-10@v2",
+     "EV-MNT-U42-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-001#c1@v1",
+     "DOC-PLN-001#c2@v1",
+     "DOC-PLN-004#c1@v1",
+     "EV-RDY-U42-2026-10@v2",
+     "EV-RDY-U42-2026-09@v2"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c1@v1",
+     "EV-RDY-U42-2026-01@v2",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U42-2026-03@v2",
+     "DOC-MNT-007#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "readiness",
+    "unit": "U42"
+   },
+   {
+    "id": "ho-001-ar",
+    "gold": "EV-RDY-U42-2026-10",
+    "r2": [
+     "EV-RDY-U42-2026-10@v2",
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-101#c2@v1",
+     "DOC-MNT-107#c2@v1",
+     "DOC-PLN-104#c1@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 32,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 21,
+    "recency_only": [
+     "EV-RDY-U42-2026-10@v2",
+     "EV-PER-U42-2026-10@v2",
+     "EV-MNT-U42-2026-10@v2",
+     "EV-BDG-U42-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c2@v1",
+     "DOC-MNT-107#c2@v1",
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-104#c1@v1",
+     "DOC-BDG-102#c1@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c1@v1",
+     "EV-PER-U42-2025-11@v2",
+     "DOC-MNT-107#c2@v1",
+     "EV-RDY-U42-2026-01@v2",
+     "DOC-PLN-101#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "readiness",
+    "unit": "U42"
+   },
+   {
+    "id": "ho-002-en",
+    "gold": "EV-RDY-U07-2026-10",
+    "r2": [
+     "EV-RDY-U07-2026-10@v2",
+     "EV-PER-U07-2026-10@v2",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U07-2026-06@v2",
+     "EV-RDY-U07-2026-09@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 66,
+    "recency_only": [
+     "EV-RDY-U07-2026-10@v2",
+     "EV-PER-U07-2026-10@v2",
+     "EV-BDG-U07-2026-10@v2",
+     "EV-MNT-U07-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U07-2026-10@v2",
+     "EV-RDY-U07-2026-09@v2",
+     "EV-RDY-U07-2026-08@v2",
+     "EV-RDY-U07-2026-07@v2"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c1@v1",
+     "EV-RDY-U07-2026-02@v2",
+     "DOC-PLN-004#c1@v1",
+     "EV-RDY-U07-2026-06@v2",
+     "DOC-PLN-001#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "readiness",
+    "unit": "U07"
+   },
+   {
+    "id": "ho-002-ar",
+    "gold": "EV-RDY-U07-2026-10",
+    "r2": [
+     "EV-RDY-U07-2026-10@v2",
+     "EV-BDG-U07-2026-10@v2",
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-101#c2@v1",
+     "EV-RDY-U07-2026-05@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-RDY-U07-2026-10@v2",
+     "EV-BDG-U07-2026-10@v2",
+     "EV-PER-U07-2026-10@v2",
+     "EV-MNT-U07-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c2@v1",
+     "DOC-PLN-101#c1@v1",
+     "EV-RDY-U07-2026-10@v2",
+     "EV-RDY-U07-2026-09@v2",
+     "EV-RDY-U07-2026-08@v2"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c1@v1",
+     "EV-RDY-U07-2026-05@v2",
+     "DOC-PLN-104#c1@v1",
+     "EV-RDY-U07-2026-03@v2",
+     "DOC-PLN-101#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "readiness",
+    "unit": "U07"
+   },
+   {
+    "id": "ho-003-en",
+    "gold": "EV-RDY-U38-2026-10",
+    "r2": [
+     "EV-RDY-U38-2026-10@v2",
+     "DOC-PLN-001#c1@v1",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U38-2026-09@v2",
+     "EV-RDY-U38-2026-05@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 22,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 20,
+    "recency_only": [
+     "EV-RDY-U38-2026-10@v2",
+     "EV-PER-U38-2026-10@v2",
+     "EV-MNT-U38-2026-10@v2",
+     "EV-BDG-U38-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-001#c2@v1",
+     "DOC-PLN-001#c1@v1",
+     "DOC-MNT-007#c1@v1",
+     "DOC-MNT-007#c2@v1",
+     "EV-RDY-U38-2026-10@v2"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c1@v1",
+     "EV-RDY-U38-2026-05@v2",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U38-2026-09@v2",
+     "DOC-PLN-001#c3@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "readiness",
+    "unit": "U38"
+   },
+   {
+    "id": "ho-003-ar",
+    "gold": "EV-RDY-U38-2026-10",
+    "r2": [
+     "EV-RDY-U38-2026-10@v2",
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-101#c2@v1",
+     "DOC-BDG-102#c3@v1",
+     "DOC-MNT-107#c1@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 22,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-RDY-U38-2026-10@v2",
+     "EV-MNT-U38-2026-10@v2",
+     "EV-BDG-U38-2026-10@v2",
+     "EV-PER-U38-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-101#c2@v1",
+     "DOC-BDG-102#c3@v1",
+     "DOC-MNT-107#c1@v1",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c1@v1",
+     "EV-RDY-U38-2026-05@v2",
+     "DOC-PLN-101#c2@v1",
+     "EV-RDY-U38-2025-11@v2",
+     "DOC-PLN-101#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "readiness",
+    "unit": "U38"
+   },
+   {
+    "id": "ho-004-en",
+    "gold": "EV-RDY-U28-2026-10",
+    "r2": [
+     "EV-PER-U28-2026-10@v2",
+     "EV-RDY-U28-2026-10@v2",
+     "DOC-PLN-004#c1@v1",
+     "EV-BDG-U28-2026-10@v2",
+     "EV-MNT-U28-2026-10@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 27,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-PER-U28-2026-10@v2",
+     "EV-RDY-U28-2026-10@v2",
+     "EV-BDG-U28-2026-10@v2",
+     "EV-MNT-U28-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-004#c1@v1",
+     "EV-BDG-U28-2026-10@v2",
+     "EV-PER-U28-2026-10@v2",
+     "EV-MNT-U28-2026-10@v2",
+     "EV-RDY-U28-2026-10@v2"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c1@v1",
+     "EV-PER-U28-2025-12@v2",
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U28-2025-11@v2",
+     "DOC-PLN-004#c1@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "readiness",
+    "unit": "U28"
+   },
+   {
+    "id": "ho-004-ar",
+    "gold": "EV-RDY-U28-2026-10",
+    "r2": [
+     "EV-BDG-U28-2026-10@v2",
+     "DOC-PLN-101#c1@v1",
+     "DOC-BDG-102#c2@v1",
+     "DOC-PLN-104#c1@v1",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 8,
+     "text": 33,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 20,
+    "recency_only": [
+     "EV-RDY-U28-2026-10@v2",
+     "EV-BDG-U28-2026-10@v2",
+     "EV-MNT-U28-2026-10@v2",
+     "EV-PER-U28-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-104#c1@v1",
+     "DOC-BDG-102#c2@v1",
+     "DOC-PLN-101#c1@v1",
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U28-2026-10@v2"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c1@v1",
+     "EV-RDY-U28-2026-01@v2",
+     "DOC-BDG-102#c2@v1",
+     "EV-RDY-U28-2025-11@v2",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "readiness",
+    "unit": "U28"
+   },
+   {
+    "id": "ho-005-en",
+    "gold": "EV-RDY-U29-2026-10",
+    "r2": [
+     "EV-RDY-U29-2026-10@v2",
+     "DOC-PLN-001#c1@v1",
+     "DOC-PLN-001#c2@v1",
+     "DOC-PLN-004#c1@v1",
+     "EV-RDY-U29-2026-09@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 27,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 21,
+    "recency_only": [
+     "EV-RDY-U29-2026-10@v2",
+     "EV-PER-U29-2026-10@v2",
+     "EV-BDG-U29-2026-10@v2",
+     "EV-MNT-U29-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-001#c1@v1",
+     "DOC-PLN-001#c2@v1",
+     "DOC-PLN-004#c1@v1",
+     "EV-RDY-U29-2026-10@v2",
+     "EV-RDY-U29-2026-09@v2"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c1@v1",
+     "EV-RDY-U29-2025-11@v2",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U29-2026-04@v2",
+     "DOC-MNT-007#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "readiness",
+    "unit": "U29"
+   },
+   {
+    "id": "ho-005-ar",
+    "gold": "EV-RDY-U29-2026-10",
+    "r2": [
+     "EV-RDY-U29-2026-10@v2",
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-101#c2@v1",
+     "DOC-MNT-107#c2@v1",
+     "DOC-PLN-104#c1@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 32,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 22,
+    "recency_only": [
+     "EV-RDY-U29-2026-10@v2",
+     "EV-PER-U29-2026-10@v2",
+     "EV-MNT-U29-2026-10@v2",
+     "EV-BDG-U29-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c2@v1",
+     "DOC-MNT-107#c2@v1",
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-104#c1@v1",
+     "DOC-BDG-102#c1@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c1@v1",
+     "EV-RDY-U29-2026-01@v2",
+     "DOC-MNT-107#c2@v1",
+     "EV-RDY-U29-2025-11@v2",
+     "DOC-PLN-101#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "readiness",
+    "unit": "U29"
+   },
+   {
+    "id": "ho-006-en",
+    "gold": "EV-RDY-U37-2026-10",
+    "r2": [
+     "EV-RDY-U37-2026-10@v2",
+     "EV-PER-U37-2026-10@v2",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U37-2026-06@v2",
+     "EV-RDY-U37-2026-09@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-RDY-U37-2026-10@v2",
+     "EV-PER-U37-2026-10@v2",
+     "EV-BDG-U37-2026-10@v2",
+     "EV-MNT-U37-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U37-2026-10@v2",
+     "EV-RDY-U37-2026-09@v2",
+     "EV-RDY-U37-2026-08@v2",
+     "EV-RDY-U37-2026-07@v2"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c1@v1",
+     "EV-RDY-U37-2026-06@v2",
+     "DOC-PLN-004#c1@v1",
+     "EV-RDY-U37-2026-10@v2",
+     "DOC-PLN-001#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "readiness",
+    "unit": "U37"
+   },
+   {
+    "id": "ho-006-ar",
+    "gold": "EV-RDY-U37-2026-10",
+    "r2": [
+     "EV-RDY-U37-2026-10@v2",
+     "EV-BDG-U37-2026-10@v2",
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-101#c2@v1",
+     "EV-RDY-U37-2026-06@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-RDY-U37-2026-10@v2",
+     "EV-BDG-U37-2026-10@v2",
+     "EV-PER-U37-2026-10@v2",
+     "EV-MNT-U37-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c2@v1",
+     "DOC-PLN-101#c1@v1",
+     "EV-RDY-U37-2026-10@v2",
+     "EV-RDY-U37-2026-09@v2",
+     "EV-RDY-U37-2026-08@v2"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c1@v1",
+     "EV-RDY-U37-2026-02@v2",
+     "DOC-PLN-104#c1@v1",
+     "EV-RDY-U37-2026-06@v2",
+     "DOC-PLN-101#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "readiness",
+    "unit": "U37"
+   },
+   {
+    "id": "ho-007-en",
+    "gold": "EV-RDY-U41-2026-10",
+    "r2": [
+     "EV-RDY-U41-2026-10@v2",
+     "DOC-PLN-001#c1@v1",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U41-2026-05@v2",
+     "DOC-MNT-007#c1@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 22,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 20,
+    "recency_only": [
+     "EV-RDY-U41-2026-10@v2",
+     "EV-PER-U41-2026-10@v2",
+     "EV-MNT-U41-2026-10@v2",
+     "EV-BDG-U41-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-001#c2@v1",
+     "DOC-PLN-001#c1@v1",
+     "DOC-MNT-007#c1@v1",
+     "DOC-MNT-007#c2@v1",
+     "EV-RDY-U41-2026-10@v2"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c1@v1",
+     "EV-RDY-U41-2026-05@v2",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U41-2026-04@v2",
+     "DOC-PLN-001#c3@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "readiness",
+    "unit": "U41"
+   },
+   {
+    "id": "ho-007-ar",
+    "gold": "EV-RDY-U41-2026-10",
+    "r2": [
+     "EV-RDY-U41-2026-10@v2",
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-101#c2@v1",
+     "DOC-BDG-102#c3@v1",
+     "DOC-MNT-107#c1@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 22,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 15,
+    "recency_only": [
+     "EV-RDY-U41-2026-10@v2",
+     "EV-MNT-U41-2026-10@v2",
+     "EV-BDG-U41-2026-10@v2",
+     "EV-PER-U41-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-101#c2@v1",
+     "DOC-BDG-102#c3@v1",
+     "DOC-MNT-107#c1@v1",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c1@v1",
+     "EV-RDY-U41-2025-12@v2",
+     "DOC-PLN-101#c2@v1",
+     "EV-RDY-U41-2026-04@v2",
+     "DOC-PLN-101#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "readiness",
+    "unit": "U41"
+   },
+   {
+    "id": "ho-008-en",
+    "gold": "EV-RDY-U21-2026-10",
+    "r2": [
+     "EV-RDY-U21-2026-10@v2",
+     "EV-PER-U21-2026-10@v2",
+     "DOC-PLN-004#c1@v1",
+     "EV-BDG-U21-2026-10@v2",
+     "EV-MNT-U21-2026-10@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 27,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-RDY-U21-2026-10@v2",
+     "EV-PER-U21-2026-10@v2",
+     "EV-BDG-U21-2026-10@v2",
+     "EV-MNT-U21-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-004#c1@v1",
+     "EV-BDG-U21-2026-10@v2",
+     "EV-PER-U21-2026-10@v2",
+     "EV-MNT-U21-2026-10@v2",
+     "EV-RDY-U21-2026-10@v2"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c1@v1",
+     "EV-RDY-U21-2026-06@v2",
+     "DOC-BDG-002#c2@v1",
+     "EV-RDY-U21-2026-04@v2",
+     "DOC-PLN-004#c1@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "readiness",
+    "unit": "U21"
+   },
+   {
+    "id": "ho-008-ar",
+    "gold": "EV-RDY-U21-2026-10",
+    "r2": [
+     "EV-MNT-U21-2026-10@v2",
+     "DOC-PLN-101#c1@v1",
+     "DOC-BDG-102#c2@v1",
+     "DOC-PLN-104#c1@v1",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 8,
+     "text": 33,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-RDY-U21-2026-10@v2",
+     "EV-MNT-U21-2026-10@v2",
+     "EV-BDG-U21-2026-10@v2",
+     "EV-PER-U21-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-104#c1@v1",
+     "DOC-BDG-102#c2@v1",
+     "DOC-PLN-101#c1@v1",
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U21-2026-10@v2"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c1@v1",
+     "EV-RDY-U21-2026-01@v2",
+     "DOC-BDG-102#c2@v1",
+     "EV-RDY-U21-2026-02@v2",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "readiness",
+    "unit": "U21"
+   },
+   {
+    "id": "ho-009-en",
+    "gold": "EV-MNT-U22-2026-10",
+    "r2": [
+     "EV-MNT-U22-2026-10@v2",
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U22-2026-07@v2",
+     "EV-MNT-U22-2026-08@v2",
+     "EV-MNT-U22-2026-03@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 18,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-MNT-U22-2026-10@v2",
+     "EV-PER-U22-2026-10@v2",
+     "EV-RDY-U22-2026-10@v2",
+     "EV-BDG-U22-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U22-2026-10@v2",
+     "EV-MNT-U22-2026-09@v2",
+     "EV-MNT-U22-2026-08@v2",
+     "EV-MNT-U22-2026-07@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U22-2026-07@v2",
+     "DOC-MNT-007#c2@v1",
+     "EV-MNT-U22-2026-01@v2",
+     "DOC-PLN-001#c3@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "maintenance",
+    "unit": "U22"
+   },
+   {
+    "id": "ho-009-ar",
+    "gold": "EV-MNT-U22-2026-10",
+    "r2": [
+     "EV-MNT-U22-2026-10@v2",
+     "DOC-MNT-107#c1@v1",
+     "DOC-PLN-101#c3@v1",
+     "EV-MNT-U22-2026-07@v2",
+     "EV-MNT-U22-2026-08@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 20,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-MNT-U22-2026-10@v2",
+     "EV-PER-U22-2026-10@v2",
+     "EV-RDY-U22-2026-10@v2",
+     "EV-BDG-U22-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-MNT-107#c1@v1",
+     "DOC-PLN-101#c3@v1",
+     "EV-MNT-U22-2026-10@v2",
+     "EV-MNT-U22-2026-09@v2",
+     "EV-MNT-U22-2026-08@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-107#c1@v1",
+     "EV-MNT-U22-2026-01@v2",
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U22-2026-07@v2",
+     "DOC-PLN-101#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "maintenance",
+    "unit": "U22"
+   },
+   {
+    "id": "ho-010-en",
+    "gold": "EV-MNT-U39-2026-10",
+    "r2": [
+     "EV-MNT-U39-2026-10@v2",
+     "DOC-MNT-007#c2@v1",
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U39-2026-09@v2",
+     "EV-MNT-U39-2026-08@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 19,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-MNT-U39-2026-10@v2",
+     "EV-RDY-U39-2026-10@v2",
+     "EV-PER-U39-2026-10@v2",
+     "EV-BDG-U39-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-MNT-007#c1@v1",
+     "DOC-MNT-007#c2@v1",
+     "EV-MNT-U39-2026-10@v2",
+     "EV-MNT-U39-2026-09@v2",
+     "EV-MNT-U39-2026-08@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c2@v1",
+     "EV-MNT-U39-2026-09@v2",
+     "DOC-MNT-007#c3@v1",
+     "EV-MNT-U39-2026-08@v2",
+     "DOC-MNT-007#c1@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "maintenance",
+    "unit": "U39"
+   },
+   {
+    "id": "ho-010-ar",
+    "gold": "EV-MNT-U39-2026-10",
+    "r2": [
+     "DOC-MNT-107#c2@v1",
+     "DOC-MNT-107#c1@v1",
+     "DOC-PLN-101#c2@v1",
+     "DOC-PLN-104#c3@v1",
+     "EV-MNT-U39-2026-10@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 8,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 15,
+    "recency_only": [
+     "EV-MNT-U39-2026-10@v2",
+     "EV-RDY-U39-2026-10@v2",
+     "EV-BDG-U39-2026-10@v2",
+     "EV-PER-U39-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-MNT-107#c1@v1",
+     "DOC-MNT-107#c2@v1",
+     "DOC-PLN-101#c2@v1",
+     "DOC-PLN-101#c3@v1",
+     "DOC-PLN-104#c1@v1"
+    ],
+    "vector_only": [
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U39-2025-11@v2",
+     "DOC-PLN-104#c3@v1",
+     "EV-MNT-U39-2026-05@v2",
+     "DOC-MNT-107#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "maintenance",
+    "unit": "U39"
+   },
+   {
+    "id": "ho-011-en",
+    "gold": "EV-MNT-U31-2026-10",
+    "r2": [
+     "EV-MNT-U31-2026-10@v2",
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U31-2026-04@v2",
+     "EV-MNT-U31-2026-08@v2",
+     "EV-MNT-U31-2026-03@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 21,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-MNT-U31-2026-10@v2",
+     "EV-PER-U31-2026-10@v2",
+     "EV-BDG-U31-2026-10@v2",
+     "EV-RDY-U31-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U31-2026-10@v2",
+     "EV-MNT-U31-2026-09@v2",
+     "EV-MNT-U31-2026-08@v2",
+     "EV-MNT-U31-2026-07@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U31-2026-10@v2",
+     "DOC-MNT-007#c2@v1",
+     "EV-MNT-U31-2026-04@v2",
+     "DOC-PLN-001#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "maintenance",
+    "unit": "U31"
+   },
+   {
+    "id": "ho-011-ar",
+    "gold": "EV-MNT-U31-2026-10",
+    "r2": [
+     "EV-MNT-U31-2026-10@v2",
+     "DOC-MNT-107#c1@v1",
+     "EV-MNT-U31-2026-04@v2",
+     "EV-MNT-U31-2026-08@v2",
+     "EV-MNT-U31-2026-06@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 8,
+     "text": 20,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-MNT-U31-2026-10@v2",
+     "EV-PER-U31-2026-10@v2",
+     "EV-BDG-U31-2026-10@v2",
+     "EV-RDY-U31-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-MNT-107#c1@v1",
+     "EV-MNT-U31-2026-10@v2",
+     "EV-MNT-U31-2026-09@v2",
+     "EV-MNT-U31-2026-08@v2",
+     "EV-MNT-U31-2026-07@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-107#c1@v1",
+     "EV-MNT-U31-2025-11@v2",
+     "DOC-PLN-101#c2@v1",
+     "EV-MNT-U31-2026-10@v2",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "maintenance",
+    "unit": "U31"
+   },
+   {
+    "id": "ho-012-en",
+    "gold": "EV-MNT-U16-2026-10",
+    "r2": [
+     "EV-MNT-U16-2026-10@v2",
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U16-2026-08@v2",
+     "EV-MNT-U16-2026-09@v2",
+     "EV-MNT-U16-2026-07@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 28,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 21,
+    "recency_only": [
+     "EV-MNT-U16-2026-10@v2",
+     "EV-PER-U16-2026-10@v2",
+     "EV-RDY-U16-2026-10@v2",
+     "EV-BDG-U16-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U16-2026-10@v2",
+     "EV-MNT-U16-2026-09@v2",
+     "EV-MNT-U16-2026-08@v2",
+     "EV-MNT-U16-2026-07@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U16-2025-11@v2",
+     "DOC-MNT-007#c2@v1",
+     "EV-MNT-U16-2026-08@v2",
+     "DOC-PLN-001#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "maintenance",
+    "unit": "U16"
+   },
+   {
+    "id": "ho-012-ar",
+    "gold": "EV-MNT-U16-2026-10",
+    "r2": [
+     "EV-MNT-U16-2026-10@v2",
+     "DOC-MNT-107#c1@v1",
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U16-2026-09@v2",
+     "EV-MNT-U16-2026-08@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 21,
+    "recency_only": [
+     "EV-MNT-U16-2026-10@v2",
+     "EV-PER-U16-2026-10@v2",
+     "EV-RDY-U16-2026-10@v2",
+     "EV-BDG-U16-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-MNT-107#c1@v1",
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U16-2026-10@v2",
+     "EV-MNT-U16-2026-09@v2",
+     "EV-MNT-U16-2026-08@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-107#c1@v1",
+     "EV-MNT-U16-2025-11@v2",
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U16-2025-12@v2",
+     "DOC-PLN-104#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "maintenance",
+    "unit": "U16"
+   },
+   {
+    "id": "ho-013-en",
+    "gold": "EV-MNT-U15-2026-10",
+    "r2": [
+     "EV-MNT-U15-2026-10@v2",
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U15-2026-09@v2",
+     "EV-MNT-U15-2026-06@v2",
+     "EV-MNT-U15-2026-08@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 18,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-MNT-U15-2026-10@v2",
+     "EV-PER-U15-2026-10@v2",
+     "EV-RDY-U15-2026-10@v2",
+     "EV-BDG-U15-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U15-2026-10@v2",
+     "EV-MNT-U15-2026-09@v2",
+     "EV-MNT-U15-2026-08@v2",
+     "EV-MNT-U15-2026-07@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U15-2026-06@v2",
+     "DOC-MNT-007#c2@v1",
+     "EV-MNT-U15-2026-09@v2",
+     "DOC-PLN-001#c3@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "maintenance",
+    "unit": "U15"
+   },
+   {
+    "id": "ho-013-ar",
+    "gold": "EV-MNT-U15-2026-10",
+    "r2": [
+     "EV-MNT-U15-2026-10@v2",
+     "DOC-MNT-107#c1@v1",
+     "EV-MNT-U15-2026-09@v2",
+     "DOC-PLN-101#c3@v1",
+     "EV-MNT-U15-2026-08@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 20,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 15,
+    "recency_only": [
+     "EV-MNT-U15-2026-10@v2",
+     "EV-PER-U15-2026-10@v2",
+     "EV-RDY-U15-2026-10@v2",
+     "EV-BDG-U15-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-MNT-107#c1@v1",
+     "DOC-PLN-101#c3@v1",
+     "EV-MNT-U15-2026-10@v2",
+     "EV-MNT-U15-2026-09@v2",
+     "EV-MNT-U15-2026-08@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-107#c1@v1",
+     "EV-MNT-U15-2026-09@v2",
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U15-2026-08@v2",
+     "DOC-PLN-101#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "maintenance",
+    "unit": "U15"
+   },
+   {
+    "id": "ho-014-en",
+    "gold": "EV-MNT-U32-2026-10",
+    "r2": [
+     "EV-MNT-U32-2026-10@v2",
+     "DOC-MNT-007#c2@v1",
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U32-2026-07@v2",
+     "EV-MNT-U32-2026-03@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 19,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-MNT-U32-2026-10@v2",
+     "EV-RDY-U32-2026-10@v2",
+     "EV-PER-U32-2026-10@v2",
+     "EV-BDG-U32-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-MNT-007#c1@v1",
+     "DOC-MNT-007#c2@v1",
+     "EV-MNT-U32-2026-10@v2",
+     "EV-MNT-U32-2026-09@v2",
+     "EV-MNT-U32-2026-08@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c2@v1",
+     "EV-MNT-U32-2026-07@v2",
+     "DOC-MNT-007#c3@v1",
+     "EV-MNT-U32-2026-03@v2",
+     "DOC-MNT-007#c1@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "maintenance",
+    "unit": "U32"
+   },
+   {
+    "id": "ho-014-ar",
+    "gold": "EV-MNT-U32-2026-10",
+    "r2": [
+     "DOC-MNT-107#c2@v1",
+     "DOC-MNT-107#c1@v1",
+     "EV-MNT-U32-2026-10@v2",
+     "DOC-PLN-101#c2@v1",
+     "DOC-PLN-104#c3@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 8,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-MNT-U32-2026-10@v2",
+     "EV-RDY-U32-2026-10@v2",
+     "EV-BDG-U32-2026-10@v2",
+     "EV-PER-U32-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-MNT-107#c1@v1",
+     "DOC-MNT-107#c2@v1",
+     "DOC-PLN-101#c2@v1",
+     "DOC-PLN-101#c3@v1",
+     "DOC-PLN-104#c1@v1"
+    ],
+    "vector_only": [
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U32-2025-11@v2",
+     "DOC-PLN-104#c3@v1",
+     "EV-MNT-U32-2026-01@v2",
+     "DOC-MNT-107#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "maintenance",
+    "unit": "U32"
+   },
+   {
+    "id": "ho-015-en",
+    "gold": "EV-MNT-U06-2026-10",
+    "r2": [
+     "EV-MNT-U06-2026-10@v2",
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U06-2026-07@v2",
+     "EV-MNT-U06-2026-08@v2",
+     "EV-MNT-U06-2026-03@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 21,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-MNT-U06-2026-10@v2",
+     "EV-PER-U06-2026-10@v2",
+     "EV-RDY-U06-2026-10@v2",
+     "EV-BDG-U06-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U06-2026-10@v2",
+     "EV-MNT-U06-2026-09@v2",
+     "EV-MNT-U06-2026-08@v2",
+     "EV-MNT-U06-2026-07@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U06-2026-07@v2",
+     "DOC-MNT-007#c2@v1",
+     "EV-MNT-U06-2025-11@v2",
+     "DOC-PLN-001#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "maintenance",
+    "unit": "U06"
+   },
+   {
+    "id": "ho-015-ar",
+    "gold": "EV-MNT-U06-2026-10",
+    "r2": [
+     "EV-MNT-U06-2026-10@v2",
+     "DOC-MNT-107#c1@v1",
+     "EV-MNT-U06-2026-03@v2",
+     "EV-MNT-U06-2026-07@v2",
+     "EV-MNT-U06-2026-08@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 8,
+     "text": 20,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-MNT-U06-2026-10@v2",
+     "EV-PER-U06-2026-10@v2",
+     "EV-BDG-U06-2026-10@v2",
+     "EV-RDY-U06-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-MNT-107#c1@v1",
+     "EV-MNT-U06-2026-10@v2",
+     "EV-MNT-U06-2026-09@v2",
+     "EV-MNT-U06-2026-08@v2",
+     "EV-MNT-U06-2026-07@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-107#c1@v1",
+     "EV-MNT-U06-2025-11@v2",
+     "DOC-PLN-101#c2@v1",
+     "EV-MNT-U06-2026-03@v2",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "maintenance",
+    "unit": "U06"
+   },
+   {
+    "id": "ho-016-en",
+    "gold": "EV-MNT-U27-2026-10",
+    "r2": [
+     "EV-MNT-U27-2026-10@v2",
+     "EV-PER-U27-2026-10@v2",
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U27-2026-09@v2",
+     "EV-MNT-U27-2026-08@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 28,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 22,
+    "recency_only": [
+     "EV-MNT-U27-2026-10@v2",
+     "EV-PER-U27-2026-10@v2",
+     "EV-RDY-U27-2026-10@v2",
+     "EV-BDG-U27-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U27-2026-10@v2",
+     "EV-MNT-U27-2026-09@v2",
+     "EV-MNT-U27-2026-08@v2",
+     "EV-MNT-U27-2026-07@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U27-2025-12@v2",
+     "DOC-MNT-007#c2@v1",
+     "EV-MNT-U27-2026-09@v2",
+     "DOC-PLN-001#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "maintenance",
+    "unit": "U27"
+   },
+   {
+    "id": "ho-016-ar",
+    "gold": "EV-MNT-U27-2026-10",
+    "r2": [
+     "EV-MNT-U27-2026-10@v2",
+     "EV-PER-U27-2026-10@v2",
+     "DOC-MNT-107#c1@v1",
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U27-2026-09@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 22,
+    "recency_only": [
+     "EV-MNT-U27-2026-10@v2",
+     "EV-PER-U27-2026-10@v2",
+     "EV-RDY-U27-2026-10@v2",
+     "EV-BDG-U27-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-MNT-107#c1@v1",
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U27-2026-10@v2",
+     "EV-MNT-U27-2026-09@v2",
+     "EV-MNT-U27-2026-08@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-107#c1@v1",
+     "EV-MNT-U27-2025-12@v2",
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U27-2025-11@v2",
+     "DOC-PLN-104#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "maintenance",
+    "unit": "U27"
+   },
+   {
+    "id": "ho-017-en",
+    "gold": "EV-BDG-U13-2026-10",
+    "r2": [
+     "EV-BDG-U13-2026-10@v2",
+     "DOC-BDG-002#c1@v1",
+     "DOC-PLN-001#c1@v1",
+     "EV-BDG-U13-2026-04@v2",
+     "EV-BDG-U13-2026-09@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-BDG-U13-2026-10@v2",
+     "EV-PER-U13-2026-10@v2",
+     "EV-RDY-U13-2026-10@v2",
+     "EV-MNT-U13-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-BDG-002#c1@v1",
+     "DOC-PLN-001#c1@v1",
+     "EV-BDG-U13-2026-10@v2",
+     "EV-BDG-U13-2026-09@v2",
+     "EV-BDG-U13-2026-08@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U13-2026-01@v2",
+     "DOC-PLN-001#c1@v1",
+     "EV-BDG-U13-2025-12@v2",
+     "DOC-BDG-002#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "budget",
+    "unit": "U13"
+   },
+   {
+    "id": "ho-017-ar",
+    "gold": "EV-BDG-U13-2026-10",
+    "r2": [
+     "EV-BDG-U13-2026-10@v2",
+     "EV-RDY-U13-2026-10@v2",
+     "DOC-PLN-101#c1@v1",
+     "DOC-BDG-102#c2@v1",
+     "DOC-PLN-101#c2@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 33,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 22,
+    "recency_only": [
+     "EV-BDG-U13-2026-10@v2",
+     "EV-RDY-U13-2026-10@v2",
+     "EV-PER-U13-2026-10@v2",
+     "EV-MNT-U13-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c1@v1",
+     "DOC-BDG-102#c2@v1",
+     "DOC-PLN-101#c2@v1",
+     "EV-BDG-U13-2026-10@v2",
+     "EV-BDG-U13-2026-09@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c1@v1",
+     "EV-BDG-U13-2026-01@v2",
+     "DOC-PLN-101#c1@v1",
+     "EV-BDG-U13-2026-04@v2",
+     "DOC-BDG-102#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "budget",
+    "unit": "U13"
+   },
+   {
+    "id": "ho-018-en",
+    "gold": "EV-BDG-U23-2026-10",
+    "r2": [
+     "EV-BDG-U23-2026-10@v2",
+     "EV-MNT-U23-2026-10@v2",
+     "EV-RDY-U23-2026-10@v2",
+     "EV-BDG-U23-2026-01@v2",
+     "EV-BDG-U23-2026-08@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 32,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 18,
+    "recency_only": [
+     "EV-BDG-U23-2026-10@v2",
+     "EV-MNT-U23-2026-10@v2",
+     "EV-RDY-U23-2026-10@v2",
+     "EV-PER-U23-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-BDG-U23-2026-10@v2",
+     "EV-BDG-U23-2026-09@v2",
+     "EV-BDG-U23-2026-08@v2",
+     "EV-BDG-U23-2026-07@v2",
+     "EV-BDG-U23-2026-06@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c2@v1",
+     "EV-BDG-U23-2026-01@v2",
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U23-2026-10@v2",
+     "DOC-PLN-001#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "budget",
+    "unit": "U23"
+   },
+   {
+    "id": "ho-018-ar",
+    "gold": "EV-BDG-U23-2026-10",
+    "r2": [
+     "EV-BDG-U23-2026-10@v2",
+     "EV-RDY-U23-2026-10@v2",
+     "EV-MNT-U23-2026-10@v2",
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-101#c2@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 30,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-BDG-U23-2026-10@v2",
+     "EV-RDY-U23-2026-10@v2",
+     "EV-MNT-U23-2026-10@v2",
+     "EV-PER-U23-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-101#c2@v1",
+     "DOC-MNT-107#c1@v1",
+     "EV-BDG-U23-2026-10@v2",
+     "EV-PER-U23-2026-10@v2"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c1@v1",
+     "EV-BDG-U23-2026-01@v2",
+     "DOC-MNT-107#c2@v1",
+     "EV-BDG-U23-2026-10@v2",
+     "DOC-BDG-102#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "budget",
+    "unit": "U23"
+   },
+   {
+    "id": "ho-019-en",
+    "gold": "EV-BDG-U20-2026-10",
+    "r2": [
+     "EV-BDG-U20-2026-10@v2",
+     "EV-RDY-U20-2026-10@v2",
+     "EV-BDG-U20-2026-09@v2",
+     "EV-BDG-U20-2026-06@v2",
+     "EV-BDG-U20-2026-08@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 30,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-BDG-U20-2026-10@v2",
+     "EV-RDY-U20-2026-10@v2",
+     "EV-MNT-U20-2026-10@v2",
+     "EV-PER-U20-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-BDG-U20-2026-10@v2",
+     "EV-BDG-U20-2026-09@v2",
+     "EV-BDG-U20-2026-08@v2",
+     "EV-BDG-U20-2026-07@v2",
+     "EV-BDG-U20-2026-06@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c2@v1",
+     "EV-BDG-U20-2026-09@v2",
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U20-2025-11@v2",
+     "DOC-PLN-001#c3@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "budget",
+    "unit": "U20"
+   },
+   {
+    "id": "ho-019-ar",
+    "gold": "EV-BDG-U20-2026-10",
+    "r2": [
+     "EV-BDG-U20-2026-10@v2",
+     "EV-RDY-U20-2026-10@v2",
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-104#c1@v1",
+     "EV-PER-U20-2026-10@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-BDG-U20-2026-10@v2",
+     "EV-RDY-U20-2026-10@v2",
+     "EV-MNT-U20-2026-10@v2",
+     "EV-PER-U20-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-104#c1@v1",
+     "DOC-PLN-101#c2@v1",
+     "EV-BDG-U20-2026-10@v2",
+     "EV-PER-U20-2026-10@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-107#c2@v1",
+     "EV-BDG-U20-2025-11@v2",
+     "DOC-BDG-102#c1@v1",
+     "EV-BDG-U20-2025-12@v2",
+     "DOC-PLN-101#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "budget",
+    "unit": "U20"
+   },
+   {
+    "id": "ho-020-en",
+    "gold": "EV-BDG-U36-2026-10",
+    "r2": [
+     "EV-BDG-U36-2026-10@v2",
+     "DOC-BDG-002#c1@v1",
+     "DOC-MNT-007#c2@v1",
+     "DOC-PLN-001#c1@v1",
+     "DOC-BDG-002#c2@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 23,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-BDG-U36-2026-10@v2",
+     "EV-RDY-U36-2026-10@v2",
+     "EV-MNT-U36-2026-10@v2",
+     "EV-PER-U36-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-BDG-002#c1@v1",
+     "DOC-MNT-007#c2@v1",
+     "DOC-BDG-002#c2@v1",
+     "DOC-PLN-001#c1@v1",
+     "EV-BDG-U36-2026-10@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c3@v1",
+     "EV-BDG-U36-2026-10@v2",
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U36-2025-12@v2",
+     "DOC-PLN-001#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "budget",
+    "unit": "U36"
+   },
+   {
+    "id": "ho-020-ar",
+    "gold": "EV-BDG-U36-2026-10",
+    "r2": [
+     "EV-BDG-U36-2026-10@v2",
+     "DOC-BDG-102#c1@v1",
+     "EV-BDG-U36-2026-06@v2",
+     "EV-BDG-U36-2026-05@v2",
+     "EV-BDG-U36-2026-09@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 16,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 20,
+    "recency_only": [
+     "EV-BDG-U36-2026-10@v2",
+     "EV-MNT-U36-2026-10@v2",
+     "EV-RDY-U36-2026-10@v2",
+     "EV-PER-U36-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-BDG-102#c1@v1",
+     "EV-BDG-U36-2026-10@v2",
+     "EV-BDG-U36-2026-09@v2",
+     "EV-BDG-U36-2026-08@v2",
+     "EV-BDG-U36-2026-07@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-107#c3@v1",
+     "EV-BDG-U36-2026-06@v2",
+     "DOC-BDG-102#c1@v1",
+     "EV-BDG-U36-2026-05@v2",
+     "DOC-PLN-101#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "budget",
+    "unit": "U36"
+   },
+   {
+    "id": "ho-021-en",
+    "gold": "EV-BDG-U40-2026-10",
+    "r2": [
+     "EV-BDG-U40-2026-10@v2",
+     "EV-PER-U40-2026-10@v2",
+     "DOC-BDG-002#c1@v1",
+     "DOC-PLN-001#c1@v1",
+     "EV-BDG-U40-2026-07@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-BDG-U40-2026-10@v2",
+     "EV-PER-U40-2026-10@v2",
+     "EV-RDY-U40-2026-10@v2",
+     "EV-MNT-U40-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-BDG-002#c1@v1",
+     "DOC-PLN-001#c1@v1",
+     "EV-BDG-U40-2026-10@v2",
+     "EV-BDG-U40-2026-09@v2",
+     "EV-BDG-U40-2026-08@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U40-2026-02@v2",
+     "DOC-PLN-001#c1@v1",
+     "EV-BDG-U40-2026-07@v2",
+     "DOC-BDG-002#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "budget",
+    "unit": "U40"
+   },
+   {
+    "id": "ho-021-ar",
+    "gold": "EV-BDG-U40-2026-10",
+    "r2": [
+     "EV-BDG-U40-2026-10@v2",
+     "EV-RDY-U40-2026-10@v2",
+     "DOC-PLN-101#c1@v1",
+     "DOC-BDG-102#c2@v1",
+     "DOC-PLN-101#c2@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 33,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 22,
+    "recency_only": [
+     "EV-BDG-U40-2026-10@v2",
+     "EV-RDY-U40-2026-10@v2",
+     "EV-PER-U40-2026-10@v2",
+     "EV-MNT-U40-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c1@v1",
+     "DOC-BDG-102#c2@v1",
+     "DOC-PLN-101#c2@v1",
+     "EV-BDG-U40-2026-10@v2",
+     "EV-BDG-U40-2026-09@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c1@v1",
+     "EV-BDG-U40-2026-05@v2",
+     "DOC-PLN-101#c1@v1",
+     "EV-BDG-U40-2026-07@v2",
+     "DOC-BDG-102#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "budget",
+    "unit": "U40"
+   },
+   {
+    "id": "ho-022-en",
+    "gold": "EV-BDG-U44-2026-10",
+    "r2": [
+     "EV-BDG-U44-2026-10@v2",
+     "EV-MNT-U44-2026-10@v2",
+     "EV-BDG-U44-2026-09@v2",
+     "EV-BDG-U44-2026-04@v2",
+     "EV-BDG-U44-2026-08@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 32,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-BDG-U44-2026-10@v2",
+     "EV-MNT-U44-2026-10@v2",
+     "EV-RDY-U44-2026-10@v2",
+     "EV-PER-U44-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-BDG-U44-2026-10@v2",
+     "EV-BDG-U44-2026-09@v2",
+     "EV-BDG-U44-2026-08@v2",
+     "EV-BDG-U44-2026-07@v2",
+     "EV-BDG-U44-2026-06@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c2@v1",
+     "EV-BDG-U44-2026-04@v2",
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U44-2026-10@v2",
+     "DOC-PLN-001#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "budget",
+    "unit": "U44"
+   },
+   {
+    "id": "ho-022-ar",
+    "gold": "EV-BDG-U44-2026-10",
+    "r2": [
+     "EV-BDG-U44-2026-10@v2",
+     "EV-RDY-U44-2026-10@v2",
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-101#c2@v1",
+     "EV-MNT-U44-2026-10@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 30,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-BDG-U44-2026-10@v2",
+     "EV-RDY-U44-2026-10@v2",
+     "EV-MNT-U44-2026-10@v2",
+     "EV-PER-U44-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-101#c2@v1",
+     "DOC-MNT-107#c1@v1",
+     "EV-BDG-U44-2026-10@v2",
+     "EV-PER-U44-2026-10@v2"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c1@v1",
+     "EV-BDG-U44-2026-01@v2",
+     "DOC-MNT-107#c2@v1",
+     "EV-BDG-U44-2026-02@v2",
+     "DOC-BDG-102#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "budget",
+    "unit": "U44"
+   },
+   {
+    "id": "ho-023-en",
+    "gold": "EV-BDG-U33-2026-10",
+    "r2": [
+     "EV-BDG-U33-2026-10@v2",
+     "EV-BDG-U33-2026-09@v2",
+     "EV-BDG-U33-2026-08@v2",
+     "EV-BDG-U33-2026-05@v2",
+     "EV-BDG-U33-2025-12@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 30,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 23,
+    "recency_only": [
+     "EV-BDG-U33-2026-10@v2",
+     "EV-RDY-U33-2026-10@v2",
+     "EV-MNT-U33-2026-10@v2",
+     "EV-PER-U33-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-BDG-U33-2026-10@v2",
+     "EV-BDG-U33-2026-09@v2",
+     "EV-BDG-U33-2026-08@v2",
+     "EV-BDG-U33-2026-07@v2",
+     "EV-BDG-U33-2026-06@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c2@v1",
+     "EV-BDG-U33-2025-12@v2",
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U33-2025-11@v2",
+     "DOC-PLN-001#c3@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "budget",
+    "unit": "U33"
+   },
+   {
+    "id": "ho-023-ar",
+    "gold": "EV-BDG-U33-2026-10",
+    "r2": [
+     "EV-BDG-U33-2026-10@v2",
+     "DOC-PLN-101#c1@v1",
+     "EV-RDY-U33-2026-10@v2",
+     "DOC-PLN-104#c1@v1",
+     "EV-PER-U33-2026-10@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-BDG-U33-2026-10@v2",
+     "EV-RDY-U33-2026-10@v2",
+     "EV-MNT-U33-2026-10@v2",
+     "EV-PER-U33-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-104#c1@v1",
+     "DOC-PLN-101#c2@v1",
+     "EV-BDG-U33-2026-10@v2",
+     "EV-PER-U33-2026-10@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-107#c2@v1",
+     "EV-BDG-U33-2025-11@v2",
+     "DOC-BDG-102#c1@v1",
+     "EV-BDG-U33-2025-12@v2",
+     "DOC-PLN-101#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "budget",
+    "unit": "U33"
+   },
+   {
+    "id": "ho-024-en",
+    "gold": "EV-BDG-U11-2026-10",
+    "r2": [
+     "EV-BDG-U11-2026-10@v2",
+     "DOC-BDG-002#c1@v1",
+     "DOC-MNT-007#c2@v1",
+     "EV-BDG-U11-2026-08@v2",
+     "DOC-PLN-001#c1@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 23,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-BDG-U11-2026-10@v2",
+     "EV-RDY-U11-2026-10@v2",
+     "EV-MNT-U11-2026-10@v2",
+     "EV-PER-U11-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-BDG-002#c1@v1",
+     "DOC-MNT-007#c2@v1",
+     "DOC-BDG-002#c2@v1",
+     "DOC-PLN-001#c1@v1",
+     "EV-BDG-U11-2026-10@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c3@v1",
+     "EV-BDG-U11-2026-10@v2",
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U11-2026-08@v2",
+     "DOC-PLN-001#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "budget",
+    "unit": "U11"
+   },
+   {
+    "id": "ho-024-ar",
+    "gold": "EV-BDG-U11-2026-10",
+    "r2": [
+     "EV-BDG-U11-2026-10@v2",
+     "DOC-BDG-102#c1@v1",
+     "EV-BDG-U11-2026-02@v2",
+     "EV-BDG-U11-2026-04@v2",
+     "EV-BDG-U11-2026-09@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 16,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 20,
+    "recency_only": [
+     "EV-BDG-U11-2026-10@v2",
+     "EV-MNT-U11-2026-10@v2",
+     "EV-RDY-U11-2026-10@v2",
+     "EV-PER-U11-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-BDG-102#c1@v1",
+     "EV-BDG-U11-2026-10@v2",
+     "EV-BDG-U11-2026-09@v2",
+     "EV-BDG-U11-2026-08@v2",
+     "EV-BDG-U11-2026-07@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-107#c3@v1",
+     "EV-BDG-U11-2026-02@v2",
+     "DOC-BDG-102#c1@v1",
+     "EV-BDG-U11-2025-11@v2",
+     "DOC-PLN-101#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "budget",
+    "unit": "U11"
+   },
+   {
+    "id": "ho-025-en",
+    "gold": "EV-PER-U30-2026-10",
+    "r2": [
+     "EV-PER-U30-2026-10@v2",
+     "EV-PER-U30-2026-07@v2",
+     "EV-PER-U30-2026-09@v2",
+     "EV-PER-U30-2026-05@v2",
+     "EV-PER-U30-2026-06@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 14,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-PER-U30-2026-10@v2",
+     "EV-MNT-U30-2026-10@v2",
+     "EV-RDY-U30-2026-10@v2",
+     "EV-BDG-U30-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-PER-U30-2026-10@v2",
+     "EV-PER-U30-2026-09@v2",
+     "EV-PER-U30-2026-08@v2",
+     "EV-PER-U30-2026-07@v2",
+     "EV-PER-U30-2026-06@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U30-2025-12@v2",
+     "DOC-PLN-001#c3@v1",
+     "EV-PER-U30-2026-07@v2",
+     "DOC-PLN-001#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "personnel",
+    "unit": "U30"
+   },
+   {
+    "id": "ho-025-ar",
+    "gold": "EV-PER-U30-2026-10",
+    "r2": [
+     "EV-PER-U30-2026-10@v2",
+     "EV-PER-U30-2026-07@v2",
+     "EV-PER-U30-2026-09@v2",
+     "EV-PER-U30-2026-04@v2",
+     "EV-PER-U30-2026-01@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 16,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-PER-U30-2026-10@v2",
+     "EV-MNT-U30-2026-10@v2",
+     "EV-RDY-U30-2026-10@v2",
+     "EV-BDG-U30-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-PER-U30-2026-10@v2",
+     "EV-PER-U30-2026-09@v2",
+     "EV-PER-U30-2026-08@v2",
+     "EV-PER-U30-2026-07@v2",
+     "EV-PER-U30-2026-06@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c2@v1",
+     "EV-PER-U30-2026-07@v2",
+     "DOC-PLN-101#c3@v1",
+     "EV-PER-U30-2025-11@v2",
+     "DOC-MNT-107#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "personnel",
+    "unit": "U30"
+   },
+   {
+    "id": "ho-026-en",
+    "gold": "EV-PER-U34-2026-10",
+    "r2": [
+     "EV-PER-U34-2026-10@v2",
+     "DOC-PLN-001#c1@v1",
+     "DOC-PLN-004#c1@v1",
+     "EV-BDG-U34-2026-10@v2",
+     "EV-RDY-U34-2026-10@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 28,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-PER-U34-2026-10@v2",
+     "EV-RDY-U34-2026-10@v2",
+     "EV-BDG-U34-2026-10@v2",
+     "EV-MNT-U34-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-001#c1@v1",
+     "DOC-PLN-004#c1@v1",
+     "EV-BDG-U34-2026-10@v2",
+     "EV-PER-U34-2026-10@v2",
+     "EV-MNT-U34-2026-10@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U34-2025-11@v2",
+     "DOC-PLN-001#c1@v1",
+     "EV-PER-U34-2025-12@v2",
+     "DOC-PLN-004#c1@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "personnel",
+    "unit": "U34"
+   },
+   {
+    "id": "ho-026-ar",
+    "gold": "EV-PER-U34-2026-10",
+    "r2": [
+     "EV-PER-U34-2026-10@v2",
+     "EV-RDY-U34-2026-10@v2",
+     "DOC-BDG-102#c2@v1",
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-104#c1@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 33,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-PER-U34-2026-10@v2",
+     "EV-RDY-U34-2026-10@v2",
+     "EV-MNT-U34-2026-10@v2",
+     "EV-BDG-U34-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-BDG-102#c2@v1",
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-104#c1@v1",
+     "DOC-BDG-102#c3@v1",
+     "DOC-PLN-101#c3@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c2@v1",
+     "EV-PER-U34-2025-12@v2",
+     "DOC-MNT-107#c2@v1",
+     "EV-PER-U34-2025-11@v2",
+     "DOC-PLN-101#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "personnel",
+    "unit": "U34"
+   },
+   {
+    "id": "ho-027-en",
+    "gold": "EV-PER-U08-2026-10",
+    "r2": [
+     "EV-PER-U08-2026-10@v2",
+     "EV-RDY-U08-2026-10@v2",
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U08-2026-05@v2",
+     "EV-PER-U08-2026-04@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 27,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 18,
+    "recency_only": [
+     "EV-PER-U08-2026-10@v2",
+     "EV-RDY-U08-2026-10@v2",
+     "EV-BDG-U08-2026-10@v2",
+     "EV-MNT-U08-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U08-2026-10@v2",
+     "EV-PER-U08-2026-09@v2",
+     "EV-PER-U08-2026-08@v2",
+     "EV-PER-U08-2026-07@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U08-2026-05@v2",
+     "DOC-PLN-001#c1@v1",
+     "EV-PER-U08-2026-04@v2",
+     "DOC-PLN-004#c1@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "personnel",
+    "unit": "U08"
+   },
+   {
+    "id": "ho-027-ar",
+    "gold": "EV-PER-U08-2026-10",
+    "r2": [
+     "EV-PER-U08-2026-10@v2",
+     "EV-RDY-U08-2026-10@v2",
+     "EV-PER-U08-2026-04@v2",
+     "EV-PER-U08-2026-05@v2",
+     "EV-PER-U08-2026-07@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 8,
+     "text": 27,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-PER-U08-2026-10@v2",
+     "EV-RDY-U08-2026-10@v2",
+     "EV-MNT-U08-2026-10@v2",
+     "EV-BDG-U08-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-PER-U08-2026-10@v2",
+     "EV-PER-U08-2026-09@v2",
+     "EV-PER-U08-2026-08@v2",
+     "EV-PER-U08-2026-07@v2",
+     "EV-PER-U08-2026-06@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c2@v1",
+     "EV-PER-U08-2026-02@v2",
+     "DOC-PLN-101#c1@v1",
+     "EV-PER-U08-2026-04@v2",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "personnel",
+    "unit": "U08"
+   },
+   {
+    "id": "ho-028-en",
+    "gold": "EV-PER-U18-2026-10",
+    "r2": [
+     "EV-PER-U18-2026-10@v2",
+     "DOC-BDG-002#c2@v1",
+     "DOC-BDG-002#c3@v1",
+     "DOC-PLN-001#c3@v1",
+     "EV-MNT-U18-2026-10@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 3,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-PER-U18-2026-10@v2",
+     "EV-MNT-U18-2026-10@v2",
+     "EV-RDY-U18-2026-10@v2",
+     "EV-BDG-U18-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-BDG-002#c3@v1",
+     "DOC-BDG-002#c2@v1",
+     "DOC-PLN-001#c3@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U18-2026-10@v2",
+     "DOC-BDG-002#c3@v1",
+     "EV-PER-U18-2025-12@v2",
+     "DOC-PLN-001#c3@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "personnel",
+    "unit": "U18"
+   },
+   {
+    "id": "ho-028-ar",
+    "gold": "EV-PER-U18-2026-10",
+    "r2": [
+     "DOC-BDG-102#c2@v1",
+     "DOC-BDG-102#c3@v1",
+     "EV-PER-U18-2026-10@v2",
+     "EV-MNT-U18-2026-10@v2",
+     "EV-PER-U18-2025-12@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 2,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 15,
+    "recency_only": [
+     "EV-PER-U18-2026-10@v2",
+     "EV-MNT-U18-2026-10@v2",
+     "EV-RDY-U18-2026-10@v2",
+     "EV-BDG-U18-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-BDG-102#c2@v1",
+     "DOC-BDG-102#c3@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c2@v1",
+     "EV-PER-U18-2025-12@v2",
+     "DOC-PLN-101#c2@v1",
+     "EV-PER-U18-2025-11@v2",
+     "DOC-BDG-102#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "personnel",
+    "unit": "U18"
+   },
+   {
+    "id": "ho-029-en",
+    "gold": "EV-PER-U17-2026-10",
+    "r2": [
+     "EV-PER-U17-2026-10@v2",
+     "EV-PER-U17-2026-09@v2",
+     "EV-PER-U17-2026-06@v2",
+     "EV-PER-U17-2026-04@v2",
+     "EV-PER-U17-2026-07@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 14,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-PER-U17-2026-10@v2",
+     "EV-MNT-U17-2026-10@v2",
+     "EV-RDY-U17-2026-10@v2",
+     "EV-BDG-U17-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-PER-U17-2026-10@v2",
+     "EV-PER-U17-2026-09@v2",
+     "EV-PER-U17-2026-08@v2",
+     "EV-PER-U17-2026-07@v2",
+     "EV-PER-U17-2026-06@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U17-2025-12@v2",
+     "DOC-PLN-001#c3@v1",
+     "EV-PER-U17-2025-11@v2",
+     "DOC-PLN-001#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "personnel",
+    "unit": "U17"
+   },
+   {
+    "id": "ho-029-ar",
+    "gold": "EV-PER-U17-2026-10",
+    "r2": [
+     "EV-PER-U17-2026-10@v2",
+     "EV-PER-U17-2026-07@v2",
+     "EV-PER-U17-2026-08@v2",
+     "EV-PER-U17-2026-05@v2",
+     "EV-PER-U17-2026-09@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 16,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-PER-U17-2026-10@v2",
+     "EV-MNT-U17-2026-10@v2",
+     "EV-RDY-U17-2026-10@v2",
+     "EV-BDG-U17-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-PER-U17-2026-10@v2",
+     "EV-PER-U17-2026-09@v2",
+     "EV-PER-U17-2026-08@v2",
+     "EV-PER-U17-2026-07@v2",
+     "EV-PER-U17-2026-06@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c2@v1",
+     "EV-PER-U17-2025-12@v2",
+     "DOC-PLN-101#c3@v1",
+     "EV-PER-U17-2025-11@v2",
+     "DOC-MNT-107#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "personnel",
+    "unit": "U17"
+   },
+   {
+    "id": "ho-030-en",
+    "gold": "EV-PER-U49-2026-10",
+    "r2": [
+     "EV-PER-U49-2026-10@v2",
+     "EV-RDY-U49-2026-10@v2",
+     "DOC-PLN-001#c1@v1",
+     "DOC-PLN-004#c1@v1",
+     "EV-BDG-U49-2026-10@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 28,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 23,
+    "recency_only": [
+     "EV-PER-U49-2026-10@v2",
+     "EV-RDY-U49-2026-10@v2",
+     "EV-BDG-U49-2026-10@v2",
+     "EV-MNT-U49-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-001#c1@v1",
+     "DOC-PLN-004#c1@v1",
+     "EV-BDG-U49-2026-10@v2",
+     "EV-PER-U49-2026-10@v2",
+     "EV-MNT-U49-2026-10@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U49-2025-11@v2",
+     "DOC-PLN-001#c1@v1",
+     "EV-PER-U49-2025-12@v2",
+     "DOC-PLN-004#c1@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "personnel",
+    "unit": "U49"
+   },
+   {
+    "id": "ho-030-ar",
+    "gold": "EV-PER-U49-2026-10",
+    "r2": [
+     "EV-PER-U49-2026-10@v2",
+     "DOC-BDG-102#c2@v1",
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-104#c1@v1",
+     "EV-BDG-U49-2026-10@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 33,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-PER-U49-2026-10@v2",
+     "EV-RDY-U49-2026-10@v2",
+     "EV-MNT-U49-2026-10@v2",
+     "EV-BDG-U49-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-BDG-102#c2@v1",
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-104#c1@v1",
+     "DOC-BDG-102#c3@v1",
+     "DOC-PLN-101#c3@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c2@v1",
+     "EV-PER-U49-2026-01@v2",
+     "DOC-MNT-107#c2@v1",
+     "EV-PER-U49-2026-05@v2",
+     "DOC-PLN-101#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "personnel",
+    "unit": "U49"
+   },
+   {
+    "id": "ho-031-en",
+    "gold": "EV-PER-U46-2026-10",
+    "r2": [
+     "EV-PER-U46-2026-10@v2",
+     "EV-RDY-U46-2026-10@v2",
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U46-2026-09@v2",
+     "EV-PER-U46-2026-05@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 27,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-PER-U46-2026-10@v2",
+     "EV-RDY-U46-2026-10@v2",
+     "EV-BDG-U46-2026-10@v2",
+     "EV-MNT-U46-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U46-2026-10@v2",
+     "EV-PER-U46-2026-09@v2",
+     "EV-PER-U46-2026-08@v2",
+     "EV-PER-U46-2026-07@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U46-2025-11@v2",
+     "DOC-PLN-001#c1@v1",
+     "EV-PER-U46-2025-12@v2",
+     "DOC-PLN-004#c1@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "personnel",
+    "unit": "U46"
+   },
+   {
+    "id": "ho-031-ar",
+    "gold": "EV-PER-U46-2026-10",
+    "r2": [
+     "EV-PER-U46-2026-10@v2",
+     "EV-RDY-U46-2026-10@v2",
+     "EV-PER-U46-2026-05@v2",
+     "EV-PER-U46-2026-07@v2",
+     "EV-PER-U46-2026-09@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 8,
+     "text": 27,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 20,
+    "recency_only": [
+     "EV-PER-U46-2026-10@v2",
+     "EV-RDY-U46-2026-10@v2",
+     "EV-MNT-U46-2026-10@v2",
+     "EV-BDG-U46-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-PER-U46-2026-10@v2",
+     "EV-PER-U46-2026-09@v2",
+     "EV-PER-U46-2026-08@v2",
+     "EV-PER-U46-2026-07@v2",
+     "EV-PER-U46-2026-06@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c2@v1",
+     "EV-PER-U46-2025-11@v2",
+     "DOC-PLN-101#c1@v1",
+     "EV-PER-U46-2026-05@v2",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "personnel",
+    "unit": "U46"
+   },
+   {
+    "id": "ho-032-en",
+    "gold": "EV-PER-U04-2026-10",
+    "r2": [
+     "DOC-BDG-002#c2@v1",
+     "DOC-BDG-002#c3@v1",
+     "EV-PER-U04-2026-10@v2",
+     "DOC-PLN-001#c3@v1",
+     "EV-MNT-U04-2026-10@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 3,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-PER-U04-2026-10@v2",
+     "EV-MNT-U04-2026-10@v2",
+     "EV-RDY-U04-2026-10@v2",
+     "EV-BDG-U04-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-BDG-002#c3@v1",
+     "DOC-BDG-002#c2@v1",
+     "DOC-PLN-001#c3@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U04-2026-08@v2",
+     "DOC-BDG-002#c3@v1",
+     "EV-PER-U04-2026-09@v2",
+     "DOC-PLN-001#c3@v1"
+    ],
+    "language": "en",
+    "stratum": "current",
+    "source": "personnel",
+    "unit": "U04"
+   },
+   {
+    "id": "ho-032-ar",
+    "gold": "EV-PER-U04-2026-10",
+    "r2": [
+     "DOC-BDG-102#c2@v1",
+     "EV-PER-U04-2026-10@v2",
+     "DOC-BDG-102#c3@v1",
+     "EV-MNT-U04-2026-10@v2",
+     "EV-PER-U04-2025-12@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 2,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 15,
+    "recency_only": [
+     "EV-PER-U04-2026-10@v2",
+     "EV-MNT-U04-2026-10@v2",
+     "EV-RDY-U04-2026-10@v2",
+     "EV-BDG-U04-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-BDG-102#c2@v1",
+     "DOC-BDG-102#c3@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c2@v1",
+     "EV-PER-U04-2025-12@v2",
+     "DOC-PLN-101#c2@v1",
+     "EV-PER-U04-2025-11@v2",
+     "DOC-BDG-102#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "current",
+    "source": "personnel",
+    "unit": "U04"
+   },
+   {
+    "id": "ho-033-en",
+    "gold": "EV-RDY-U21-2022-01",
+    "r2": [
+     "EV-RDY-U21-2022-12@v2",
+     "EV-RDY-U21-2022-11@v2",
+     "EV-RDY-U21-2022-07@v2",
+     "EV-RDY-U21-2022-02@v2",
+     "EV-RDY-U21-2022-01@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 20,
+    "recency_only": [
+     "EV-RDY-U21-2026-10@v2",
+     "EV-PER-U21-2026-10@v2",
+     "EV-MNT-U21-2026-10@v2",
+     "EV-BDG-U21-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-RDY-U21-2022-12@v2",
+     "EV-RDY-U21-2022-11@v2",
+     "EV-RDY-U21-2022-10@v2",
+     "EV-RDY-U21-2022-09@v2",
+     "EV-RDY-U21-2022-08@v2"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c1@v1",
+     "EV-RDY-U21-2022-01@v2",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U21-2022-02@v2",
+     "DOC-PLN-004#c1@v1"
+    ],
+    "language": "en",
+    "stratum": "named_month",
+    "source": "readiness",
+    "unit": "U21"
+   },
+   {
+    "id": "ho-033-ar",
+    "gold": "EV-RDY-U21-2022-01",
+    "r2": [
+     "EV-RDY-U21-2022-12@v2",
+     "DOC-PLN-104#c1@v1",
+     "EV-RDY-U21-2022-11@v2",
+     "EV-RDY-U21-2022-02@v2",
+     "EV-RDY-U21-2022-09@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 8,
+     "text": 32,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 18,
+    "recency_only": [
+     "EV-RDY-U21-2026-10@v2",
+     "EV-MNT-U21-2026-10@v2",
+     "EV-PER-U21-2026-10@v2",
+     "EV-BDG-U21-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-104#c1@v1",
+     "EV-RDY-U21-2022-12@v2",
+     "EV-RDY-U21-2022-11@v2",
+     "EV-RDY-U21-2022-10@v2",
+     "EV-RDY-U21-2022-09@v2"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c1@v1",
+     "EV-RDY-U21-2022-01@v2",
+     "DOC-BDG-102#c2@v1",
+     "EV-RDY-U21-2022-02@v2",
+     "DOC-PLN-101#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "named_month",
+    "source": "readiness",
+    "unit": "U21"
+   },
+   {
+    "id": "ho-034-en",
+    "gold": "EV-RDY-U14-2024-04",
+    "r2": [
+     "EV-RDY-U14-2024-04@v2",
+     "EV-RDY-U14-2024-05@v2",
+     "EV-RDY-U14-2024-10@v2",
+     "EV-RDY-U14-2024-09@v2",
+     "EV-RDY-U14-2024-12@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 31,
+    "recency_only": [
+     "EV-RDY-U14-2026-10@v2",
+     "EV-PER-U14-2026-10@v2",
+     "EV-BDG-U14-2026-10@v2",
+     "EV-MNT-U14-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-RDY-U14-2024-05@v2",
+     "EV-RDY-U14-2024-04@v2",
+     "EV-RDY-U14-2024-12@v2",
+     "EV-RDY-U14-2024-11@v2",
+     "EV-RDY-U14-2024-10@v2"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c1@v1",
+     "EV-RDY-U14-2024-04@v2",
+     "DOC-PLN-004#c1@v1",
+     "EV-RDY-U14-2024-02@v2",
+     "DOC-PLN-001#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "named_month",
+    "source": "readiness",
+    "unit": "U14"
+   },
+   {
+    "id": "ho-034-ar",
+    "gold": "EV-RDY-U14-2024-04",
+    "r2": [
+     "DOC-PLN-104#c1@v1",
+     "EV-RDY-U14-2024-10@v2",
+     "EV-RDY-U14-2024-05@v2",
+     "EV-RDY-U14-2024-04@v2",
+     "EV-RDY-U14-2024-09@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 32,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-RDY-U14-2026-10@v2",
+     "EV-PER-U14-2026-10@v2",
+     "EV-MNT-U14-2026-10@v2",
+     "EV-BDG-U14-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-104#c1@v1",
+     "EV-RDY-U14-2024-05@v2",
+     "EV-RDY-U14-2024-04@v2",
+     "EV-RDY-U14-2024-12@v2",
+     "EV-RDY-U14-2024-11@v2"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c1@v1",
+     "EV-RDY-U14-2024-10@v2",
+     "DOC-MNT-107#c2@v1",
+     "EV-RDY-U14-2024-02@v2",
+     "DOC-BDG-102#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "named_month",
+    "source": "readiness",
+    "unit": "U14"
+   },
+   {
+    "id": "ho-035-en",
+    "gold": "EV-RDY-U31-2025-02",
+    "r2": [
+     "DOC-PLN-001#c1@v1",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U31-2025-12@v2",
+     "EV-RDY-U31-2025-11@v2",
+     "EV-RDY-U31-2025-02@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 27,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-RDY-U31-2026-10@v2",
+     "EV-PER-U31-2026-10@v2",
+     "EV-BDG-U31-2026-10@v2",
+     "EV-MNT-U31-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-001#c1@v1",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U31-2025-12@v2",
+     "EV-RDY-U31-2025-11@v2",
+     "EV-RDY-U31-2025-10@v2"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c1@v1",
+     "EV-RDY-U31-2025-02@v2",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U31-2026-01@v2",
+     "DOC-MNT-007#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "named_month",
+    "source": "readiness",
+    "unit": "U31"
+   },
+   {
+    "id": "ho-035-ar",
+    "gold": "EV-RDY-U31-2025-02",
+    "r2": [
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-101#c2@v1",
+     "DOC-MNT-107#c2@v1",
+     "DOC-PLN-104#c1@v1",
+     "EV-MNT-U31-2025-12@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 30,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 29,
+    "recency_only": [
+     "EV-MNT-U31-2026-10@v2",
+     "EV-BDG-U31-2026-10@v2",
+     "EV-RDY-U31-2026-10@v2",
+     "EV-PER-U31-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c2@v1",
+     "DOC-PLN-101#c1@v1",
+     "DOC-MNT-107#c2@v1",
+     "DOC-PLN-104#c1@v1",
+     "DOC-BDG-102#c1@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c1@v1",
+     "EV-MNT-U31-2025-02@v2",
+     "DOC-PLN-101#c2@v1",
+     "EV-MNT-U31-2025-12@v2",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "named_month",
+    "source": "readiness",
+    "unit": "U31"
+   },
+   {
+    "id": "ho-036-en",
+    "gold": "EV-RDY-U07-2025-07",
+    "r2": [
+     "DOC-PLN-001#c1@v1",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U07-2025-08@v2",
+     "EV-RDY-U07-2025-11@v2",
+     "EV-RDY-U07-2025-12@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 27,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 22,
+    "recency_only": [
+     "EV-RDY-U07-2026-10@v2",
+     "EV-PER-U07-2026-10@v2",
+     "EV-BDG-U07-2026-10@v2",
+     "EV-MNT-U07-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-001#c1@v1",
+     "EV-RDY-U07-2025-08@v2",
+     "EV-RDY-U07-2025-07@v2",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U07-2025-12@v2"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c1@v1",
+     "EV-RDY-U07-2025-01@v2",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U07-2025-02@v2",
+     "DOC-MNT-007#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "named_month",
+    "source": "readiness",
+    "unit": "U07"
+   },
+   {
+    "id": "ho-036-ar",
+    "gold": "EV-RDY-U07-2025-07",
+    "r2": [
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-101#c2@v1",
+     "DOC-MNT-107#c2@v1",
+     "EV-BDG-U07-2025-07@v2",
+     "DOC-PLN-104#c1@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 30,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 27,
+    "recency_only": [
+     "EV-BDG-U07-2026-10@v2",
+     "EV-PER-U07-2026-10@v2",
+     "EV-RDY-U07-2026-10@v2",
+     "EV-MNT-U07-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c2@v1",
+     "DOC-PLN-101#c1@v1",
+     "DOC-MNT-107#c2@v1",
+     "EV-BDG-U07-2025-07@v2",
+     "DOC-PLN-104#c1@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c1@v1",
+     "EV-RDY-U07-2025-02@v2",
+     "DOC-PLN-101#c2@v1",
+     "EV-MNT-U07-2025-11@v2",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "named_month",
+    "source": "readiness",
+    "unit": "U07"
+   },
+   {
+    "id": "ho-037-en",
+    "gold": "EV-MNT-U32-2022-10",
+    "r2": [
+     "EV-MNT-U32-2026-10@v2",
+     "EV-MNT-U32-2022-10@v2",
+     "EV-MNT-U32-2022-11@v2",
+     "EV-MNT-U32-2022-12@v2",
+     "EV-MNT-U32-2022-04@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 25,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-MNT-U32-2026-10@v2",
+     "EV-PER-U32-2026-10@v2",
+     "EV-RDY-U32-2026-10@v2",
+     "EV-BDG-U32-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-MNT-U32-2022-12@v2",
+     "EV-MNT-U32-2022-11@v2",
+     "EV-MNT-U32-2022-10@v2",
+     "EV-MNT-U32-2022-09@v2",
+     "EV-MNT-U32-2022-08@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U32-2022-10@v2",
+     "DOC-MNT-007#c2@v1",
+     "EV-MNT-U32-2022-11@v2",
+     "DOC-BDG-002#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "named_month",
+    "source": "maintenance",
+    "unit": "U32"
+   },
+   {
+    "id": "ho-037-ar",
+    "gold": "EV-MNT-U32-2022-10",
+    "r2": [
+     "EV-MNT-U32-2026-10@v2",
+     "EV-MNT-U32-2022-10@v2",
+     "EV-MNT-U32-2022-11@v2",
+     "EV-MNT-U32-2022-12@v2",
+     "EV-MNT-U32-2022-04@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-MNT-U32-2026-10@v2",
+     "EV-PER-U32-2026-10@v2",
+     "EV-RDY-U32-2026-10@v2",
+     "EV-BDG-U32-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-MNT-U32-2022-12@v2",
+     "EV-MNT-U32-2022-11@v2",
+     "EV-MNT-U32-2022-10@v2",
+     "EV-MNT-U32-2022-09@v2",
+     "EV-MNT-U32-2022-08@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-107#c1@v1",
+     "EV-MNT-U32-2022-10@v2",
+     "DOC-BDG-102#c2@v1",
+     "EV-MNT-U32-2022-11@v2",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "named_month",
+    "source": "maintenance",
+    "unit": "U32"
+   },
+   {
+    "id": "ho-038-en",
+    "gold": "EV-MNT-U22-2026-05",
+    "r2": [
+     "EV-MNT-U22-2026-10@v2",
+     "EV-MNT-U22-2026-05@v2",
+     "EV-MNT-U22-2026-06@v2",
+     "EV-MNT-U22-2026-03@v2",
+     "EV-MNT-U22-2026-07@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 25,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 19,
+    "recency_only": [
+     "EV-MNT-U22-2026-10@v2",
+     "EV-PER-U22-2026-10@v2",
+     "EV-RDY-U22-2026-10@v2",
+     "EV-BDG-U22-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-MNT-U22-2026-06@v2",
+     "EV-MNT-U22-2026-05@v2",
+     "EV-MNT-U22-2026-10@v2",
+     "EV-MNT-U22-2026-09@v2",
+     "EV-MNT-U22-2026-08@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U22-2026-05@v2",
+     "DOC-MNT-007#c2@v1",
+     "EV-MNT-U22-2026-03@v2",
+     "DOC-BDG-002#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "named_month",
+    "source": "maintenance",
+    "unit": "U22"
+   },
+   {
+    "id": "ho-038-ar",
+    "gold": "EV-MNT-U22-2026-05",
+    "r2": [
+     "EV-MNT-U22-2026-10@v2",
+     "EV-MNT-U22-2026-05@v2",
+     "EV-MNT-U22-2026-06@v2",
+     "EV-MNT-U22-2026-03@v2",
+     "EV-MNT-U22-2026-07@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 18,
+    "recency_only": [
+     "EV-MNT-U22-2026-10@v2",
+     "EV-PER-U22-2026-10@v2",
+     "EV-RDY-U22-2026-10@v2",
+     "EV-BDG-U22-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-MNT-U22-2026-06@v2",
+     "EV-MNT-U22-2026-05@v2",
+     "EV-MNT-U22-2026-10@v2",
+     "EV-MNT-U22-2026-09@v2",
+     "EV-MNT-U22-2026-08@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-107#c1@v1",
+     "EV-MNT-U22-2026-05@v2",
+     "DOC-BDG-102#c2@v1",
+     "EV-MNT-U22-2025-05@v2",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "named_month",
+    "source": "maintenance",
+    "unit": "U22"
+   },
+   {
+    "id": "ho-039-en",
+    "gold": "EV-MNT-U43-2023-07",
+    "r2": [
+     "DOC-MNT-007#c2@v1",
+     "EV-MNT-U43-2023-07@v2",
+     "EV-MNT-U43-2023-08@v2",
+     "EV-MNT-U43-2023-12@v2",
+     "EV-MNT-U43-2023-09@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 23,
+    "recency_only": [
+     "EV-MNT-U43-2026-10@v2",
+     "EV-RDY-U43-2026-10@v2",
+     "EV-BDG-U43-2026-10@v2",
+     "EV-PER-U43-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-MNT-007#c2@v1",
+     "EV-MNT-U43-2023-12@v2",
+     "EV-MNT-U43-2023-11@v2",
+     "EV-MNT-U43-2023-10@v2",
+     "EV-MNT-U43-2023-09@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c2@v1",
+     "EV-MNT-U43-2023-07@v2",
+     "DOC-MNT-007#c1@v1",
+     "EV-MNT-U43-2023-08@v2",
+     "DOC-MNT-007#c3@v1"
+    ],
+    "language": "en",
+    "stratum": "named_month",
+    "source": "maintenance",
+    "unit": "U43"
+   },
+   {
+    "id": "ho-039-ar",
+    "gold": "EV-MNT-U43-2023-07",
+    "r2": [
+     "DOC-MNT-107#c1@v1",
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U43-2023-08@v2",
+     "EV-MNT-U43-2023-09@v2",
+     "EV-MNT-U43-2023-12@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 33,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 25,
+    "recency_only": [
+     "EV-MNT-U43-2026-10@v2",
+     "EV-RDY-U43-2026-10@v2",
+     "EV-BDG-U43-2026-10@v2",
+     "EV-PER-U43-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-MNT-107#c1@v1",
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U43-2023-12@v2",
+     "EV-MNT-U43-2023-11@v2",
+     "EV-MNT-U43-2023-10@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U43-2023-08@v2",
+     "DOC-MNT-107#c1@v1",
+     "EV-MNT-U43-2023-07@v2",
+     "DOC-PLN-101#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "named_month",
+    "source": "maintenance",
+    "unit": "U43"
+   },
+   {
+    "id": "ho-040-en",
+    "gold": "EV-MNT-U50-2026-06",
+    "r2": [
+     "EV-MNT-U50-2026-10@v2",
+     "EV-MNT-U50-2026-06@v2",
+     "DOC-MNT-007#c2@v1",
+     "EV-MNT-U50-2026-07@v2",
+     "EV-MNT-U50-2026-09@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 13,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 19,
+    "recency_only": [
+     "EV-MNT-U50-2026-10@v2",
+     "EV-RDY-U50-2026-10@v2",
+     "EV-BDG-U50-2026-10@v2",
+     "EV-PER-U50-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-MNT-U50-2026-07@v2",
+     "EV-MNT-U50-2026-06@v2",
+     "DOC-MNT-007#c2@v1",
+     "EV-MNT-U50-2026-10@v2",
+     "EV-MNT-U50-2026-09@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c2@v1",
+     "EV-MNT-U50-2026-06@v2",
+     "DOC-MNT-007#c3@v1",
+     "EV-MNT-U50-2026-09@v2",
+     "DOC-MNT-007#c1@v1"
+    ],
+    "language": "en",
+    "stratum": "named_month",
+    "source": "maintenance",
+    "unit": "U50"
+   },
+   {
+    "id": "ho-040-ar",
+    "gold": "EV-MNT-U50-2026-06",
+    "r2": [
+     "EV-MNT-U50-2026-10@v2",
+     "DOC-MNT-107#c1@v1",
+     "EV-MNT-U50-2026-06@v2",
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U50-2026-07@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 8,
+     "text": 33,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 31,
+    "recency_only": [
+     "EV-MNT-U50-2026-10@v2",
+     "EV-RDY-U50-2026-10@v2",
+     "EV-BDG-U50-2026-10@v2",
+     "EV-PER-U50-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-MNT-107#c1@v1",
+     "EV-MNT-U50-2026-07@v2",
+     "EV-MNT-U50-2026-06@v2",
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U50-2026-10@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U50-2026-06@v2",
+     "DOC-MNT-107#c1@v1",
+     "EV-MNT-U50-2026-02@v2",
+     "DOC-PLN-101#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "named_month",
+    "source": "maintenance",
+    "unit": "U50"
+   },
+   {
+    "id": "ho-041-en",
+    "gold": "EV-BDG-U16-2024-10",
+    "r2": [
+     "EV-BDG-U16-2026-10@v2",
+     "EV-BDG-U16-2024-10@v2",
+     "EV-BDG-U16-2024-12@v2",
+     "EV-BDG-U16-2024-07@v2",
+     "EV-BDG-U16-2024-11@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 28,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 19,
+    "recency_only": [
+     "EV-BDG-U16-2026-10@v2",
+     "EV-RDY-U16-2026-10@v2",
+     "EV-PER-U16-2026-10@v2",
+     "EV-MNT-U16-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-BDG-U16-2024-12@v2",
+     "EV-BDG-U16-2024-11@v2",
+     "EV-BDG-U16-2024-10@v2",
+     "EV-BDG-U16-2024-09@v2",
+     "EV-BDG-U16-2024-08@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U16-2024-10@v2",
+     "DOC-BDG-002#c2@v1",
+     "EV-BDG-U16-2024-04@v2",
+     "DOC-PLN-001#c1@v1"
+    ],
+    "language": "en",
+    "stratum": "named_month",
+    "source": "budget",
+    "unit": "U16"
+   },
+   {
+    "id": "ho-041-ar",
+    "gold": "EV-BDG-U16-2024-10",
+    "r2": [
+     "EV-BDG-U16-2026-10@v2",
+     "EV-BDG-U16-2024-10@v2",
+     "EV-BDG-U16-2024-12@v2",
+     "EV-BDG-U16-2024-11@v2",
+     "EV-BDG-U16-2024-09@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 32,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 25,
+    "recency_only": [
+     "EV-BDG-U16-2026-10@v2",
+     "EV-RDY-U16-2026-10@v2",
+     "EV-PER-U16-2026-10@v2",
+     "EV-MNT-U16-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-BDG-U16-2024-12@v2",
+     "EV-BDG-U16-2024-11@v2",
+     "EV-BDG-U16-2024-10@v2",
+     "EV-BDG-U16-2024-09@v2",
+     "EV-BDG-U16-2024-08@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c1@v1",
+     "EV-BDG-U16-2024-04@v2",
+     "DOC-BDG-102#c2@v1",
+     "EV-BDG-U16-2024-10@v2",
+     "DOC-PLN-101#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "named_month",
+    "source": "budget",
+    "unit": "U16"
+   },
+   {
+    "id": "ho-042-en",
+    "gold": "EV-BDG-U33-2024-10",
+    "r2": [
+     "EV-BDG-U33-2026-10@v2",
+     "EV-BDG-U33-2024-10@v2",
+     "EV-BDG-U33-2025-10@v2",
+     "EV-BDG-U33-2024-11@v2",
+     "EV-BDG-U33-2024-05@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 28,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 18,
+    "recency_only": [
+     "EV-BDG-U33-2026-10@v2",
+     "EV-RDY-U33-2026-10@v2",
+     "EV-PER-U33-2026-10@v2",
+     "EV-MNT-U33-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-BDG-U33-2024-10@v2",
+     "EV-BDG-U33-2026-10@v2",
+     "EV-BDG-U33-2025-10@v2",
+     "EV-BDG-U33-2024-12@v2",
+     "EV-BDG-U33-2024-11@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U33-2024-10@v2",
+     "DOC-BDG-002#c2@v1",
+     "EV-BDG-U33-2024-05@v2",
+     "DOC-PLN-001#c1@v1"
+    ],
+    "language": "en",
+    "stratum": "named_month",
+    "source": "budget",
+    "unit": "U33"
+   },
+   {
+    "id": "ho-042-ar",
+    "gold": "EV-BDG-U33-2024-10",
+    "r2": [
+     "EV-BDG-U33-2026-10@v2",
+     "EV-BDG-U33-2024-10@v2",
+     "EV-BDG-U33-2024-09@v2",
+     "EV-BDG-U33-2024-12@v2",
+     "EV-BDG-U33-2024-05@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 32,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 23,
+    "recency_only": [
+     "EV-BDG-U33-2026-10@v2",
+     "EV-RDY-U33-2026-10@v2",
+     "EV-PER-U33-2026-10@v2",
+     "EV-MNT-U33-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-BDG-U33-2024-10@v2",
+     "EV-BDG-U33-2026-10@v2",
+     "EV-BDG-U33-2025-10@v2",
+     "EV-BDG-U33-2024-12@v2",
+     "EV-BDG-U33-2024-11@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c1@v1",
+     "EV-BDG-U33-2024-10@v2",
+     "DOC-BDG-102#c2@v1",
+     "EV-BDG-U33-2024-05@v2",
+     "DOC-PLN-101#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "named_month",
+    "source": "budget",
+    "unit": "U33"
+   },
+   {
+    "id": "ho-043-en",
+    "gold": "EV-BDG-U36-2022-08",
+    "r2": [
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U36-2022-12@v2",
+     "EV-BDG-U36-2022-08@v2",
+     "EV-BDG-U36-2022-09@v2",
+     "EV-BDG-U36-2022-11@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 27,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 18,
+    "recency_only": [
+     "EV-BDG-U36-2026-10@v2",
+     "EV-RDY-U36-2026-10@v2",
+     "EV-MNT-U36-2026-10@v2",
+     "EV-PER-U36-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U36-2022-12@v2",
+     "EV-BDG-U36-2022-11@v2",
+     "EV-BDG-U36-2022-10@v2",
+     "EV-BDG-U36-2022-09@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U36-2022-08@v2",
+     "DOC-MNT-007#c3@v1",
+     "EV-BDG-U36-2022-02@v2",
+     "DOC-BDG-002#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "named_month",
+    "source": "budget",
+    "unit": "U36"
+   },
+   {
+    "id": "ho-043-ar",
+    "gold": "EV-BDG-U36-2022-08",
+    "r2": [
+     "DOC-BDG-102#c1@v1",
+     "DOC-PLN-101#c1@v1",
+     "DOC-MNT-107#c3@v1",
+     "DOC-BDG-102#c3@v1",
+     "EV-BDG-U36-2022-08@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 21,
+    "recency_only": [
+     "EV-BDG-U36-2026-10@v2",
+     "EV-RDY-U36-2026-10@v2",
+     "EV-MNT-U36-2026-10@v2",
+     "EV-PER-U36-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-BDG-102#c1@v1",
+     "EV-MNT-U36-2022-12@v2",
+     "EV-RDY-U36-2022-12@v2",
+     "EV-MNT-U36-2022-11@v2",
+     "EV-RDY-U36-2022-11@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c1@v1",
+     "EV-BDG-U36-2022-08@v2",
+     "DOC-PLN-101#c1@v1",
+     "EV-BDG-U36-2022-02@v2",
+     "DOC-BDG-102#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "named_month",
+    "source": "budget",
+    "unit": "U36"
+   },
+   {
+    "id": "ho-044-en",
+    "gold": "EV-BDG-U23-2025-10",
+    "r2": [
+     "EV-BDG-U23-2026-10@v2",
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U23-2025-10@v2",
+     "EV-BDG-U23-2025-12@v2",
+     "EV-BDG-U23-2025-11@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 27,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 18,
+    "recency_only": [
+     "EV-BDG-U23-2026-10@v2",
+     "EV-RDY-U23-2026-10@v2",
+     "EV-PER-U23-2026-10@v2",
+     "EV-MNT-U23-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U23-2025-10@v2",
+     "EV-MNT-U23-2025-11@v2",
+     "EV-RDY-U23-2025-11@v2",
+     "EV-RDY-U23-2025-10@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U23-2025-10@v2",
+     "DOC-MNT-007#c3@v1",
+     "EV-BDG-U23-2024-10@v2",
+     "DOC-MNT-007#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "named_month",
+    "source": "budget",
+    "unit": "U23"
+   },
+   {
+    "id": "ho-044-ar",
+    "gold": "EV-BDG-U23-2025-10",
+    "r2": [
+     "DOC-BDG-102#c1@v1",
+     "EV-BDG-U23-2025-10@v2",
+     "EV-BDG-U23-2026-10@v2",
+     "DOC-MNT-107#c3@v1",
+     "DOC-BDG-102#c3@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-BDG-U23-2026-10@v2",
+     "EV-RDY-U23-2026-10@v2",
+     "EV-MNT-U23-2026-10@v2",
+     "EV-PER-U23-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-MNT-U23-2025-11@v2",
+     "EV-RDY-U23-2025-11@v2",
+     "EV-RDY-U23-2025-10@v2",
+     "EV-MNT-U23-2025-10@v2",
+     "DOC-BDG-102#c1@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c1@v1",
+     "EV-BDG-U23-2025-10@v2",
+     "DOC-MNT-107#c3@v1",
+     "EV-BDG-U23-2025-11@v2",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "named_month",
+    "source": "budget",
+    "unit": "U23"
+   },
+   {
+    "id": "ho-045-en",
+    "gold": "EV-PER-U18-2022-01",
+    "r2": [
+     "EV-PER-U18-2022-12@v2",
+     "EV-PER-U18-2022-11@v2",
+     "EV-PER-U18-2022-10@v2",
+     "EV-PER-U18-2022-09@v2",
+     "EV-PER-U18-2026-10@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 22,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 20,
+    "recency_only": [
+     "EV-PER-U18-2026-10@v2",
+     "EV-MNT-U18-2026-10@v2",
+     "EV-RDY-U18-2026-10@v2",
+     "EV-BDG-U18-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-PER-U18-2022-12@v2",
+     "EV-PER-U18-2022-11@v2",
+     "EV-PER-U18-2022-10@v2",
+     "EV-PER-U18-2022-09@v2",
+     "EV-PER-U18-2022-08@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U18-2022-12@v2",
+     "DOC-PLN-001#c2@v1",
+     "EV-PER-U18-2022-01@v2",
+     "DOC-PLN-001#c1@v1"
+    ],
+    "language": "en",
+    "stratum": "named_month",
+    "source": "personnel",
+    "unit": "U18"
+   },
+   {
+    "id": "ho-045-ar",
+    "gold": "EV-PER-U18-2022-01",
+    "r2": [
+     "EV-PER-U18-2022-12@v2",
+     "EV-PER-U18-2022-11@v2",
+     "EV-PER-U18-2022-10@v2",
+     "EV-PER-U18-2026-10@v2",
+     "EV-PER-U18-2022-05@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 30,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 19,
+    "recency_only": [
+     "EV-PER-U18-2026-10@v2",
+     "EV-MNT-U18-2026-10@v2",
+     "EV-RDY-U18-2026-10@v2",
+     "EV-BDG-U18-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-PER-U18-2022-12@v2",
+     "EV-PER-U18-2022-11@v2",
+     "EV-PER-U18-2022-10@v2",
+     "EV-PER-U18-2022-09@v2",
+     "EV-PER-U18-2022-08@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c2@v1",
+     "EV-PER-U18-2022-12@v2",
+     "DOC-PLN-101#c2@v1",
+     "EV-PER-U18-2022-01@v2",
+     "DOC-PLN-101#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "named_month",
+    "source": "personnel",
+    "unit": "U18"
+   },
+   {
+    "id": "ho-046-en",
+    "gold": "EV-PER-U48-2025-04",
+    "r2": [
+     "EV-PER-U48-2025-04@v2",
+     "EV-PER-U48-2025-10@v2",
+     "EV-PER-U48-2025-11@v2",
+     "EV-PER-U48-2025-05@v2",
+     "EV-PER-U48-2023-04@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 22,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 22,
+    "recency_only": [
+     "EV-PER-U48-2026-10@v2",
+     "EV-RDY-U48-2026-10@v2",
+     "EV-MNT-U48-2026-10@v2",
+     "EV-BDG-U48-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-PER-U48-2025-04@v2",
+     "EV-PER-U48-2026-04@v2",
+     "EV-PER-U48-2025-12@v2",
+     "EV-PER-U48-2025-11@v2",
+     "EV-PER-U48-2025-10@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U48-2025-04@v2",
+     "DOC-PLN-001#c2@v1",
+     "EV-PER-U48-2023-04@v2",
+     "DOC-PLN-001#c3@v1"
+    ],
+    "language": "en",
+    "stratum": "named_month",
+    "source": "personnel",
+    "unit": "U48"
+   },
+   {
+    "id": "ho-046-ar",
+    "gold": "EV-PER-U48-2025-04",
+    "r2": [
+     "EV-PER-U48-2025-04@v2",
+     "EV-PER-U48-2025-10@v2",
+     "EV-PER-U48-2025-11@v2",
+     "EV-PER-U48-2025-05@v2",
+     "EV-PER-U48-2025-07@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 30,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 24,
+    "recency_only": [
+     "EV-PER-U48-2026-10@v2",
+     "EV-MNT-U48-2026-10@v2",
+     "EV-RDY-U48-2026-10@v2",
+     "EV-BDG-U48-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-PER-U48-2025-04@v2",
+     "EV-PER-U48-2026-04@v2",
+     "EV-PER-U48-2025-12@v2",
+     "EV-PER-U48-2025-11@v2",
+     "EV-PER-U48-2025-10@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c2@v1",
+     "EV-PER-U48-2025-04@v2",
+     "DOC-MNT-107#c2@v1",
+     "EV-PER-U48-2025-05@v2",
+     "DOC-PLN-101#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "named_month",
+    "source": "personnel",
+    "unit": "U48"
+   },
+   {
+    "id": "ho-047-en",
+    "gold": "EV-PER-U27-2025-04",
+    "r2": [
+     "EV-PER-U27-2025-10@v2",
+     "EV-PER-U27-2025-12@v2",
+     "EV-PER-U27-2025-11@v2",
+     "EV-PER-U27-2025-09@v2",
+     "EV-PER-U27-2025-04@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 13,
+     "text": 22,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-PER-U27-2026-10@v2",
+     "EV-RDY-U27-2026-10@v2",
+     "EV-BDG-U27-2026-10@v2",
+     "EV-MNT-U27-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-PER-U27-2025-12@v2",
+     "EV-PER-U27-2025-11@v2",
+     "EV-PER-U27-2025-10@v2",
+     "EV-PER-U27-2025-09@v2",
+     "EV-PER-U27-2025-08@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U27-2025-10@v2",
+     "DOC-PLN-001#c1@v1",
+     "EV-PER-U27-2025-04@v2",
+     "DOC-MNT-007#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "named_month",
+    "source": "personnel",
+    "unit": "U27"
+   },
+   {
+    "id": "ho-047-ar",
+    "gold": "EV-PER-U27-2025-04",
+    "r2": [
+     "EV-PER-U27-2025-10@v2",
+     "EV-PER-U27-2025-05@v2",
+     "EV-PER-U27-2025-11@v2",
+     "EV-PER-U27-2025-12@v2",
+     "EV-PER-U27-2025-08@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 7,
+     "text": 28,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 20,
+    "recency_only": [
+     "EV-PER-U27-2026-10@v2",
+     "EV-RDY-U27-2026-10@v2",
+     "EV-MNT-U27-2026-10@v2",
+     "EV-BDG-U27-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-PER-U27-2025-12@v2",
+     "EV-PER-U27-2025-11@v2",
+     "EV-PER-U27-2025-10@v2",
+     "EV-PER-U27-2025-09@v2",
+     "EV-PER-U27-2025-08@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c2@v1",
+     "EV-PER-U27-2025-05@v2",
+     "DOC-PLN-101#c1@v1",
+     "EV-PER-U27-2025-10@v2",
+     "DOC-PLN-104#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "named_month",
+    "source": "personnel",
+    "unit": "U27"
+   },
+   {
+    "id": "ho-048-en",
+    "gold": "EV-PER-U47-2022-10",
+    "r2": [
+     "EV-PER-U47-2026-10@v2",
+     "EV-PER-U47-2022-10@v2",
+     "EV-PER-U47-2023-10@v2",
+     "EV-PER-U47-2024-10@v2",
+     "EV-PER-U47-2025-10@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 13,
+     "text": 22,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 19,
+    "recency_only": [
+     "EV-PER-U47-2026-10@v2",
+     "EV-RDY-U47-2026-10@v2",
+     "EV-BDG-U47-2026-10@v2",
+     "EV-MNT-U47-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-PER-U47-2022-10@v2",
+     "EV-PER-U47-2026-10@v2",
+     "EV-PER-U47-2025-10@v2",
+     "EV-PER-U47-2024-10@v2",
+     "EV-PER-U47-2023-10@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U47-2022-10@v2",
+     "DOC-PLN-001#c1@v1",
+     "EV-PER-U47-2023-10@v2",
+     "DOC-MNT-007#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "named_month",
+    "source": "personnel",
+    "unit": "U47"
+   },
+   {
+    "id": "ho-048-ar",
+    "gold": "EV-PER-U47-2022-10",
+    "r2": [
+     "EV-PER-U47-2026-10@v2",
+     "EV-PER-U47-2022-10@v2",
+     "EV-PER-U47-2025-10@v2",
+     "EV-PER-U47-2022-09@v2",
+     "EV-PER-U47-2024-10@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 7,
+     "text": 28,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 25,
+    "recency_only": [
+     "EV-PER-U47-2026-10@v2",
+     "EV-RDY-U47-2026-10@v2",
+     "EV-BDG-U47-2026-10@v2",
+     "EV-MNT-U47-2026-10@v2"
+    ],
+    "text_only": [
+     "EV-PER-U47-2022-10@v2",
+     "EV-PER-U47-2026-10@v2",
+     "EV-PER-U47-2025-10@v2",
+     "EV-PER-U47-2024-10@v2",
+     "EV-PER-U47-2023-10@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c2@v1",
+     "EV-PER-U47-2022-10@v2",
+     "DOC-PLN-101#c1@v1",
+     "EV-PER-U47-2022-05@v2",
+     "DOC-PLN-104#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "named_month",
+    "source": "personnel",
+    "unit": "U47"
+   },
+   {
+    "id": "ho-049-en",
+    "gold": "DOC-PLN-001#c1",
+    "r2": [
+     "EV-RDY-U14-2026-10@v2",
+     "DOC-PLN-001#c1@v1",
+     "DOC-BDG-002#c3@v1",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U14-2026-09@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 23,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-RDY-U14-2026-10@v2",
+     "EV-PER-U14-2026-10@v2",
+     "EV-MNT-U14-2026-10@v2",
+     "EV-BDG-U14-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-001#c1@v1",
+     "DOC-BDG-002#c3@v1",
+     "DOC-MNT-007#c1@v1",
+     "DOC-MNT-007#c2@v1",
+     "DOC-PLN-001#c2@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c1@v1",
+     "EV-RDY-U14-2026-01@v2",
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U14-2026-05@v2",
+     "DOC-PLN-004#c1@v1"
+    ],
+    "language": "en",
+    "stratum": "document",
+    "source": "document",
+    "unit": "U14"
+   },
+   {
+    "id": "ho-049-ar",
+    "gold": "DOC-PLN-101#c1",
+    "r2": [
+     "EV-RDY-U14-2026-10@v2",
+     "DOC-PLN-101#c1@v1",
+     "DOC-BDG-102#c3@v1",
+     "DOC-PLN-101#c2@v1",
+     "EV-RDY-U14-2026-08@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 21,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-RDY-U14-2026-10@v2",
+     "EV-MNT-U14-2026-10@v2",
+     "EV-PER-U14-2026-10@v2",
+     "EV-BDG-U14-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c1@v1",
+     "DOC-BDG-102#c3@v1",
+     "DOC-PLN-101#c2@v1",
+     "EV-RDY-U14-2026-10@v2",
+     "EV-RDY-U14-2026-09@v2"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c1@v1",
+     "EV-RDY-U14-2025-11@v2",
+     "DOC-BDG-102#c3@v1",
+     "EV-RDY-U14-2026-05@v2",
+     "DOC-PLN-101#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "document",
+    "source": "document",
+    "unit": "U14"
+   },
+   {
+    "id": "ho-050-en",
+    "gold": "DOC-PLN-001#c2",
+    "r2": [
+     "EV-RDY-U50-2026-10@v2",
+     "EV-MNT-U50-2026-10@v2",
+     "DOC-PLN-001#c2@v1",
+     "DOC-PLN-001#c1@v1",
+     "DOC-PLN-004#c1@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 33,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 19,
+    "recency_only": [
+     "EV-RDY-U50-2026-10@v2",
+     "EV-MNT-U50-2026-10@v2",
+     "EV-PER-U50-2026-10@v2",
+     "EV-BDG-U50-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-001#c2@v1",
+     "DOC-PLN-001#c1@v1",
+     "DOC-PLN-004#c1@v1",
+     "DOC-MNT-007#c1@v1",
+     "DOC-MNT-007#c2@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c2@v1",
+     "EV-RDY-U50-2026-02@v2",
+     "DOC-PLN-001#c1@v1",
+     "EV-RDY-U50-2026-01@v2",
+     "DOC-PLN-004#c1@v1"
+    ],
+    "language": "en",
+    "stratum": "document",
+    "source": "document",
+    "unit": "U50"
+   },
+   {
+    "id": "ho-050-ar",
+    "gold": "DOC-PLN-101#c2",
+    "r2": [
+     "EV-RDY-U50-2026-10@v2",
+     "DOC-PLN-101#c2@v1",
+     "DOC-BDG-102#c3@v1",
+     "DOC-PLN-101#c1@v1",
+     "DOC-MNT-107#c1@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 23,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 18,
+    "recency_only": [
+     "EV-RDY-U50-2026-10@v2",
+     "EV-MNT-U50-2026-10@v2",
+     "EV-PER-U50-2026-10@v2",
+     "EV-BDG-U50-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c2@v1",
+     "DOC-BDG-102#c3@v1",
+     "DOC-MNT-107#c1@v1",
+     "DOC-PLN-101#c1@v1",
+     "DOC-PLN-104#c1@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c2@v1",
+     "EV-RDY-U50-2026-05@v2",
+     "DOC-PLN-101#c1@v1",
+     "EV-RDY-U50-2026-06@v2",
+     "DOC-BDG-102#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "document",
+    "source": "document",
+    "unit": "U50"
+   },
+   {
+    "id": "ho-051-en",
+    "gold": "DOC-PLN-001#c3",
+    "r2": [
+     "EV-RDY-U40-2026-10@v2",
+     "DOC-PLN-001#c3@v1",
+     "DOC-BDG-002#c3@v1",
+     "DOC-PLN-001#c4@v1",
+     "DOC-MNT-007#c2@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 25,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-RDY-U40-2026-10@v2",
+     "EV-PER-U40-2026-10@v2",
+     "EV-MNT-U40-2026-10@v2",
+     "EV-BDG-U40-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-001#c3@v1",
+     "DOC-MNT-007#c2@v1",
+     "DOC-BDG-002#c3@v1",
+     "DOC-MNT-007#c1@v1",
+     "DOC-PLN-004#c2@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c3@v1",
+     "EV-RDY-U40-2025-11@v2",
+     "DOC-BDG-002#c3@v1",
+     "EV-RDY-U40-2026-07@v2",
+     "DOC-MNT-007#c3@v1"
+    ],
+    "language": "en",
+    "stratum": "document",
+    "source": "document",
+    "unit": "U40"
+   },
+   {
+    "id": "ho-051-ar",
+    "gold": "DOC-PLN-101#c3",
+    "r2": [
+     "EV-RDY-U40-2026-10@v2",
+     "DOC-PLN-101#c3@v1",
+     "DOC-BDG-102#c3@v1",
+     "DOC-PLN-104#c1@v1",
+     "DOC-MNT-107#c3@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 24,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 19,
+    "recency_only": [
+     "EV-RDY-U40-2026-10@v2",
+     "EV-MNT-U40-2026-10@v2",
+     "EV-PER-U40-2026-10@v2",
+     "EV-BDG-U40-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c3@v1",
+     "DOC-PLN-104#c1@v1",
+     "DOC-BDG-102#c3@v1",
+     "DOC-MNT-107#c1@v1",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c3@v1",
+     "EV-RDY-U40-2025-11@v2",
+     "DOC-BDG-102#c3@v1",
+     "EV-RDY-U40-2026-02@v2",
+     "DOC-PLN-101#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "document",
+    "source": "document",
+    "unit": "U40"
+   },
+   {
+    "id": "ho-052-en",
+    "gold": "DOC-PLN-001#c4",
+    "r2": [
+     "DOC-PLN-001#c4@v1",
+     "DOC-PLN-001#c2@v1",
+     "DOC-PLN-004#c1@v1",
+     "EV-MNT-U07-2026-10@v2",
+     "EV-MNT-U07-2026-07@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 3,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-MNT-U07-2026-10@v2",
+     "EV-RDY-U07-2026-10@v2",
+     "EV-PER-U07-2026-10@v2",
+     "EV-BDG-U07-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-001#c4@v1",
+     "DOC-PLN-001#c2@v1",
+     "DOC-PLN-004#c1@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-001#c4@v1",
+     "EV-MNT-U07-2026-07@v2",
+     "DOC-PLN-004#c3@v1",
+     "EV-MNT-U07-2026-09@v2",
+     "DOC-MNT-007#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "document",
+    "source": "document",
+    "unit": "U07"
+   },
+   {
+    "id": "ho-052-ar",
+    "gold": "DOC-PLN-101#c4",
+    "r2": [
+     "DOC-PLN-101#c4@v1",
+     "DOC-PLN-101#c2@v1",
+     "DOC-MNT-107#c2@v1",
+     "DOC-PLN-104#c1@v1",
+     "EV-MNT-U07-2026-10@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 8,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 21,
+    "recency_only": [
+     "EV-MNT-U07-2026-10@v2",
+     "EV-BDG-U07-2026-10@v2",
+     "EV-RDY-U07-2026-10@v2",
+     "EV-PER-U07-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-101#c4@v1",
+     "DOC-PLN-101#c2@v1",
+     "DOC-BDG-102#c2@v1",
+     "DOC-MNT-107#c3@v1",
+     "DOC-PLN-104#c1@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-101#c4@v1",
+     "EV-MNT-U07-2026-07@v2",
+     "DOC-MNT-107#c1@v1",
+     "EV-MNT-U07-2026-05@v2",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "document",
+    "source": "document",
+    "unit": "U07"
+   },
+   {
+    "id": "ho-053-en",
+    "gold": "DOC-PLN-004#c2",
+    "r2": [
+     "DOC-PLN-004#c2@v1",
+     "DOC-PLN-004#c3@v1",
+     "DOC-MNT-007#c3@v1",
+     "EV-RDY-U47-2026-10@v2",
+     "EV-RDY-U47-2025-11@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 3,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-RDY-U47-2026-10@v2",
+     "EV-MNT-U47-2026-10@v2",
+     "EV-PER-U47-2026-10@v2",
+     "EV-BDG-U47-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-004#c2@v1",
+     "DOC-PLN-004#c3@v1",
+     "DOC-MNT-007#c3@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-004#c2@v1",
+     "EV-RDY-U47-2025-11@v2",
+     "DOC-PLN-004#c3@v1",
+     "EV-RDY-U47-2025-12@v2",
+     "DOC-MNT-007#c3@v1"
+    ],
+    "language": "en",
+    "stratum": "document",
+    "source": "document",
+    "unit": "U47"
+   },
+   {
+    "id": "ho-053-ar",
+    "gold": "DOC-PLN-104#c2",
+    "r2": [
+     "DOC-PLN-104#c2@v1",
+     "DOC-MNT-107#c3@v1",
+     "DOC-PLN-104#c3@v1",
+     "EV-RDY-U47-2026-10@v2",
+     "EV-RDY-U47-2025-12@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 3,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-RDY-U47-2026-10@v2",
+     "EV-PER-U47-2026-10@v2",
+     "EV-MNT-U47-2026-10@v2",
+     "EV-BDG-U47-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-PLN-104#c2@v1",
+     "DOC-MNT-107#c3@v1",
+     "DOC-PLN-104#c3@v1"
+    ],
+    "vector_only": [
+     "DOC-PLN-104#c2@v1",
+     "EV-RDY-U47-2025-12@v2",
+     "DOC-PLN-104#c3@v1",
+     "EV-RDY-U47-2026-01@v2",
+     "DOC-MNT-107#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "document",
+    "source": "document",
+    "unit": "U47"
+   },
+   {
+    "id": "ho-054-en",
+    "gold": "DOC-BDG-002#c1",
+    "r2": [
+     "EV-BDG-U30-2026-10@v2",
+     "DOC-BDG-002#c1@v1",
+     "DOC-PLN-001#c3@v1",
+     "EV-BDG-U30-2026-09@v2",
+     "EV-BDG-U30-2026-07@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 21,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 22,
+    "recency_only": [
+     "EV-BDG-U30-2026-10@v2",
+     "EV-RDY-U30-2026-10@v2",
+     "EV-MNT-U30-2026-10@v2",
+     "EV-PER-U30-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-BDG-002#c1@v1",
+     "DOC-PLN-001#c3@v1",
+     "EV-BDG-U30-2026-10@v2",
+     "EV-BDG-U30-2026-09@v2",
+     "EV-BDG-U30-2026-08@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c1@v1",
+     "EV-BDG-U30-2025-12@v2",
+     "DOC-PLN-004#c3@v1",
+     "EV-BDG-U30-2025-11@v2",
+     "DOC-MNT-007#c2@v1"
+    ],
+    "language": "en",
+    "stratum": "document",
+    "source": "document",
+    "unit": "U30"
+   },
+   {
+    "id": "ho-054-ar",
+    "gold": "DOC-BDG-102#c1",
+    "r2": [
+     "EV-BDG-U30-2026-10@v2",
+     "DOC-BDG-102#c1@v1",
+     "DOC-MNT-107#c2@v1",
+     "EV-BDG-U30-2026-05@v2",
+     "EV-BDG-U30-2026-07@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 21,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 21,
+    "recency_only": [
+     "EV-BDG-U30-2026-10@v2",
+     "EV-MNT-U30-2026-10@v2",
+     "EV-RDY-U30-2026-10@v2",
+     "EV-PER-U30-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-BDG-102#c1@v1",
+     "DOC-MNT-107#c2@v1",
+     "EV-BDG-U30-2026-10@v2",
+     "EV-BDG-U30-2026-09@v2",
+     "EV-BDG-U30-2026-08@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c1@v1",
+     "EV-BDG-U30-2025-11@v2",
+     "DOC-MNT-107#c2@v1",
+     "EV-BDG-U30-2025-12@v2",
+     "DOC-PLN-104#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "document",
+    "source": "document",
+    "unit": "U30"
+   },
+   {
+    "id": "ho-055-en",
+    "gold": "DOC-BDG-002#c2",
+    "r2": [
+     "EV-PER-U13-2026-10@v2",
+     "EV-RDY-U13-2026-10@v2",
+     "DOC-BDG-002#c2@v1",
+     "DOC-PLN-004#c1@v1",
+     "DOC-PLN-004#c3@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 28,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 16,
+    "recency_only": [
+     "EV-PER-U13-2026-10@v2",
+     "EV-RDY-U13-2026-10@v2",
+     "EV-BDG-U13-2026-10@v2",
+     "EV-MNT-U13-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-BDG-002#c2@v1",
+     "DOC-PLN-004#c3@v1",
+     "DOC-PLN-004#c1@v1",
+     "EV-BDG-U13-2026-10@v2",
+     "EV-PER-U13-2026-10@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c2@v1",
+     "EV-PER-U13-2025-12@v2",
+     "DOC-PLN-004#c1@v1",
+     "EV-PER-U13-2025-11@v2",
+     "DOC-PLN-004#c3@v1"
+    ],
+    "language": "en",
+    "stratum": "document",
+    "source": "document",
+    "unit": "U13"
+   },
+   {
+    "id": "ho-055-ar",
+    "gold": "DOC-BDG-102#c2",
+    "r2": [
+     "EV-RDY-U13-2026-10@v2",
+     "DOC-BDG-102#c2@v1",
+     "DOC-MNT-107#c2@v1",
+     "DOC-BDG-102#c1@v1",
+     "DOC-PLN-104#c3@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 30,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 17,
+    "recency_only": [
+     "EV-RDY-U13-2026-10@v2",
+     "EV-PER-U13-2026-10@v2",
+     "EV-BDG-U13-2026-10@v2",
+     "EV-MNT-U13-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-BDG-102#c2@v1",
+     "DOC-MNT-107#c2@v1",
+     "DOC-BDG-102#c1@v1",
+     "DOC-PLN-104#c1@v1",
+     "DOC-PLN-104#c3@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c2@v1",
+     "EV-RDY-U13-2025-12@v2",
+     "DOC-PLN-101#c1@v1",
+     "EV-RDY-U13-2026-08@v2",
+     "DOC-MNT-107#c2@v1"
+    ],
+    "language": "ar",
+    "stratum": "document",
+    "source": "document",
+    "unit": "U13"
+   },
+   {
+    "id": "ho-056-en",
+    "gold": "DOC-BDG-002#c3",
+    "r2": [
+     "EV-RDY-U44-2026-10@v2",
+     "DOC-BDG-002#c3@v1",
+     "DOC-PLN-001#c3@v1",
+     "DOC-PLN-004#c1@v1",
+     "EV-RDY-U44-2026-09@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 0
+    },
+    "r2_ms": 24,
+    "recency_only": [
+     "EV-RDY-U44-2026-10@v2",
+     "EV-BDG-U44-2026-10@v2",
+     "EV-MNT-U44-2026-10@v2",
+     "EV-PER-U44-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-BDG-002#c3@v1",
+     "DOC-PLN-001#c3@v1",
+     "DOC-PLN-004#c1@v1",
+     "DOC-PLN-004#c3@v1",
+     "EV-RDY-U44-2026-10@v2"
+    ],
+    "vector_only": [
+     "DOC-BDG-002#c3@v1",
+     "EV-RDY-U44-2026-05@v2",
+     "DOC-PLN-001#c3@v1",
+     "EV-RDY-U44-2025-06@v2",
+     "DOC-MNT-007#c3@v1"
+    ],
+    "language": "en",
+    "stratum": "document",
+    "source": "document",
+    "unit": "U44"
+   },
+   {
+    "id": "ho-056-ar",
+    "gold": "DOC-BDG-102#c3",
+    "r2": [
+     "EV-RDY-U44-2026-10@v2",
+     "DOC-BDG-102#c3@v1",
+     "DOC-PLN-101#c3@v1",
+     "DOC-MNT-107#c3@v1",
+     "DOC-PLN-104#c1@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 33,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 25,
+    "recency_only": [
+     "EV-RDY-U44-2026-10@v2",
+     "EV-MNT-U44-2026-10@v2",
+     "EV-BDG-U44-2026-10@v2",
+     "EV-PER-U44-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-BDG-102#c3@v1",
+     "DOC-PLN-104#c1@v1",
+     "DOC-PLN-101#c2@v1",
+     "DOC-PLN-101#c3@v1",
+     "DOC-MNT-107#c3@v1"
+    ],
+    "vector_only": [
+     "DOC-BDG-102#c3@v1",
+     "EV-RDY-U44-2026-01@v2",
+     "DOC-PLN-101#c3@v1",
+     "EV-RDY-U44-2025-11@v2",
+     "DOC-PLN-101#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "document",
+    "source": "document",
+    "unit": "U44"
+   },
+   {
+    "id": "ho-057-en",
+    "gold": "DOC-MNT-007#c1",
+    "r2": [
+     "EV-MNT-U15-2026-10@v2",
+     "DOC-MNT-007#c2@v1",
+     "DOC-PLN-001#c3@v1",
+     "EV-MNT-U15-2026-07@v2",
+     "EV-MNT-U15-2026-05@v2"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 11,
+     "text": 19,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 15,
+    "recency_only": [
+     "EV-MNT-U15-2026-10@v2",
+     "EV-RDY-U15-2026-10@v2",
+     "EV-BDG-U15-2026-10@v2",
+     "EV-PER-U15-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-MNT-007#c2@v1",
+     "DOC-PLN-001#c3@v1",
+     "EV-MNT-U15-2026-10@v2",
+     "EV-MNT-U15-2026-09@v2",
+     "EV-MNT-U15-2026-08@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c2@v1",
+     "EV-MNT-U15-2025-11@v2",
+     "DOC-MNT-007#c3@v1",
+     "EV-MNT-U15-2026-07@v2",
+     "DOC-MNT-007#c1@v1"
+    ],
+    "language": "en",
+    "stratum": "document",
+    "source": "document",
+    "unit": "U15"
+   },
+   {
+    "id": "ho-057-ar",
+    "gold": "DOC-MNT-107#c1",
+    "r2": [
+     "EV-MNT-U15-2026-10@v2",
+     "DOC-MNT-107#c2@v1",
+     "DOC-MNT-107#c1@v1",
+     "DOC-MNT-107#c3@v1",
+     "DOC-PLN-101#c3@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 10,
+     "text": 18,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 15,
+    "recency_only": [
+     "EV-MNT-U15-2026-10@v2",
+     "EV-RDY-U15-2026-10@v2",
+     "EV-PER-U15-2026-10@v2",
+     "EV-BDG-U15-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-MNT-107#c1@v1",
+     "DOC-MNT-107#c2@v1",
+     "DOC-PLN-101#c3@v1",
+     "DOC-MNT-107#c3@v1",
+     "EV-MNT-U15-2026-10@v2"
+    ],
+    "vector_only": [
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U15-2026-05@v2",
+     "DOC-MNT-107#c3@v1",
+     "EV-MNT-U15-2026-07@v2",
+     "DOC-MNT-107#c1@v1"
+    ],
+    "language": "ar",
+    "stratum": "document",
+    "source": "document",
+    "unit": "U15"
+   },
+   {
+    "id": "ho-058-en",
+    "gold": "DOC-MNT-007#c3",
+    "r2": [
+     "EV-MNT-U18-2026-10@v2",
+     "EV-RDY-U18-2026-10@v2",
+     "DOC-MNT-007#c3@v1",
+     "DOC-MNT-007#c2@v1",
+     "DOC-PLN-001#c3@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 12,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 22,
+    "recency_only": [
+     "EV-MNT-U18-2026-10@v2",
+     "EV-RDY-U18-2026-10@v2",
+     "EV-PER-U18-2026-10@v2",
+     "EV-BDG-U18-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-MNT-007#c3@v1",
+     "DOC-PLN-001#c3@v1",
+     "DOC-MNT-007#c2@v1",
+     "DOC-MNT-007#c1@v1",
+     "DOC-PLN-004#c2@v1"
+    ],
+    "vector_only": [
+     "DOC-MNT-007#c3@v1",
+     "EV-MNT-U18-2025-12@v2",
+     "DOC-MNT-007#c2@v1",
+     "EV-MNT-U18-2025-11@v2",
+     "DOC-PLN-001#c3@v1"
+    ],
+    "language": "en",
+    "stratum": "document",
+    "source": "document",
+    "unit": "U18"
+   },
+   {
+    "id": "ho-058-ar",
+    "gold": "DOC-MNT-107#c3",
+    "r2": [
+     "EV-MNT-U18-2026-10@v2",
+     "DOC-MNT-107#c3@v1",
+     "DOC-MNT-107#c2@v1",
+     "DOC-PLN-101#c3@v1",
+     "DOC-MNT-107#c1@v1"
+    ],
+    "r2_degraded": false,
+    "r2_legs": {
+     "vector_cards": 20,
+     "vector_documents": 9,
+     "text": 31,
+     "latest_cards": 4,
+     "window_months": 12
+    },
+    "r2_ms": 19,
+    "recency_only": [
+     "EV-MNT-U18-2026-10@v2",
+     "EV-RDY-U18-2026-10@v2",
+     "EV-PER-U18-2026-10@v2",
+     "EV-BDG-U18-2026-10@v2"
+    ],
+    "text_only": [
+     "DOC-MNT-107#c3@v1",
+     "DOC-MNT-107#c2@v1",
+     "DOC-MNT-107#c1@v1",
+     "DOC-PLN-101#c3@v1",
+     "DOC-PLN-104#c2@v1"
+    ],
+    "vector_only": [
+     "DOC-MNT-107#c3@v1",
+     "EV-MNT-U18-2026-01@v2",
+     "DOC-MNT-107#c2@v1",
+     "EV-MNT-U18-2025-11@v2",
+     "DOC-PLN-101#c3@v1"
+    ],
+    "language": "ar",
+    "stratum": "document",
+    "source": "document",
+    "unit": "U18"
+   }
+  ]
+ },
+ "criteria": {
+  "en": {
+   "HO-1": {
+    "criterion": "r2 recall@5 >= 0.80",
+    "value": 0.9762,
+    "pass": true
+   },
+   "HO-2": {
+    "criterion": "r2 recall@5 >= tuned 0.958 - 0.10",
+    "value": 0.9762,
+    "pass": true
+   },
+   "HO-3": {
+    "criterion": "r2 recall@5 >= best single-leg baseline",
+    "value": 0.9762,
+    "baseline": 0.9286,
+    "pass": true
+   }
+  },
+  "ar": {
+   "HO-1": {
+    "criterion": "r2 recall@5 >= 0.80",
+    "value": 0.9524,
+    "pass": true
+   },
+   "HO-2": {
+    "criterion": "r2 recall@5 >= tuned 0.750 - 0.10",
+    "value": 0.9524,
+    "pass": true
+   },
+   "HO-3": {
+    "criterion": "r2 recall@5 >= best single-leg baseline",
+    "value": 0.9524,
+    "baseline": 0.7619,
+    "pass": true
+   }
+  }
+ }
+}

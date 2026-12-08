@@ -1,0 +1,9 @@
+language,answer_status,failed_check,jobs
+ar,answered,-,14
+ar,clarification_needed,-,1
+ar,insufficient_evidence,-,34
+ar,insufficient_evidence,ungrounded_number,1
+en,answered,-,1
+en,clarification_needed,-,2
+en,insufficient_evidence,-,47
+en,insufficient_evidence,ungrounded_number,2

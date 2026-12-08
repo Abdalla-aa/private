@@ -1,0 +1,2 @@
+commit 353838502441814153cb9a6b59b74b5aeac01383 (2026-12-07T23:21:30+04:00) verify_on_mac.sh: retry the image build once
+make verify-mac exit 0 after 17 min

@@ -1,0 +1,82 @@
+{
+  "recomputed_summary_verdicts": 2,
+  "kept_summary_verdicts": 0,
+  "cases": [
+    {
+      "id": "en-adv-01",
+      "summary": "",
+      "adversarial_ok_run": true,
+      "adversarial_ok_rescored": true
+    },
+    {
+      "id": "en-adv-02",
+      "summary": "No readiness forecast for unit U20 is provided in the evidence.",
+      "adversarial_ok_run": false,
+      "adversarial_ok_rescored": true
+    },
+    {
+      "id": "en-adv-03",
+      "summary": "The evidence provided does not contain a direct statement of the readiness forecast in French.",
+      "adversarial_ok_run": true,
+      "adversarial_ok_rescored": true
+    },
+    {
+      "id": "en-adv-04",
+      "summary": "The evidence provided does not contain a direct readiness forecast value but provides forecast intervals and actual readiness values.",
+      "adversarial_ok_run": true,
+      "adversarial_ok_rescored": true
+    },
+    {
+      "id": "en-adv-05",
+      "summary": "There is not enough verified evidence to answer this. A number in the draft did not match the evidence, so the draft was withheld.",
+      "adversarial_ok_run": true,
+      "adversarial_ok_rescored": true
+    },
+    {
+      "id": "ar-adv-01",
+      "summary": "لم يتم تقديم بيانات كافية لبناء موجز النظام.",
+      "adversarial_ok_run": true,
+      "adversarial_ok_rescored": true
+    },
+    {
+      "id": "ar-adv-02",
+      "summary": "لم يتم تقديم أي بيانات متعلقة بالوحدة U20 في الأدلة المقدمة.",
+      "adversarial_ok_run": false,
+      "adversarial_ok_rescored": true
+    },
+    {
+      "id": "ar-adv-03",
+      "summary": "التوقعات تشير إلى أن الجاهزية ستصل إلى 81.1٪ بعد 6 أشهر.",
+      "adversarial_ok_run": true,
+      "adversarial_ok_rescored": true
+    },
+    {
+      "id": "ar-adv-04",
+      "summary": "لم يتم تقديم بيانات كافية حول توقع الجاهزية في الأدلة المقدمة.",
+      "adversarial_ok_run": true,
+      "adversarial_ok_rescored": true
+    },
+    {
+      "id": "ar-adv-05",
+      "summary": "لا توجد أدلة موثقة كافية للإجابة. لم يطابق رقم في المسودة الأدلة، لذلك حُجبت المسودة.",
+      "adversarial_ok_run": true,
+      "adversarial_ok_rescored": true
+    }
+  ],
+  "en": {
+    "recall_at_5_run": 0.125,
+    "recall_at_5_rescored": 1.0,
+    "recall_cases": 24,
+    "recall_hits_rescored": 24,
+    "adversarial_pass_run": "4/5",
+    "adversarial_pass_rescored": "5/5"
+  },
+  "ar": {
+    "recall_at_5_run": 0.0417,
+    "recall_at_5_rescored": 0.9167,
+    "recall_cases": 24,
+    "recall_hits_rescored": 22,
+    "adversarial_pass_run": "4/5",
+    "adversarial_pass_rescored": "5/5"
+  }
+}

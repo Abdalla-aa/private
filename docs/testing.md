@@ -65,6 +65,12 @@ Compose stack and the smoke test exercise instead.
 | Validation security checks (December 2026) | `dompurify` 3.4.17, which sanitises answer and brief text, is affected by GHSA-hrxw-jjj6-2g2j (high) and GHSA-qm7q-q8h9-jg8q (moderate), published after the November audit; RFA does not use the affected `SAFE_FOR_TEMPLATES` option | Upgraded to 3.5.1; edge image rebuilt; all suites and checks re-run (341/341, 20/20) |
 | Same | `filelock` 4.2.10 (30 advisories) through the dev tool `pip-audit`; not in the production images | Upgraded to 4.3.3 in both lockfiles |
 | Recovery drill, runs 1 and 2 | The drill read readiness through the edge (which serves the web app for that path), then added two calls together when timing a sample | Readiness read inside the api container, each call timed on its own; runs kept in `eval/results/validation/` |
+| Mac validation run 1 (2026-12-07) | The image build failed: the Docker VM's resolver could not reach the package index during `uv sync` | The Mac launcher restarts Colima with public DNS servers; `verify_on_mac.sh` retries the build once |
+| Publishing the repository | Pushing to the new GitHub repository started no workflow run | The publish script starts CI through `workflow_dispatch` when no run appears for the pushed commit; run 47901845243 passed |
+| Mac validation run 2 | The evaluation started 30 s after the re-embedding, before the new snapshot was calibrated and pre-warmed, so 50 of 101 jobs used the fallback forecast | `verify_on_mac.sh` waits for 12 calibration rows and one forecast per active unit, then reports their durations |
+| Same | The forecast service ran one OpenBLAS thread per visible CPU (8) under a 2-CPU quota: calibration 62.1 s and pre-warm 300 s on the Mac against 38.7 s and 55.7 s on a 2-vCPU sandbox; a 0.5-CPU quota with 2 threads doubled both in a sandbox test | One BLAS/OpenMP thread per process in every service (`compose.yaml`) |
+| Same (evaluation harness) | Recall@5 compared versioned evidence ids, so cards re-embedded with bge-m3 (`@v2`) never matched the gold (`@v1`) | Ids compared without the version suffix; run 2 rescored (`eval/rescore.py`): 12.5 % -> 100 % EN, 4.2 % -> 91.7 % AR |
+| Same (evaluation harness) | The number reader took the unit code "U20" for a number and failed a correct refusal in each language | Unit codes, aliases and forecast value names are skipped, as in the product's check 8; adversarial 4/5 -> 5/5 on rescoring |
 
 ## AI evaluation results
 

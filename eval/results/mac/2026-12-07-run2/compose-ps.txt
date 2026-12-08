@@ -1,0 +1,8 @@
+NAME              IMAGE                          COMMAND                  SERVICE     CREATED          STATUS                     PORTS
+rfa-api-1         rfa-backend:1.1.0              "rfa api --host 0.0.…"   api         8 minutes ago    Up 8 minutes (healthy)     8000/tcp, 9101-9102/tcp
+rfa-db-1          pgvector/pgvector:0.8.7-pg16   "docker-entrypoint.s…"   db          16 minutes ago   Up 16 minutes (healthy)    5432/tcp
+rfa-edge-1        rfa-edge:1.1.0                 "/docker-entrypoint.…"   edge        16 minutes ago   Up 16 minutes (healthy)    80/tcp, 8081/tcp, 0.0.0.0:8443->443/tcp
+rfa-forecast-1    rfa-forecast:1.1.0             "python -m rfa_forec…"   forecast    16 minutes ago   Up 16 minutes (healthy)    8100/tcp
+rfa-migrate-1     rfa-backend:1.1.0              "rfa migrate"            migrate     16 minutes ago   Exited (0) 8 minutes ago   
+rfa-scheduler-1   rfa-backend:1.1.0              "rfa scheduler"          scheduler   8 minutes ago    Up 8 minutes (healthy)     8000/tcp, 9101-9102/tcp
+rfa-worker-1      rfa-backend:1.1.0              "rfa worker"             worker      8 minutes ago    Up 8 minutes (healthy)     8000/tcp, 9101-9102/tcp

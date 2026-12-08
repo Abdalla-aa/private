@@ -65,6 +65,9 @@ class Settings(BaseSettings):
     llm_num_ctx: int = 4096
     llm_num_predict: int = 768
     llm_temperature: float = 0.2
+    # v4 is the prompt the December 2026 evaluation pre-registered; v5 (the answer format and the meaning of each
+    # status written out) exists for the labelled exploratory run only (eval/README.md, VALIDATION.md 3.4).
+    prompt_version: Literal["v4", "v5"] = "v4"
     embed_mode: Literal["ollama", "hashing"] = "hashing"
     embed_model: str = "bge-m3"
     embed_timeout_s: float = 3.0

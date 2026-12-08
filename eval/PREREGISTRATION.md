@@ -87,3 +87,37 @@ the database is down; the labelled seasonal-naive fallback when the forecast ser
 | RC-1 | The worker process is killed (SIGKILL) while a job runs | The worker is healthy again within 60 s; the interrupted job ends as `failed` / `worker_interrupted` within 120 s (it never stays "running"); the next job succeeds |
 | RC-2 | The database is stopped for 20 s | Every API call during the outage returns within 6 s (the pool waits 5 s for a connection) with 503, never 500; within 30 s of the database returning, readiness, sign-in, a forecast and a job work, with no other container restarted |
 | RC-3 | The forecast service is stopped | A forecast read on a cache miss returns within 3 s (NFR-01b) with the labelled fallback (`fallback: true`); after the service returns, the next miss is served by it (`fallback: false`) |
+
+## 5. Record of the real-model runs (appended 2026-12-08; nothing above was changed)
+
+Raw files for every run are in `eval/results/mac/`.
+
+| Run | Date | Outcome |
+| --- | --- | --- |
+| 1 | 2026-12-07 | Stopped at the image build: the Docker VM's resolver failed while `uv` downloaded packages. No test ran. The Mac launcher now restarts Colima with public DNS servers and retries the build once. |
+| 2 | 2026-12-07 | Completed. Held-out test HO-1 to HO-3 passed with bge-m3. Assistant gates failed on answer coverage (English 3.3 %, Arabic 40.0 %); schema, supported claims and correct refusal passed. |
+
+Run 2 exposed four defects under section 3 (wrong settings or wrong scoring, not weak answers). Each is fixed, and
+the evaluation is repeated with the same cases, thresholds, prompt v4, retrieval, models and model settings:
+
+1. The evaluation started 30 s after the re-embedding, before the new snapshot was calibrated and pre-warmed, so 50
+   of 101 jobs used the seasonal-naive fallback forecast. The Mac script now waits for both.
+2. The forecast service ran one OpenBLAS thread per visible CPU (8) under a 2-CPU quota. Calibration and pre-warm
+   took 62.1 s and 300 s on the Mac, against 38.7 s and 55.7 s on a 2-vCPU sandbox, and pre-warm requests timed
+   out during the evaluation. The services now run one BLAS thread per process.
+3. The harness compared versioned evidence ids, so recall@5 missed every card re-embedded with bge-m3 (12.5 % and
+   4.2 % as scored; 100 % and 91.7 % on the ids without the version suffix).
+4. The harness read the unit code "U20" as the number 20 and failed one correct refusal per language in the
+   adversarial set (4/5 as scored; 5/5 with unit codes not read as numbers).
+
+Defects 3 and 4 change only the scoring, so run 2 is also rescored with the fixed harness
+(`eval/results/mac/2026-12-07-run2/rescored.md`); both scores are reported.
+
+The low answer coverage is not one of these defects. Of the 60 answerable questions, the model itself chose
+`insufficient_evidence` for 42 (26 English, 16 Arabic); the checks turned one more English answer into a refusal
+because it contained numbers that were not in the evidence. In many English refusals the summary still gives the
+right figure, so the cause is most likely the prompt: v4 states when to refuse but never names the `answered` status, and the model
+chooses the status before it writes the summary. Changing the prompt after a result is excluded by section 3. A
+prompt v5 that adds the answer format is therefore run only as a labelled exploratory run on the same cases; it
+counts towards no gate, and adopting it would need a new pre-registered evaluation on new cases.
+

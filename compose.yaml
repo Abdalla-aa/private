@@ -53,6 +53,11 @@ x-backend: &backend
     RFA_DELETION_LOG: /srv/backups/deletion-log.jsonl
     RFA_PROBE_URL: https://edge:443
     RFA_MOCK_LLM_DELAY_S: ${RFA_MOCK_LLM_DELAY_S:-0.8}
+    # One BLAS/OpenMP thread per process: numpy sizes its pool to the host's CPUs, not to the container's CPU quota
+    # (see the forecast service below).
+    OMP_NUM_THREADS: "1"
+    OPENBLAS_NUM_THREADS: "1"
+    MKL_NUM_THREADS: "1"
     TZ: Asia/Dubai
   depends_on: &after-migrate
     db: { condition: service_healthy }
@@ -119,6 +124,9 @@ services:
   worker:
     <<: *backend
     command: ["rfa", "worker"]
+    environment:
+      <<: *backend-env
+      RFA_PROMPT_VERSION: ${RFA_PROMPT_VERSION:-v4} # v5 only for the labelled exploratory run (eval/README.md)
     secrets: [db_worker_password, internal_token]
     healthcheck:
       test: ["CMD", "python", "-c", "import os,sys,time; sys.exit(0 if time.time() - os.path.getmtime('/tmp/rfa-worker-heartbeat') < 60 else 1)"]
@@ -159,6 +167,13 @@ services:
       secrets: [build_ca]
     environment:
       RFA_FORECAST_WORKERS: ${RFA_FORECAST_WORKERS:-2}
+      # One BLAS/OpenMP thread per request. OpenBLAS sizes its thread pool to the CPUs it sees (8 in the Mac's Docker
+      # VM), not to the 2-CPU quota below; the surplus threads spin and the quota throttles the container. Found in
+      # the December 2026 Mac validation run (docs/testing.md, defects table): calibration and pre-warm ran 1.6x and
+      # 5.4x slower there than on a 2-vCPU machine; a 0.5-CPU quota with 2 threads doubled both times.
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
       TZ: Asia/Dubai
     secrets: [internal_token]
     healthcheck:

@@ -1,0 +1,36 @@
+# Real-model runs on a Mac
+
+Each run is one execution of `make verify-mac` (`scripts/verify_on_mac.sh`), started by the launcher
+`Run validation on this Mac.command` in the submission folder. That launcher clones the repository into a path
+without spaces, installs Ollama and uv with Homebrew if needed, pulls the models and copies the results back here.
+The criteria for these runs were fixed before the first one ([../../PREREGISTRATION.md](../../PREREGISTRATION.md));
+section 5 there records what each run found.
+
+**Machine.** Apple M5 Pro (18 cores), 48 GB, macOS 27.0.1. Docker 29.5.2 in a Colima VM (8 CPUs, 16.7 GB, arm64).
+Ollama 0.40.19 runs on the Mac itself and uses the GPU through Metal; the containers reach it through
+`deploy/verify/compose.host-ollama.yaml`. Models: `qwen2.5:7b-instruct-q4_K_M` (4.7 GB) and `bge-m3` (1.2 GB).
+
+| Folder | Commit tested | Outcome |
+| --- | --- | --- |
+| [2026-12-07-run1](2026-12-07-run1/) | `a84c284` | Stopped at the image build after 4 min: the VM's resolver failed during `uv sync` (`logs/build.log`). No test ran. |
+| [2026-12-07-run2](2026-12-07-run2/) | `3538385` | Completed in 17 min. Phase A passed; held-out retrieval passed with bge-m3; assistant gates failed on answer coverage. Four defects found (forecast readiness, BLAS threads, two scoring defects). |
+
+What each run folder holds:
+
+| File | Content |
+| --- | --- |
+| `summary.md`, `steps.tsv` | Every step with its result and duration |
+| `environment.txt`, `images.txt` | Machine, Docker, Ollama and model versions; image digests and architectures |
+| `logs/` | One log per step (build, seed, smoke, re-embedding, evaluation) |
+| `container-logs.txt`, `compose-ps.txt` | The last 400 lines per container and the container states at the end |
+| `junit-e2e.xml`, `e2e/` | Browser tests: JUnit report, screenshots and the accessibility report |
+| `heldout/` | Held-out retrieval results (hashing stand-in and bge-m3) |
+| `assistant_eval_qwen.json`, `.md` | The 100-case evaluation with the real model: every case's verdicts, evidence ids and timings |
+| `real-model-answers.csv`, `real-model-outcomes.csv` | Every job's question, status, checks, summary, claims and raw rejected output, exported from the run's database by `Collect real-model answers.command` |
+| `ollama-server.log.gz`, `ollama-latency.md` | Ollama's own server log and the time it spent per chat and embedding request (`eval/ollama_latency.py`) |
+| `rescored.json`, `.md` | Run 2 scored again after the two scoring fixes, from the same answers (`eval/rescore.py`) |
+| `run.log`, `commit.txt` | The launcher's terminal output and the commit it cloned |
+
+The verification script checks every file it packs against the passwords and keys in `secrets/` before packing; the
+files added afterwards (`run.log`, the answers export and the Ollama log) were checked for the same patterns before
+they were committed.

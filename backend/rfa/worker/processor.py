@@ -176,7 +176,9 @@ class JobProcessor:
             forecast.card_id, forecast.unit_id, "forecast", "forecast", forecast.card(language), forecast.as_of
         )
         try:
-            bundle = build_prompt(language, question, fc_item, found.items, forecast.values())
+            bundle = build_prompt(
+                language, question, fc_item, found.items, forecast.values(), version=self.settings.prompt_version
+            )
         except InputTooLong as exc:
             raise JobFailed("invalid_output", str(exc)) from exc
         if hasattr(self.llm, "horizon"):

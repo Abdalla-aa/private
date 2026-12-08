@@ -1,0 +1,2 @@
+commit a84c2849d6930e44f140e643f161cf7fd52400a8 (2026-12-07T22:34:47+04:00) Validation run on the 1.1.0 release commit: 341 of 341 tests, 20 of 20 security checks
+make verify-mac exit 2 after 4 min
