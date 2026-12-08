@@ -105,7 +105,7 @@ volume). After any restore, `rfa restore-deletions` re-applies the log (`test_re
 | Cross-site request forgery | Per-session CSRF token on every state change (recoverable from `/auth/me`) plus SameSite=Strict | E2E `test_nfr03_*`, access suite |
 | Seeing another unit's data | Unit checks in services, 404 for out-of-scope objects (no existence oracle), forced RLS underneath | access suite (24 cases), `test_rls_*` |
 | Self-approval | Service rule plus the `rfa_four_eyes` trigger | `test_database_trigger_blocks_self_approval_even_through_sql` |
-| Prompt injection, invented facts | Evidence aliases only, JSON schema, eight checks, numbers must appear in cited evidence | `test_validator.py` (29 cases), adversarial cases |
+| Prompt injection, invented facts | Evidence aliases only, JSON schema, eight checks, numbers must appear in cited evidence | `test_validator.py` (31 cases), adversarial cases |
 | Script injection in briefs | Markdown sanitised with DOMPurify; CSP `script-src 'self'` | `lib.test.ts`, E2E preview test |
 | Lateral movement, exfiltration | Internal Docker networks, one network per scrape target, non-root read-only containers with all capabilities dropped | `check_networks.py`, `egress_test.sh` |
 | Secrets in the repository | File secrets outside git; secret scan; no credentials in images | `scripts/secret_scan.py` |
@@ -131,7 +131,7 @@ failed ingestion, missing backups and disk space.
 | Integration-test database | Testcontainers | Throw-away database per test session on a given PostgreSQL server | Works the same locally and in CI (service container). |
 | Images | Pinned by digest in `compose.prod.yaml`; Trivy scans | Version tags in `compose.yaml`; pip-audit, pnpm audit and a secret scan | Registries were unreachable, so digests could not be resolved and Trivy could not fetch its database. |
 | Base images during verification | python, node, nginx 1.30, pgvector 0.8 | Stand-ins from Ubuntu packages (nginx 1.24, pgvector 0.6.0) via `.env.offline` | Same reason. The Dockerfiles still default to the official images; CI builds those. |
-| Delivery pipeline | Eight stages incl. GPU evaluation, staging and signed-tag deploys | GitHub Actions workflow with four jobs (lint/unit, integration, security, stack + E2E) | Staging, GPU runners and signed releases need the lab host; the workflow has not run on GitHub yet. |
+| Delivery pipeline | Eight stages incl. GPU evaluation, staging and signed-tag deploys | GitHub Actions workflow with four jobs (lint/unit, integration, security, stack + E2E) | Staging, GPU runners and signed releases need the lab host; the four jobs run on GitHub on every push. |
 | Host operations | Clevis disk unlock, systemd units, encrypted backups to the lab NAS, DOCKER-USER rules | Egress rules script and runbooks; the rest is documented, not automated | Needs the physical lab host. |
 | One-off container | Not in F.2 | `tools` profile service for CLI tasks | Keeps setup commands off the long-running containers' networks and secrets. |
 | Embedding provenance | Not specified | `embed_model` on every stored vector; re-embedding on a model change; retrieval filtered by model | Found while preparing the real-model run: without it, switching from the hashing stand-in to `bge-m3` kept the old vectors and compared two models' vector spaces. |

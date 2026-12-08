@@ -11,7 +11,7 @@ without container-registry access, Docker 29.9.2, PostgreSQL 16 with pgvector). 
 
 | Layer | Tooling | What it proves | Count | Result |
 | --- | --- | --- | --- | --- |
-| Unit (backend) | pytest | Output checks (29 validator cases), prompt budget, admission arithmetic, password policy and tokens, data logic, card versioning by text and embedding model, retrieval policy, model adapters against a mocked Ollama API, log hygiene, API reference matches the code, settings reach the containers | 51 functions, 119 cases | pass |
+| Unit (backend) | pytest | Output checks (31 validator cases, two built from real-model output), prompt budget, admission arithmetic, password policy and tokens, data logic, card versioning by text and embedding model, retrieval policy, model adapters against a mocked Ollama API, log hygiene, API reference matches the code, settings reach the containers | 53 functions, 124 cases | pass |
 | Unit (forecast) | pytest | Model selection, calibration, interval ordering and clipping, series validation, the HTTP contract | 23 | pass |
 | Unit and component (web) | Vitest, Testing Library, jsdom | API client (CSRF, problem documents, session end), routing and deep links, flags and fallback labels, assistant flow with polling, cancel and feedback, four-eyes screens, the briefs list (filters, template briefs, the leader's view), Markdown sanitising, English/Arabic key parity and plurals | 64 | pass, 85% line coverage |
 | Integration (backend) | pytest against a throw-away PostgreSQL database, the real forecast service and the real worker pipeline | Schema and RLS, sign-in and sessions, ingestion and quarantine, embedding-model provenance and the single-ingestion lock, forecasts and fallback, assistant jobs end to end, briefs and the four-eyes trigger, admin, privacy and restore, failure injection | 80 functions, 94 cases | pass |
@@ -19,13 +19,13 @@ without container-registry access, Docker 29.9.2, PostgreSQL 16 with pgvector). 
 | End to end (browser) | Playwright through the TLS edge | Every functional requirement except the stretch FR-08, the mirrored Arabic layout, cookie, CSRF and CSP protections, and automated WCAG 2.1 AA audits | 18 | pass, 0 accessibility violations |
 | Smoke | `scripts/smoke.py` through TLS | The deployment works: headers, sign-in, data, forecast, English and Arabic answers, four-eyes, leader view, audit, probe, sign-out | 23 checks | pass |
 | Access and injection | `eval/assistant_eval.py` | Unit scope, roles, CSRF, validation, idempotency and four-eyes at the API | 25 | 0 failures |
-| Performance | `eval/load_test.py` | NFR-01 latency targets, admission control under burst, failure rate | 11,476 requests | all targets met |
+| Performance | `eval/load_test.py` | NFR-01 latency targets, admission control under burst, failure rate | 11,550 requests | all targets met |
 | Forecast quality | `eval/forecast_eval.py` | Accuracy and interval coverage against fixed gates, on held-out months | 600 points | all gates pass |
 | Assistant pipeline | `eval/assistant_eval.py` | Schema, supported claims, coverage, refusal, adversarial scoping, retrieval recall | 100 cases | see below |
 | Static checks | ruff, mypy (strict), import-linter, tsc, eslint, prettier | Style, types, architecture layering | - | clean |
 | Security | pip-audit, pnpm audit, secret scan, network and egress checks | No known vulnerable dependencies, no secrets in git, network plan as designed | - | clean |
 
-Backend coverage: **86%** of lines and branches (`eval/results/coverage-backend.json`); the gate is 80% (NFR-06).
+Backend coverage: **86%** of lines and branches (85.9 %, `eval/results/validation/coverage-backend.json`); the gate is 80% (NFR-06).
 The modules without coverage are the process entry points (`worker/main.py`, `scheduler/main.py`), which the
 Compose stack and the smoke test exercise instead.
 
@@ -72,6 +72,7 @@ Compose stack and the smoke test exercise instead.
 | Same (evaluation harness) | Recall@5 compared versioned evidence ids, so cards re-embedded with bge-m3 (`@v2`) never matched the gold (`@v1`) | Ids compared without the version suffix; run 2 rescored (`eval/rescore.py`): 12.5 % -> 100 % EN, 4.2 % -> 91.7 % AR |
 | Same (evaluation harness) | The number reader took the unit code "U20" for a number and failed a correct refusal in each language | Unit codes, aliases and forecast value names are skipped, as in the product's check 8; adversarial 4/5 -> 5/5 on rescoring |
 | Mac validation run 3 | Check 4 (script share) counted only Arabic and Latin letters, so Arabic refusals that switched to Chinese after two words ("لا يوجد足夠的证据...") passed as 100 % Arabic: 9 of 50 Arabic answers in run 2 and 10 in run 3 | Every letter counts (`validator.script_ok`); regression cases replay the real output; `eval/replay_script_check.py` shows the fixed check rejects exactly those 19 summaries and no other |
+| Writing VALIDATION.md (cross-checking the exports of runs 2 to 4) | The answers export of `verify_on_mac.sh` started after the first real-model job instead of at it, so it left out the smoke test's English job; the outcome counts included it | The export starts at the first job (`>=`); in each run the outcome counts hold exactly one more English `insufficient_evidence` answer with all checks passed than the answers export: the smoke test's job |
 
 ## AI evaluation results
 

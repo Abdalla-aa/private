@@ -22,14 +22,16 @@ present live.
 | 5:50 | Report a problem; terminal `rfa admin feedback`, `triage` | Feedback becomes a sanitised regression case. |
 | 6:20 | Delete my questions and answers | Deletion is immediate and is re-applied after any backup restore (show `eval/results/restore-drill.txt`). |
 | 6:50 | Admin data-quality page | Four sources, six injected defects quarantined with reasons, distribution check with PSI as a diagnostic. |
-| 7:20 | Terminal: `make smoke`, test counts, `eval/results` | 213 backend, 23 forecast, 64 web and 18 browser tests; load test with zero failures; what the mock does and does not prove. |
-| 7:50 | Close | Limitations: real-model evaluation needs the GPU host; host hardening is scripted but not exercised here. |
+| 7:20 | Terminal: `make smoke`, test counts, `eval/results` | 346 tests pass: 218 backend, 23 forecast, 64 web and 18 browser tests and 23 smoke checks; load test with zero failures; what the mock does and does not prove; with the real model on my Mac, 4 of 5 answer gates in English and 3 in Arabic. |
+| 7:50 | Close | Limitations: with the validated prompt the real model refuses most answerable questions, and a revised prompt needs its own pre-registered test; host hardening is scripted but not exercised here. |
 
 ## Questions to prepare for the defence
 
 - **Why a mock model, and what does it invalidate?** No GPU or model registry in the build environment. The mock
   shares the whole pipeline except generation, so retrieval, checks, admission, briefs and access control are
-  real; answer quality, refusal judgement and model latency must be measured with Ollama (`eval/README.md`).
+  real; answer quality, refusal judgement and model latency must be measured with Ollama. They were, on the
+  author's Mac in December 2026: 4 of 5 answer gates in English and 3 in Arabic, p95 3.9 s and 5.1 s per checked
+  answer (`VALIDATION.md`, section 3.4).
 - **How do you know the forecast is good?** Protocol fixed in advance, final test run once on months 49-60, five
   gates all pass; the code reproduces the design-time validation exactly.
 - **Where could a user see another unit's data?** Nowhere: services check scope and answer 404, and forced RLS
@@ -38,5 +40,5 @@ present live.
   forecasts fall back to labelled seasonal naive; template briefs need neither.
 - **What did evaluation change?** Retrieval recall@5 of the current month's evidence went from 8%/0% to 96%/75% after
   adding a recency leg and any-word full text; the restore rehearsal found an ownership bug in the restore procedure.
-- **What would you do next?** Run the Ollama evaluation and human ratings, run CI on GitHub, deploy to the lab host
-  with backups and host rules, then the beta.
+- **What would you do next?** Pre-register a revised prompt and test it with the real model on new cases, add human
+  ratings, deploy to the lab host with backups and host rules, then the beta.

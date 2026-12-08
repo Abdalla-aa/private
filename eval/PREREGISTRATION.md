@@ -135,3 +135,10 @@ chooses the status before it writes the summary. Changing the prompt after a res
 prompt v5 that adds the answer format is therefore run only as a labelled exploratory run on the same cases; it
 counts towards no gate, and adopting it would need a new pre-registered evaluation on new cases.
 
+The same behaviour made the smoke test fail with the real model. In runs 2 to 4, `make verify-mac` ran the smoke
+test again after switching to the real model, before the evaluation, and the model answered its English question
+("What is the readiness forecast for the next 6 months and is it below the threshold?") with
+`insufficient_evidence`, all eight checks passed. The smoke test expects an answer and stops at its first failure,
+so its later checks did not run with the real model. The smoke test is not one of the criteria in section 3 and was
+not changed.
+

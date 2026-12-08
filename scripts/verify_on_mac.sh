@@ -416,7 +416,7 @@ if [ "$SKIP_MODEL" = no ]; then
         r.checks->'prompt' AS prompt_report, x.failure_code AS raw_failure_code, x.raw_text
       FROM assistant_job j LEFT JOIN assistant_result r ON r.job_id = j.id
       LEFT JOIN assistant_result_raw x ON x.job_id = j.id
-      WHERE coalesce(r.model, '') NOT LIKE 'mock%' AND j.created_at > (SELECT min(j2.created_at) FROM assistant_job j2
+      WHERE coalesce(r.model, '') NOT LIKE 'mock%' AND j.created_at >= (SELECT min(j2.created_at) FROM assistant_job j2
         JOIN assistant_result r2 ON r2.job_id = j2.id WHERE r2.model NOT LIKE 'mock%') ORDER BY j.created_at"
     local outcomes="SELECT r.checks->'prompt'->>'prompt_version' AS prompt_version, j.language,
         r.output->>'status' AS answer_status, coalesce(r.checks->>'failed_check', '-') AS failed_check, count(*) AS jobs

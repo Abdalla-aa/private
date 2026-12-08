@@ -77,8 +77,8 @@ degraded). `make reembed` does the same on demand.
 | --- | --- | --- |
 | Data | **Synthetic** (generator `gen-2.0`, seed 20261006) | Readiness is identical, draw for draw, to the design-time dataset, so evaluation results are comparable. Six invalid rows are injected on purpose to exercise quarantine. |
 | Forecasting | **Real** (statsmodels ETS + seasonal naive, policy `auto-cv-v2`) | Final test run once on the held-out months 49-60: MAE 3.98 vs 4.59 for seasonal naive, 80% coverage 84.3%; all gates pass ([results](eval/results/forecast_eval.md)). |
-| Retrieval | **Real**, with a stand-in embedder by default | Hybrid retrieval (vector + English/Arabic full text + ids, reciprocal-rank fusion). Without a GPU, embeddings come from a deterministic hashing embedder (`hashing-1024 (mock)`) instead of `bge-m3`. |
-| Language model | **Mock by default; real with the `gpu` profile** | `MockChat` builds a schema-valid answer from the retrieved evidence by keyword rules. It is labelled everywhere. `OllamaChat` (JSON-schema output, seed, deadlines) is the production adapter, tested against a mocked Ollama API. |
+| Retrieval | **Real**, with a stand-in embedder by default | Hybrid retrieval (vector + English/Arabic full text + ids, reciprocal-rank fusion). Without a GPU, embeddings come from a deterministic hashing embedder (`hashing-1024 (mock)`) instead of `bge-m3`. With `bge-m3` on the author's Mac, held-out recall@5 is 97.6 % (English) and 95.2 % (Arabic) ([VALIDATION.md](VALIDATION.md), section 3.3). |
+| Language model | **Mock by default; real with the `gpu` profile** | `MockChat` builds a schema-valid answer from the retrieved evidence by keyword rules. It is labelled everywhere. `OllamaChat` (JSON-schema output, seed, deadlines) is the production adapter, tested against a mocked Ollama API and run with Qwen2.5-7B-Instruct on the author's Mac: 4 of the 5 answer gates in English and 3 in Arabic, because the model refuses most answerable questions with the validated prompt ([VALIDATION.md](VALIDATION.md), section 3.4). |
 | Output checks | **Real** | Eight checks (JSON, schema, language, script ratio, citations only of evidence shown, evidence from the job's unit only, forecast values, numbers grounded in the cited evidence) run on every answer, mock or not ([validator](backend/rfa/ai/validator.py)). |
 | Security controls | **Real** | Argon2id with a concurrency cap, opaque sessions, CSRF, PostgreSQL row-level security, four-eyes trigger, TLS 1.3, strict CSP, internal networks. |
 | Monitoring | **Real configuration, verified with stand-in images** | Prometheus scrapes all seven targets and evaluates the alert rules; Alertmanager's SMTP relay is a placeholder (`deploy/monitoring/alertmanager.yml`). |
@@ -145,7 +145,7 @@ service), `probe_password` (availability probe) and `certs/tls.crt|tls.key`.
 
 | Command | What runs | Latest result |
 | --- | --- | --- |
-| `make test-backend` | 213 backend unit and integration tests (needs PostgreSQL 16 + pgvector; integration tests skip without it) | all pass, 86% coverage |
+| `make test-backend` | 218 backend unit and integration tests (needs PostgreSQL 16 + pgvector; integration tests skip without it) | all pass, 86% coverage |
 | `make test-forecast` | 23 forecast-service tests | all pass |
 | `make test-web` | 64 web-app tests (Vitest, Testing Library) | all pass, 85% line coverage |
 | `make lint` | ruff (including docstring rules), mypy (strict, no `type: ignore`), import-linter layer rules, tsc, eslint, prettier; CI adds shellcheck | clean |
@@ -164,10 +164,12 @@ service), `probe_password` (availability probe) and `certs/tls.crt|tls.key`.
 images from the official base images and runs the quick start, smoke, network, egress and browser tests with the mock
 model, as CI does. It then switches the stack to `qwen2.5:7b-instruct-q4_K_M` and `bge-m3` served by Ollama on the Mac
 itself (Docker Desktop cannot give containers the GPU; [the override](deploy/verify/compose.host-ollama.yaml) explains
-the one network relaxation this needs), waits until the scheduler has re-embedded the evidence, and runs the 100-case
-assistant evaluation against the real model. It takes about an hour and needs about 20 GB of disk and 8 GB of memory
-for Docker. The results, without any secret (checked before packing), go to `.dev/verify/rfa-verify-<time>.tar.gz`.
-Options: `--skip-model`, `--skip-e2e`, `--yes`; `PORT=9443 make verify-mac` for another port.
+the one network relaxation this needs), waits until the scheduler has re-embedded the evidence and calibrated the
+forecasts, then runs the held-out retrieval test with bge-m3, the smoke test and the 100-case assistant evaluation
+against the real model, and the same cases with the exploratory prompt v5. It takes about 15 minutes once the models
+and base images are local (14 minutes in the final run on an Apple M5 Pro), longer the first time while they
+download, and needs about 20 GB of disk and 8 GB of memory for Docker. The results, without any secret (checked before packing), go to `.dev/verify/rfa-verify-<time>.tar.gz`.
+Options: `--skip-model`, `--skip-e2e`, `--skip-exploratory`, `--yes`; `PORT=9443 make verify-mac` for another port.
 
 Integration tests create a throw-away database. Point them at a PostgreSQL superuser with `RFA_TEST_PGHOST`,
 `RFA_TEST_PGPORT`, `RFA_TEST_PGUSER` and `RFA_TEST_PGPASSWORD` (defaults `127.0.0.1`, `5432`, `postgres`, empty).

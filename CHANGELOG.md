@@ -42,6 +42,10 @@ The validation deliverable: [VALIDATION.md](VALIDATION.md), with the evidence th
   Chinese passed it, because only Arabic and Latin letters were counted.
 - `make verify-mac` loads the chat model with the worker's context size, so the first timed question no longer
   waits for Ollama to reload it.
+- `make verify-mac` exports every real-model answer from the first job on; the export began one job late and left
+  out the smoke test's English job.
+- Documentation brought up to date with the validation: test counts, load-test figures, the real-model results and
+  CI on GitHub (README, `docs/traceability.md`, `docs/testing.md`, `docs/architecture.md`, `docs/demo-script.md`).
 
 ## [1.0.0] - 2026-11-19
 

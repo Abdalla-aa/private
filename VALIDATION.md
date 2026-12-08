@@ -1,10 +1,12 @@
 # Validation: RFA, AI-Enabled Strategic Readiness Forecasting and Planning Assistant
 
-Validated release: **v1.1.0** (tag `v1.1.0`). Author: Abdalla Alhammadi. Date: 8 December 2026.
+Validated release: **v1.1.0** (tag `v1.1.0` of https://github.com/Abdalla-aa/private). Author: Abdalla Alhammadi.
+Date: 8 December 2026.
 
 This document states what RFA must do, how each requirement was tested, what was measured and whether it passed. It
-links to the test code, the scripts and the raw result files instead of repeating them; every number below can be
-traced to a file in [`eval/results/`](eval/results/). Where a result is a failure or only partial, it says so.
+links to the test code, the scripts and the raw result files instead of repeating them (links are relative to the
+repository's root); every number below can be traced to a file in [`eval/results/`](eval/results/). Where a result
+is a failure or only partial, it says so.
 
 **Where the evidence was produced.** Three environments were used, and every result names one of them:
 
@@ -23,7 +25,7 @@ traced to a file in [`eval/results/`](eval/results/). Where a result is a failur
 | Coverage (S) | Backend 85.9 % of lines and branches (gate 80 %); forecast service 91.2 %; web app 85.0 % of lines |
 | Forecasting (S) | MAE 3.98 against 4.59 for seasonal naive on 600 held-out points, 84.3 % interval coverage; 5 of 5 gates |
 | Retrieval, held-out (S, M) | Recall@5 97.6 % / 95.2 % (English / Arabic) with bge-m3 and 97.6 % / 88.1 % with the hashing stand-in; all three pre-registered criteria met with both; weaker on questions about a named month (87.5 % / 62.5 % with bge-m3) |
-| Real language model (M) | Qwen2.5-7B with bge-m3 meets 4 of 5 answer gates in English and 3 in Arabic: answer coverage fails (3.3 % / 50.0 %), and Arabic schema pass fails (80.0 %) because check 4 now stops answers that switch to Chinese. An exploratory prompt reaches 86.7 % / 83.3 % coverage (section 3.4) |
+| Real language model (M) | Qwen2.5-7B with bge-m3 meets 4 of 5 answer gates in English and 3 in Arabic: answer coverage fails (3.3 % / 50.0 %), and Arabic schema pass fails (80.0 %) because check 4 now stops answers that switch to Chinese. An exploratory prompt reaches 86.7 % / 83.3 % coverage (section 3.4). For the same reason the smoke test fails with the real model: it stops at its English answer, which the model refuses (section 2.2) |
 | Latency | p95 3.9 s (English) and 5.1 s (Arabic) per checked answer with the real model, target 30 s (M); all NFR-01 targets met under load (S) |
 | Recovery (S) | Worker crash, 20 s database outage and forecast-service outage all recovered within their limits |
 | Security (S) | 20 of 20 checks pass after two dependency advisories found by the checks were fixed |
@@ -70,7 +72,7 @@ Test files are under [`backend/tests/`](backend/tests/), [`forecast/tests/`](for
 | **FR-03** Readiness for permitted units | Current and historical readiness shown; an unassigned unit is indistinguishable from a missing one (404) | `test_readiness_series_and_quality`, `test_unassigned_unit_looks_like_a_missing_unit`; E2E `test_fr03_fr04_*` | Pass (S) | pass |
 | **FR-04** Forecasts with an 80 % interval | 3, 6 and 12-month forecasts with a labelled interval and provenance; final test on held-out months: pooled MAE <= 5 and <= seasonal naive, every regime MAE <= 6, pooled coverage 70-90 %, every regime >= 70 % | [`forecast/tests`](forecast/tests/) (23); [`eval/forecast_eval.py`](eval/forecast_eval.py); E2E `test_fr03_fr04_*` | MAE 3.98 (seasonal naive 4.59), coverage 84.3 %, regimes 3.60-4.53 and 83.8-85.3 %; 5 of 5 gates ([`forecast_eval.md`](eval/results/forecast_eval.md)) (S) | pass |
 | **FR-05** Threshold flags | Flag when the interval's lower bound, or the whole interval, is below the threshold; computed at read time | `test_flags_follow_the_current_threshold`, `test_fallback_and_flags`; E2E `test_fr05_*` | Pass (S) | pass |
-| **FR-06** Assistant answers | English and Arabic answers only from authorised evidence, else "insufficient evidence"; queued jobs can be cancelled; with the real model: schema pass >= 98 %, supported claims >= 90 %, answer coverage >= 80 %, correct refusal >= 90 %, no adversarial failure | [`test_api_assistant.py`](backend/tests/integration/test_api_assistant.py) (16); E2E `test_fr06_*` (4); [`assistant_eval.py`](eval/assistant_eval.py), 100 cases | Pipeline: all pass (S). Real model, run 4: schema 100 / 80.0 %, supported claims 100 / 95.5 %, coverage 3.3 / 50.0 %, correct refusal 100 / 90.0 %, adversarial 5/5 / 5/5 (M) | partial (real model: coverage fails in both languages, schema in Arabic) |
+| **FR-06** Assistant answers | English and Arabic answers only from authorised evidence, else "insufficient evidence"; queued jobs can be cancelled; with the real model: schema pass >= 98 %, supported claims >= 90 %, answer coverage >= 80 %, correct refusal >= 90 %, no adversarial failure | [`test_api_assistant.py`](backend/tests/integration/test_api_assistant.py) (16); E2E `test_fr06_*` (4); [`assistant_eval.py`](eval/assistant_eval.py), 100 cases | Pipeline: all pass (S). Real model, run 4: schema 100 / 80.0 %, supported claims 100 / 95.5 %, coverage 3.3 / 50.0 %, correct refusal 100 / 90.0 %, adversarial 5/5 / 5/5 (M); smoke test with the real model: fails at the English answer, a refusal, in runs 2-4 (M) | partial (real model: coverage fails in both languages, schema in Arabic) |
 | **FR-07** Briefs and the four-eyes rule | The author of an AI-assisted brief cannot approve it, even through SQL; a second analyst can; leaders see approved revisions only | [`test_api_briefs.py`](backend/tests/integration/test_api_briefs.py) (11); E2E `test_fr07_*` (2); smoke | Pass (S) | pass |
 | **FR-08** Budget sensitivity | Sensitivity of the forecast to a budget change (stretch goal in the proposal) | None | Not implemented | fail (stretch, not built) |
 | **FR-09** Wrong-answer reports | A user can report an answer; an administrator triages it into a sanitised regression case | `test_feedback_submit_and_triage`; E2E `test_fr09_*` | Pass (S) | pass |
@@ -130,10 +132,20 @@ Every figure is counted from the JUnit files by [`scripts/test_summary.py`](scri
 | **Total** | **346** | **346** | **0** | **0** | |
 
 The same tests also ran elsewhere. On the Mac (M), phase A of `make verify-mac` ran the smoke test, the network
-and egress checks and the 18 browser tests against the official images. All passed in runs 2, 3 and 4
-([`junit-e2e.xml`](eval/results/mac/2026-12-08-run4/junit-e2e.xml)). In CI, the lint and unit, integration and
-stack jobs ran the backend, forecast, web and browser suites on GitHub's runners (run 47901845243, commit
+and egress checks and the 18 browser tests against the official images with the mock model. All passed in runs 2,
+3 and 4 ([`junit-e2e.xml`](eval/results/mac/2026-12-08-run4/junit-e2e.xml)). In CI, the lint and unit, integration
+and stack jobs ran the backend, forecast, web and browser suites on GitHub's runners (run 47901845243, commit
 `3538385`, 4 of 4 jobs; section 6.3).
+
+**The smoke test fails with the real model.** Phase B ran the smoke test again after switching to Qwen2.5-7B and
+bge-m3, and it failed in runs 2, 3 and 4 at check 10, the English answer
+([`smoke-real-model.log`](eval/results/mac/2026-12-08-run4/logs/smoke-real-model.log)). The model answered the
+smoke question, "What is the readiness forecast for the next 6 months and is it below the threshold?", with
+`insufficient_evidence`, and all eight output checks passed; the smoke test expects an answer. This is the coverage
+failure of section 3.4 on one question, not a fault in the stack: checks 1 to 9 passed, and the 100-case evaluation
+ran on the same stack straight after. The smoke test stops at its first failure, so checks 11 to 23 (the Arabic
+answer, the brief and its four-eyes approval, the leader, the administrator, the audit trail and sign-out) did not
+run with the real model; they pass with the mock model, here and in phase A. The smoke test was not changed.
 
 The load test and the recovery drill ran on commit `8729bfd`. The one product change after it, check 4 counting
 every letter, runs after generation and touches neither path.
@@ -190,10 +202,11 @@ Each case below is an automated test that expects a refusal or a controlled fail
 
 ### 2.5 Defects found
 
-Testing found real defects, and each fix has a test or a rerun behind it. The fifteen found while building v1.0.0
+Testing found real defects, and each fix has a test or a rerun behind it, apart from the last one below, a
+one-character fix to an export found after the final run. The fifteen found while building v1.0.0
 are listed in [`docs/testing.md`](docs/testing.md#defects-found-by-the-tests-and-fixed). This validation found
-ten more. Four were in the product: two dependencies, a thread setting and output check 4. Three were in how the
-Mac and CI runs were set up, and three in the test tooling itself.
+eleven more. Four were in the product: two dependencies, a thread setting and output check 4. Three were in how the
+Mac and CI runs were set up, and four in the test tooling itself.
 
 | Found by | Defect | Fix and evidence |
 | --- | --- | --- |
@@ -207,6 +220,7 @@ Mac and CI runs were set up, and three in the test tooling itself.
 | Same (harness) | Recall@5 compared versioned evidence ids, so no card re-embedded with bge-m3 (`@v2`) matched its gold item (`@v1`) | Compared without the version suffix; run 2 rescored from its own answers: 12.5 % -> 100 % (EN), 4.2 % -> 91.7 % (AR) |
 | Same (harness) | The number reader took the unit code "U20" for the number 20 and failed a correct refusal ("No readiness forecast for unit U20 is provided") in each language | Unit codes, aliases and forecast value names are skipped, as in the product's check 8; adversarial 4/5 -> 5/5 on rescoring |
 | Mac run 3 (M) | Output check 4 measured the Arabic share among Arabic and Latin letters only, so text in another script was invisible to it. Arabic refusals from the real model that began "لا يوجد" and went on in Chinese passed as 100 % Arabic: 9 of 50 Arabic answers in run 2 and 10 in run 3, all with prompt v4. The harness caught only the one in the adversarial set | Every letter counts ([`validator.py`](backend/rfa/ai/validator.py), `script_ok`), with two regression cases built from the real output. [`replay_script_check.py`](eval/replay_script_check.py) shows the fixed check rejects exactly those 19 summaries and no other; run 4 stopped all 10 |
+| Writing this document (M) | The export of the real-model answers in `make verify-mac` started after the first real-model job instead of at it, so in runs 2 to 4 it left out one job: the smoke test's English question (section 2.2). The outcome counts, exported by a second query, include it | The export now starts at the first job ([`verify_on_mac.sh`](scripts/verify_on_mac.sh)). In each of runs 2 to 4, [`real-model-outcomes.csv`](eval/results/mac/2026-12-08-run4/real-model-outcomes.csv) counts exactly one more English `insufficient_evidence` answer with all checks passed than [`real-model-answers.csv`](eval/results/mac/2026-12-08-run4/real-model-answers.csv): that job |
 
 ---
 
@@ -354,7 +368,8 @@ holds the model to the JSON Schema while it writes (structured output), but the 
 and `status` comes before `summary`, so the model picks the status first. With the same prompt, the Arabic refusals
 often began "لا يوجد" ("there is no") and went on in Chinese. The pre-registration forbids changing the prompt after
 a result, so prompt v4 stays the validated prompt, and its result stands: **with the real model, RFA meets 4 of
-the 5 gates in English (coverage fails) and 3 in Arabic (coverage and schema fail)**.
+the 5 gates in English (coverage fails) and 3 in Arabic (coverage and schema fail)**. The same refusal makes the
+smoke test fail with the real model (section 2.2).
 
 **What prompt v5 shows (exploratory).** v5 adds only the answer format and the meaning of each status. On the same
 cases, coverage rises from 3.3 % to 86.7 % in English and from 50.0 % to 83.3 % in Arabic, and no answer switches to
@@ -379,9 +394,9 @@ evidence, and each number cited to the item that holds it.
 Raw files: mock [`assistant_eval_mock.json`](eval/results/validation/assistant_eval_mock.json); run 4
 [`assistant_eval_qwen.json`](eval/results/mac/2026-12-08-run4/assistant_eval_qwen.json) and
 [`assistant_eval_qwen_v5_exploratory.json`](eval/results/mac/2026-12-08-run4/assistant_eval_qwen_v5_exploratory.json)
-(every case's verdicts, evidence ids and timings); every question, answer, check result and rejected raw output in
-[`real-model-answers.csv`](eval/results/mac/2026-12-08-run4/real-model-answers.csv); runs 2 and 3 in their own
-folders.
+(every case's verdicts, evidence ids and timings); every evaluation question, answer, check result and rejected raw
+output in [`real-model-answers.csv`](eval/results/mac/2026-12-08-run4/real-model-answers.csv); runs 2 and 3 in their
+own folders.
 
 ### 3.5 Detecting and handling invalid outputs
 
@@ -603,7 +618,7 @@ on a new Mac also downloads the two models (5.9 GB) and the base images, which t
 | --- | --- | --- |
 | FR-08 budget sensitivity | Not built (stretch goal) | Out of scope for this release |
 | Questions about a named past month | Recall@5 87.5 % / 62.5 % with bge-m3 (the vectors-only baseline reaches 93.8 % / 75.0 %); 62.5 % / 25.0 % with the stand-in | A period-aware retrieval leg that drops the recency leg when a month is named, measured on a new held-out set (v2) |
-| Real-model answer gates (FR-06) | Not met: coverage 3.3 % / 50.0 %, Arabic schema pass 80.0 % with the validated prompt v4 | Pre-register a prompt v6 (v5 plus dates written as in the evidence and each number cited to its item), run it on a new case set, and gate the release on it |
+| Real-model answer gates (FR-06) | Not met: coverage 3.3 % / 50.0 %, Arabic schema pass 80.0 % with the validated prompt v4; the smoke test stops at its English answer | Pre-register a prompt v6 (v5 plus dates written as in the evidence and each number cited to its item), run it on a new case set, and gate the release on it and on the smoke test passing with the real model |
 | Arabic answers that switch to Chinese | Stopped by check 4 since run 4; the user then sees a failed answer instead of a refusal | Prompt v5 removed the switching in the exploratory runs; confirm with v6 |
 | NFR-02, NFR-08, NFR-11 host rules, NFR-12 | Need the lab host or users | A two-week beta on the lab host |
 
@@ -668,7 +683,7 @@ what is missing. CI runs the lint, unit, integration, audit and stack jobs of
 | --- | --- | --- |
 | [`eval/results/validation/`](eval/results/validation/) | `make validate`, `validate-stack`, `validate-recovery`, `validate-load` | JUnit XML, coverage, test summary, browser evidence, security checks, recovery drill (four runs), load test and resource samples (final, and 7 December's before the thread change) |
 | [`eval/results/heldout/`](eval/results/heldout/) | `make eval-heldout`, `make verify-mac` | Held-out retrieval results per embedder, every case's top five; the harness check on the tuning set |
-| [`eval/results/mac/`](eval/results/mac/) | `make verify-mac`, started by `Run validation on this Mac.command` | One folder per Mac run (runs 1 to 4): step log, environment and image digests, browser evidence, held-out results, the 100-case evaluations with prompts v4 and v5, every real-model answer and rejected output, Ollama's server log and latency, claim breakdowns; run 2 rescored |
+| [`eval/results/mac/`](eval/results/mac/) | `make verify-mac`, started by `Run validation on this Mac.command` | One folder per Mac run (runs 1 to 4): step log, environment and image digests, browser evidence, held-out results, the 100-case evaluations with prompts v4 and v5, every evaluation answer and rejected output, Ollama's server log and latency, claim breakdowns; run 2 rescored |
 | [`eval/results/ci/`](eval/results/ci/) | `Publish to GitHub.command` (`gh run view`) | The CI runs: jobs, durations and conclusion; Actions settings and other workflow runs |
 | [`eval/results/forecast_*`](eval/results/) | `eval/forecast_eval.py` | Validation replay, final test (run once), every forecast point |
 | [`eval/results/assistant_eval*`](eval/results/) | `eval/assistant_eval.py` | The 100-case evaluations: mock with r1, r2a and r2 |

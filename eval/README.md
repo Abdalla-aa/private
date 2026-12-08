@@ -15,6 +15,12 @@ Everything here runs against the synthetic dataset (generator `gen-2.0`, seed 20
 | Coverage | `make test-backend` | `coverage-backend.json` | 86% backend (lines and branches) |
 | Clean-clone reproduction (NFR-07) | the README quick start on a fresh clone | `clean-clone.txt`, `clean-clone-smoke.txt` | 2 min 59 s from `git clone` to 23/23 smoke checks, cold build cache |
 
+The files above are the implementation-phase results (November 2026). The validation of release 1.1.0 added
+[`results/validation/`](results/validation/) (every suite with JUnit XML and coverage, security checks, recovery
+drill, final load test), [`results/heldout/`](results/heldout/) (the pre-registered held-out retrieval test),
+[`results/mac/`](results/mac/) (the real-model runs) and [`results/ci/`](results/ci/) (GitHub Actions); see
+[`../VALIDATION.md`](../VALIDATION.md) and [`PREREGISTRATION.md`](PREREGISTRATION.md).
+
 ## Forecast evaluation
 
 The protocol was fixed in the architecture before any final-test number existed: develop on months 1-36, select
