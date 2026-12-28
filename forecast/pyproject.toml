@@ -5,23 +5,23 @@ description = "RFA forecast service: per-unit model selection (auto-cv-v2) with 
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "fastapi==0.162.0",
-    "pydantic==2.13.5",
-    "uvicorn==0.54.0",
-    "numpy==2.5.3",
-    "pandas==3.0.5",
+    "fastapi==0.168.3",
+    "pydantic==2.14.4",
+    "uvicorn==0.58.0",
+    "numpy==2.5.5",
+    "pandas==3.1.2",
     "statsmodels==0.15.0",
-    "prometheus-client==0.26.0",
+    "prometheus-client==0.27.0",
     "rfa-contracts",
 ]
 
 [dependency-groups]
 dev = [
-    "pytest==9.1.1",
+    "pytest==9.2.0",
     "pytest-cov==7.1.0",
-    "httpx==0.28.1",
-    "ruff==0.17.3",
-    "mypy==2.4.0",
+    "httpx==0.29.0",
+    "ruff==0.17.8",
+    "mypy==2.5.0",
     "pip-audit==2.10.1",
 ]
 
